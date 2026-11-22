@@ -29,6 +29,7 @@ namespace LightSwitch
 
         public TMP_Text Title => titleText;
         public TMP_Text Body => bodyText;
+        public TMP_Text Footer => footerText;
         public RectTransform ContentRoot => contentRoot;
 
         public void SetContent(string title, string body)

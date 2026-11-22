@@ -175,6 +175,35 @@ namespace LightSwitch.EditorTools
                 m.SetColor("_CoreColor", Hdr(pal.blueLight, 1.0f)); m.SetFloat("_CorePower", 1f); m.SetFloat("_CoreIdle", 0.0f);
             });
 
+            // Causal Lab: cell groups, pathways, behaviour monitor (light only on what is active)
+            Mat("CircuitNode", m =>
+            {
+                m.SetColor("_BaseColor", pal.neuronBody);
+                m.SetColor("_RimColor", Hdr(pal.cyan, 1.1f)); m.SetFloat("_RimPower", 3.4f); m.SetFloat("_RimIntensity", 0.8f);
+                m.SetColor("_CoreColor", Hdr(pal.cyan, 1.2f)); m.SetFloat("_CorePower", 2f); m.SetFloat("_CoreIdle", 0.0f);
+                m.SetColor("_ActiveColor", Hdr(pal.cyan, 1.6f));
+            });
+            Mat("CircuitEdge", m =>
+            {
+                m.SetColor("_BaseColor", new Color(0.02f, 0.07f, 0.16f));
+                m.SetColor("_RimColor", Hdr(pal.cyan, 1.0f)); m.SetFloat("_RimPower", 2.4f); m.SetFloat("_RimIntensity", 1.0f);
+                m.SetColor("_ActiveColor", Hdr(pal.cyan, 2.0f));
+                m.SetColor("_PulseColor", Hdr(pal.signal, 3.0f)); m.SetFloat("_PulseWidth", 0.14f);
+            });
+            Mat("MonitorGlass", m =>
+            {
+                m.SetColor("_BaseColor", pal.membrane * 0.4f);
+                m.SetColor("_RimColor", Hdr(pal.cyan, 1.0f)); m.SetFloat("_RimPower", 1.6f); m.SetFloat("_RimIntensity", 1.0f);
+                m.SetColor("_ActiveColor", Hdr(pal.cyan, 1.4f));
+                m.SetFloat("_Alpha", 0.10f); m.SetFloat("_RimAlpha", 0.55f);
+                Translucent(m, cullOff: true);
+            });
+            Mat("MonitorFloor", m =>
+            {
+                m.SetColor("_BaseColor", new Color(0.18f, 0.2f, 0.24f));
+                m.SetColor("_RimColor", new Color(0.7f, 0.8f, 0.9f)); m.SetFloat("_RimPower", 2.5f); m.SetFloat("_RimIntensity", 0.7f);
+            });
+
             // Controllers: neutral grey (the template's own materials are not edited; the rig variant overrides them)
             Mat("ControllerGrey", m =>
             {

@@ -203,3 +203,34 @@ Format: **Decision**, reason, alternatives considered.
 - **Decision:** Nodes about people and papers carry `source` and `verify: true`. The 2026 Nobel statement comes from the project brief only.
 - **Reason:** The scientific claims must be checked by an expert before the demo; the brief's Nobel claim could not be checked independently.
 - **Alternatives:** Leave sources out (not honest for a science demo).
+
+
+## D-040 The knowledge graph drives the experiment, not only the explanations (Phase 4)
+- **Decision:** `CausalLabModel.Fire()` walks `kg.json` (edge flags `when` and `weak`) to decide which groups fire and what the mouse does.
+- **Reason:** The partner can never contradict what the player saw; one source of truth, as Bushra asked.
+- **Alternatives:** Hard-coded outcomes plus a separate knowledge graph for text (could disagree).
+
+## D-041 Letters shuffled at every restart; roles named by id (Phase 4)
+- **Decision:** Groups have role ids (`grp_memory`, `grp_freeze`, ...); the letters A-F are assigned at random on each restart. Layout is by role.
+- **Reason:** Bushra's decision: the answer cannot be memorised; the wiring stays readable.
+- **Alternatives:** Fixed letters (answer memorised after one game).
+
+## D-042 Control rule: the answer needs a control run; final decision after the last test (Phase 4)
+- **Decision:** Submitting a group before its control run is refused without penalty. After the 5th test the player may still make one final decision: success needs the right group and its control, otherwise failure.
+- **Reason:** The brief says success needs the correct group and the control; failure when the budget runs out. A final decision avoids locking a player who used all tests on the last one.
+- **Alternatives:** End the game immediately at 0 tests (harsh).
+
+## D-043 ILabPartner contract for a later LLM (Phase 4)
+- **Decision:** `ILabPartner.AskAsync(query, experimentState)` returns text, a highlight path, the facts used and a grounded flag. `GroundingFacts` gives a backend only visible facts plus a forbidden-phrase list. Free text is optional (`SupportsFreeText`).
+- **Reason:** Bushra's plan: the graph stays the source of truth and the offline fallback; an LLM answers free text grounded only in graph facts and the current state, with credentials supplied outside the project.
+- **Alternatives:** Let an LLM see the whole graph (would leak the answer).
+
+## D-044 Two panel layouts: simulator and headset (Phase 4)
+- **Decision:** In the Editor the panels sit in the screen areas the simulated controllers do not cover; when a headset is active they are larger and flank the circuit at eye level.
+- **Reason:** The simulated controllers cover the lower corners of the Game view; a headset has no such problem and needs larger text. The headset layout is untested.
+- **Alternatives:** One layout (either unreadable in the simulator or too small in a headset).
+
+## D-045 Demo Mode for the Causal Lab solves the puzzle the right way (Phase 4)
+- **Decision:** Autoplay tests the memory group, asks why, runs the control, asks why we need it, tests the relay group, then answers correctly; fixed letters (seed 12345) for repeatable recordings.
+- **Reason:** The demo video should show the method (hypothesis, test, control, conclusion), not luck.
+- **Alternatives:** A random run (not repeatable).

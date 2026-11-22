@@ -33,6 +33,9 @@ Material:
     - _DstBlend: 0
     - _GradientAmount: 0
     - _GradientPower: 1
+    - _PulsePos: -1
+    - _PulseStrength: 1
+    - _PulseWidth: 0.12
     - _RimAlpha: 0.6
     - _RimIntensity: 1.1
     - _RimPower: 2.2
@@ -47,6 +50,7 @@ Material:
     - _ActiveColor: {r: 0.1, g: 0.9, b: 1, a: 1}
     - _BaseColor: {r: 0.1, g: 0.55, b: 0.95, a: 1}
     - _CoreColor: {r: 0, g: 0, b: 0, a: 1}
+    - _PulseColor: {r: 1.8, g: 3, b: 2.9, a: 1}
     - _RimColor: {r: 0.11000001, g: 0.99, b: 1.1, a: 1}
     - _SpikeColor: {r: 1.8, g: 3, b: 2.9, a: 1}
     - _TipColor: {r: 0.01, g: 0.03, b: 0.079999976, a: 1}

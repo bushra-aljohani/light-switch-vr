@@ -218,3 +218,34 @@ Dated progress log. One entry per phase: what was built, files changed, problems
 **Problem found and fixed:** the first draft let A and B also freeze the learned mouse (A to C to D), so four groups looked alike and the puzzle had no unique answer. Fixed by marking the A to C and B to C edges `weak`.
 
 **Open:** needs Bushra's review (spoiler policy, group layout, wording, items marked verify). Then the Causal Lab scene, the `ILabPartner` interface and the partner panel.
+
+
+---
+
+## 2026-11-22 - Phase 4: Causal Lab + offline AI lab partner (built; no real-player test yet)
+
+**Decisions from Bushra applied:** never reveal the answer; after 3 tests without a control, hint at the method only; shuffle the letters on each restart; wording changes (cell membrane; "triggers the freezing behaviour (in a real brain this passes through several areas)"); the sentence "This circuit is a simplified teaching model, inspired by real research; it is not a map of a real brain." in the partner and in the scene; citations confirmed (Nagel 2003 PNAS, Boyden/Deisseroth 2005 Nature Neuroscience; 2026 Nobel confirmed by the official press release of 5 October 2026).
+
+**What was built**
+- Scene `CausalLab` (third in Build Settings): six cell groups (letters A-F shuffled each game) joined by glowing pathways, output pathways to a behaviour monitor with two glass boxes (the mouse that learned fear and the control mouse), and 5 light tests.
+- Flow: choose a group (point and select), fire blue light, watch the signal travel (weak links fade, closed links stop half way), watch the mouse react. Run the control before answering. After the last test there is one final decision. Results screen: correct and incorrect decisions, tests used, questions asked, Restart.
+- **The knowledge graph drives everything:** `KnowledgeGraph` loads `kg.json`; `CausalLabModel` walks it to decide what each test does, so the mouse and the partner's explanations always agree.
+- **`ILabPartner`** interface (preset questions, optional free text, answers with a highlight path and the facts used). `OfflineLabPartner` answers the 6 presets by BFS plus the templates in `qa_presets.json`. `GroundingFacts` builds the only facts an LLM backend may use (no hidden roles) and a forbidden-phrase list to check its answers. No LLM is wired and there are no keys in the project.
+- `CausalLabDemoMode`: 1-6 choose a group, SPACE fire, M switch mouse, ENTER answer, T next question, R restart, P 60-second autoplay (solves it the right way), F1 hide the hint.
+- Shader: a per-material travelling pulse (`_PulsePos`) so each pathway carries its own signal.
+- New materials: CircuitNode, CircuitEdge, MonitorGlass, MonitorFloor. Procedural meshes: low-poly icosphere and tubes (made at start, no files).
+- Builder: `Tools > Light Switch > Build > Causal Lab Scene`.
+
+**Self-check by screenshots found and fixed:** board too wide for the view and off-centre; groups hidden behind panels; monitor cut off; mice tiny in oversized boxes and labels colliding; resting groups glowing teal (violated "only active things glow"); a shader Header warning (a comma); panels cut off at the screen edges and covered by the simulated controllers (placed in the free screen areas, checked by measuring corner pixels); results panel too see-through; circles showing a different letter than the panel (letters now sync every frame).
+
+**Problems and solutions**
+- The first knowledge-graph draft had four groups that froze the learned mouse (fixed with `weak` edges, see D-036).
+- Editor in Play mode again at the start of this session (cause unknown); stopped and verified after every test.
+- Perspective misread: a panel looked turned the wrong way because its nearer edge looked taller; measured the corners and confirmed it faced the player correctly.
+- A shell quoting problem broke the doc-update commands twice; the docs are now written from script files.
+
+**Open:** T-069 (play by hand), T-070 (headset layout), T-071 (is it solvable and fair for a real player), T-034/T-035 from Phase 3.
+
+## 2026-11-22 - Phase 4b prerequisite: NeuroMorpho.Org terms checked (nothing downloaded)
+
+A read-only helper read NeuroMorpho.Org's Terms of Use (https://neuromorpho.org/useterm.jsp), Acknowledgements, FAQ and About pages. Summary is in the report to Bushra: stated license CC BY 4.0; three citations required in publications; commercial use, educational use, derivative works and file redistribution are NOT stated; programmatic access outside the API or direct links is forbidden. **Waiting for Bushra's approval before downloading anything.** Not read: the "Data usage" and "Data availability" pages, which the homepage links to.

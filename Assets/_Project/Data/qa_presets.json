@@ -1,90 +1,78 @@
 {
-  "version": 1,
-  "title": "Light Switch lab partner: preset questions (DRAFT for review)",
-  "spoiler_policy": "Answers explain what the test showed and why. They never say which group stores the fear memory. A group is only named by its scene label (Group A to F) and its tests.",
-  "state": {
-    "lit": "scene label of the group fired in the latest test, e.g. 'Group C' (none before the first test)",
-    "mouse": "'learned' or 'control' (the mouse used in the latest test)",
-    "froze": "true/false: did the mouse freeze in the latest test",
-    "behaviour": "label of the behaviour seen in the latest test, or 'nothing'",
-    "controlDoneForLit": "true if the lit group has also been tested on the control mouse",
-    "testsUsed": "number of the 5 light tests used"
-  },
+  "version": 2,
+  "title": "Light Switch lab partner: preset questions and sentence templates",
+  "spoiler_policy": "Never reveal the answer. Answers explain what a test showed and why; groups are named only by their current letter (A to F, shuffled at each restart). After 3 tests without any control run, every answer ends with the method hint only.",
+  "method_hint": "Have you tried the control mouse?",
+  "teaching_model_note": "This circuit is a simplified teaching model, inspired by real research; it is not a map of a real brain.",
   "placeholders": {
-    "{lit}": "scene label of the lit group",
-    "{path}": "arrow chain found by BFS, e.g. 'Group C -> Group D -> Freezing'",
-    "{behaviour}": "label of the behaviour seen",
-    "{reach}": "list of groups and behaviours reachable from the lit group (BFS, edges whose 'when' fails for this mouse are skipped, weak edges skipped)",
-    "{weak_reach}": "groups reached only through a weak edge"
+    "{lit}": "letter label of the group fired in the latest test, e.g. Group C",
+    "{path}": "arrow chain found by BFS in kg.json, e.g. Group C -> Group D -> Freezing",
+    "{path_if_learned}": "the same chain as it would run for the mouse that learned fear",
+    "{behaviour}": "what the mouse did in the latest test (label from kg.json) or 'nothing'",
+    "{reach}": "groups and behaviours reached (BFS; routes closed for this mouse or too weak are not followed)",
+    "{weak_reach}": "groups reached only through a weak connection",
+    "{control_tail}": "sentence about the control run for the lit group",
+    "{control_result}": "'froze' or 'did not freeze'",
+    "{organism}": "organism node linked to ChR2 by expressed_in",
+    "{discoverers}": "scientists linked to ChR2 by discovered",
+    "{scientist}": "scientist node linked to the 2005 experiment by discovered"
   },
   "questions": [
     {
       "id": "q_freeze",
       "text": "Why did the mouse freeze?",
-      "traversal": "BFS path from the lit group to beh_freezing, skipping edges whose 'when' is not true for the mouse used and skipping weak edges",
       "answers": [
-        { "when": "no_test", "text": "You have not fired the light yet. Pick a group, fire it, then ask me again." },
-        { "when": "froze AND path_length == 1", "text": "The mouse froze because you lit {lit}. {lit} sends the freeze command straight to the muscles: {path}. {control_tail}" },
-        { "when": "froze AND path_length > 1", "text": "The mouse froze because you lit {lit}. The signal travelled {path}, and the last group in that chain commands freezing." },
-        { "when": "NOT froze AND mouse == control AND path_exists_for_learned", "text": "The control mouse did not freeze. The route {path_if_learned} only passes the signal on when a fear was learned, and this mouse never learned fear. The light alone is not enough." },
-        { "when": "NOT froze AND no_path", "text": "The mouse did not freeze. No route leads from {lit} to freezing. It made the mouse show: {behaviour}." }
+        { "key": "no_test", "text": "You have not fired the light yet. Pick a group, fire it, then ask me again." },
+        { "key": "froze_direct", "text": "The mouse froze because you lit {lit}. {lit} triggers the freezing behaviour (in a real brain this passes through several areas): {path}. {control_tail}" },
+        { "key": "froze_chain", "text": "The mouse froze because you lit {lit}. The signal travelled {path}, and the last group in that chain triggers freezing." },
+        { "key": "blocked_control", "text": "The control mouse did not freeze. The route {path_if_learned} only passes the signal on when a fear was learned, and this mouse never learned fear. The light alone is not enough." },
+        { "key": "no_route", "text": "The mouse did not freeze. No route leads from {lit} to freezing. It made the mouse show: {behaviour}." }
       ],
       "control_tail": {
-        "when_controlDoneForLit": "You also tried it on the control mouse, so you can compare the two results.",
-        "when_not": "Try the same group on the control mouse to see whether the freezing depends on a learned fear."
-      },
-      "highlight": { "scene": "edges of the path, in order", "panel": "path nodes" }
+        "done": "You also tried it on the control mouse, so you can compare the two results.",
+        "not_done": "Try the same group on the control mouse to see whether the freezing depends on a learned fear."
+      }
     },
     {
       "id": "q_control",
       "text": "Why do we need the control mouse?",
-      "traversal": "lookup control_condition, mouse_naive, mouse_learned; compare with the latest tests",
       "answers": [
-        { "when": "always", "text": "The control mouse never learned fear. If the same light freezes both mice, the light and the cells after it cause the freezing by themselves. If only the mouse that learned fear freezes, the freezing depends on the memory. Without the control you cannot tell these apart." },
-        { "when": "controlDoneForLit", "text": "In your control test of {lit}, the control mouse {control_result}." },
-        { "when": "NOT controlDoneForLit AND has_test", "text": "You have not run the control for {lit} yet." }
-      ],
-      "highlight": { "scene": "both mice in the monitor", "panel": "control_condition, mouse_naive, mouse_learned" }
+        { "key": "base", "text": "The control mouse never learned fear. If the same light freezes both mice, the light and the cells after it cause the freezing by themselves. If only the mouse that learned fear freezes, the freezing depends on the memory. Without the control you cannot tell these apart." },
+        { "key": "control_done", "text": "In your control test of {lit}, the control mouse {control_result}." },
+        { "key": "control_missing", "text": "You have not run the control for {lit} yet." }
+      ]
     },
     {
       "id": "q_light",
       "text": "What does the blue light actually do?",
-      "traversal": "BFS path blue_light -> chr2 -> spike",
       "answers": [
-        { "when": "always", "text": "Blue light activates ChR2. ChR2 is a channel in the cell's skin. When blue light opens it, positive ions flow into the cell and the cell fires a nerve signal, a spike. Path: {path}." }
-      ],
-      "highlight": { "scene": "none (concept)", "panel": "blue_light, chr2, spike" }
+        { "key": "base", "text": "Blue light activates ChR2. ChR2 is a channel in the cell membrane. When blue light opens it, positive ions flow into the cell and the cell fires a nerve signal, a spike. Path: {path}." }
+      ]
     },
     {
       "id": "q_chr2",
       "text": "Where does ChR2 come from?",
-      "traversal": "chr2 expressed_in chlamydomonas; georg_nagel and peter_hegemann discovered chr2",
       "answers": [
-        { "when": "always", "text": "ChR2 comes from Chlamydomonas reinhardtii, a green alga, where it helps the alga sense light. Georg Nagel and Peter Hegemann showed that it is a channel opened by light. In this experiment it was added to the mouse's nerve cells." }
-      ],
-      "highlight": { "scene": "none (concept)", "panel": "chr2, chlamydomonas, georg_nagel, peter_hegemann" }
+        { "key": "base", "text": "ChR2 comes from {organism}, a green alga, where it helps the alga sense light. {discoverers} showed that it is a channel opened by light. In this experiment it was added to the mouse's nerve cells." }
+      ]
     },
     {
       "id": "q_where",
       "text": "Where does the signal go from the group I lit?",
-      "traversal": "BFS outward from the lit group over projects_to and causes, skipping edges whose 'when' is not true for the mouse used; weak edges are listed separately",
       "answers": [
-        { "when": "no_test", "text": "You have not fired the light yet. Pick a group, fire it, then ask me again." },
-        { "when": "reach_nonempty", "text": "From {lit} the signal can reach: {reach}." },
-        { "when": "reach_empty", "text": "From {lit} the signal goes nowhere else in this circuit." },
-        { "when": "mouse == control AND some_edge_skipped", "text": "With the control mouse, one route is closed: it only passes the signal when a fear was learned." },
-        { "when": "weak_reach_nonempty", "text": "The signal from {lit} also reaches {weak_reach}, but it is too weak on its own to make that group fire." }
-      ],
-      "highlight": { "scene": "all edges on the reachable routes", "panel": "reachable nodes" }
+        { "key": "no_test", "text": "You have not fired the light yet. Pick a group, fire it, then ask me again." },
+        { "key": "reach", "text": "From {lit} the signal can reach: {reach}." },
+        { "key": "reach_none", "text": "From {lit} the signal goes nowhere else in this circuit." },
+        { "key": "closed_route", "text": "With the control mouse, one route is closed: it only passes the signal when a fear was learned." },
+        { "key": "weak_route", "text": "The signal from {lit} also reaches {weak_reach}, but it is too weak on its own to make that group fire." }
+      ]
     },
     {
       "id": "q_2005",
       "text": "What did Deisseroth show in 2005?",
-      "traversal": "lookup karl_deisseroth -> exp_deisseroth_2005",
       "answers": [
-        { "when": "always", "text": "Karl Deisseroth's team put ChR2 into mammalian nerve cells. Each short blue-light pulse made one spike, even at 20 to 30 pulses per second. You saw the same in Scene 1." }
-      ],
-      "highlight": { "scene": "none (concept)", "panel": "karl_deisseroth, exp_deisseroth_2005" }
+        { "key": "base", "text": "{scientist}'s team put ChR2 into mammalian nerve cells. Each short blue-light pulse made one spike, even at 20 to 30 pulses per second. You saw the same in Scene 1." }
+      ]
     }
   ]
 }

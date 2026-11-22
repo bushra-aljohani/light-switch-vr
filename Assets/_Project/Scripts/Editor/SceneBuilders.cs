@@ -134,6 +134,58 @@ namespace LightSwitch.EditorTools
             Debug.Log("[Light Switch] Neuron scene built.");
         }
 
+        // ------------------------------------------------------------------ Causal Lab
+        [MenuItem("Tools/Light Switch/Build/Causal Lab Scene")]
+        public static void BuildCausalLab()
+        {
+            var pal = Pal;
+            var scene = StartFromFoundation("CausalLab");
+
+            var root = new GameObject("Causal Lab");
+            var board = new GameObject("Circuit Board").transform;
+            board.SetParent(root.transform, false);
+            board.position = new Vector3(-0.5f, 2.1f, 3.6f);
+            board.localScale = Vector3.one * 0.65f;
+
+            var monitor = board.gameObject.AddComponent<MouseMonitor>();
+            SetRef(monitor, "mousePrefab", AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "Mouse.prefab"));
+            SetRef(monitor, "glassMaterial", AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/MonitorGlass.mat"));
+            SetRef(monitor, "floorMaterial", AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/MonitorFloor.mat"));
+
+            var circuit = board.gameObject.AddComponent<CircuitView>();
+            SetRef(circuit, "nodeMaterial", AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/CircuitNode.mat"));
+            SetRef(circuit, "edgeMaterial", AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/CircuitEdge.mat"));
+            SetRef(circuit, "monitor", monitor);
+            SetRef(circuit, "palette", pal);
+
+            // caption on the board: this is a teaching model
+            var cap = new GameObject("Teaching Model Caption");
+            cap.transform.SetParent(board, false);
+            cap.transform.localPosition = new Vector3(0.65f, 1.5f, 0f);
+            var capText = cap.AddComponent<TextMeshPro>();
+            capText.text = "This circuit is a simplified teaching model, inspired by real research; it is not a map of a real brain.";
+            capText.fontSize = 0.7f; capText.fontStyle = FontStyles.Italic; capText.alignment = TextAlignmentOptions.Center;
+            capText.color = pal.textMuted; capText.rectTransform.sizeDelta = new Vector2(5.5f, 0.3f);
+
+            var lab = root.AddComponent<CausalLabController>();
+            SetRef(lab, "kgJson", AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/kg.json"));
+            SetRef(lab, "presetsJson", AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/qa_presets.json"));
+            SetRef(lab, "palette", pal);
+            SetRef(lab, "circuit", circuit);
+
+            var demo = root.AddComponent<CausalLabDemoMode>();
+            SetRef(demo, "lab", lab);
+            var rig = Object.FindAnyObjectByType<Unity.XR.CoreUtils.XROrigin>();
+            SetRef(demo, "cameraRig", rig != null ? rig.transform : null);
+
+            EditorSceneManager.SaveScene(scene);
+            string path = ScenesDir + "CausalLab.unity";
+            var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            if (!list.Exists(s => s.path == path)) list.Insert(2, new EditorBuildSettingsScene(path, true));
+            EditorBuildSettings.scenes = list.ToArray();
+            Debug.Log("[Light Switch] Causal Lab scene built.");
+        }
+
         // ------------------------------------------------------------------ small UI helpers
         static Button NewButton(RectTransform parent, string name, string text, Palette pal)
         {

@@ -55,3 +55,10 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 - **Claude Code:** wrote the reusable `DemoMode` base class, `NeuronDemoMode`, the reset methods, and tested the keys and the full 60-second autoplay with timed readings.
 - **Bushra:** specified the keys and the autoplay timeline, and the rule that every later scene gets the same pattern.
 - **TODO (Bushra):** press P once and watch the 60 seconds (T-051).
+
+
+## Phase 4 (Causal Lab and lab partner)
+- **Claude Code:** wrote the knowledge-graph loader and the lab rules, the circuit and mouse-monitor visuals and animation, the partner interface, the offline partner, the grounding facts, the controller and panels, the Demo Mode and the scene builder. Tested the rules, hints and partner answers by script (including a spoiler check against 19 answers), played the whole flow through the Demo Mode keys, ran the 60-second autoplay, and found and fixed its own layout and look problems by looking at screenshots and measuring panel corners.
+- **Bushra:** decided the spoiler policy, the hint rule, the letter shuffle, the wording and the facts; confirmed the citations and the Nobel press release; reported that the crackle sound was heard (T-036, pass); asked for the Causal Lab, Demo Mode and the later neuron upgrade.
+- **Subagent:** a read-only web-fetch helper read NeuroMorpho.Org's terms for Phase 4b. It downloaded nothing; its findings are reported to Bushra for approval.
+- **TODO (Bushra):** play the Causal Lab by hand (T-069), judge whether 5 tests and the partner make it solvable and fair (T-071); T-034 and T-035 from Phase 3.

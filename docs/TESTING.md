@@ -79,9 +79,9 @@ Run in Editor Play mode. The wand was aimed and switched on from code (`SetLight
 | T-031 | Check Bushra's 7 visual fixes in captures | All seven visible | Footer and layout, rim/translucent/active-only light, neuron depth and soma glow, channel in membrane with seam, green algae with red eyespot, pale mouse, grey controllers: all visible in `phase3_info_panel_fixed.png` and `phase3_models_polish.png` | Pass |
 | T-032 | Play `Neuron`, read console | No errors | 0 errors. Warnings: no eye-tracking device; simulator controller has no haptic motor (both expected without a headset) | Pass |
 | T-033 | Grab the wand with grip, hold the trigger (simulator or headset) | Beam on; spikes only when aimed at the neuron | Bushra (Editor + simulator): grab with G, light with T on the neuron works; spikes rise and waves run along the axon | Pass (Bushra) |
-| T-034 | Click the 5/10/20/30 buttons with a controller ray | Rate and status text change | Report left as a template placeholder ("works / doesn't"); no result given | **OPEN: Bushra to confirm** |
-| T-035 | Grab and twist the dial | Snaps to 4 positions; rate follows | Report left as a template placeholder ("works / doesn't"); no result given | **OPEN: Bushra to confirm** |
-| T-036 | Listen at the neuron | Crackle from the neuron, once per spike | Report left as a template placeholder ("heard / not heard"); no result given | **OPEN: Bushra to confirm** |
+| T-034 | Click the 5/10/20/30 buttons with a controller ray | Rate and status text change | Not tested yet (confirmed by Bushra) | **OPEN (Bushra)** |
+| T-035 | Grab and twist the dial | Snaps to 4 positions; rate follows | Not tested yet (confirmed by Bushra) | **OPEN (Bushra)** |
+| T-036 | Listen at the neuron | Crackle from the neuron, once per spike | Bushra (Editor + simulator): crackle heard | Pass (Bushra) |
 | T-037 | Feel the controller during spikes | Short buzz per spike, none on a miss | Not testable in the simulator (only the expected "Failed to get haptic capabilities" warning appears). Needs a headset | **OPEN (headset)** |
 | T-038 | Comfort of the beam at 30 per second | No uncomfortable flicker | Not reported (needs a headset) | **OPEN (headset)** |
 
@@ -130,3 +130,24 @@ Quest 72 fps is still untested (Quest setup postponed, D-012). The spike shader 
 | T-055 | Q1 answers for C and D on both mice | Path text follows the graph; C blocked on the control mouse | C: C to D to Freezing; C on control: no path; D: direct, both mice | Pass |
 | T-056 | Q3 path and Q4 facts from the graph | blue light to ChR2 to spike; alga; Nagel and Hegemann | Matches | Pass |
 | T-057 | Neurologist reviews the facts marked `verify` | Confirmed or corrected | Not yet reviewed | **OPEN (Bushra, neurologist)** |
+
+
+## Phase 4: Causal Lab tests (rules and partner tested by script; play-through by Demo Mode keys)
+| ID | Steps | Expected | Actual | Result |
+|---|---|---|---|---|
+| T-058 | Rules: fire each kind of group on both mice (script) | Memory group freezes the learned mouse only; relay group freezes both; sound group is alert only (weak link fades); control run counted; submit needs the control | All 8 rule checks passed (A0-A7) | Pass |
+| T-059 | Hint and budget paths | After 3 tests with no control, answers end with "Have you tried the control mouse?" only; at 0 tests left Fire is refused and a final decision is allowed; right group without control fails | All 4 checks passed (B1-B4) | Pass |
+| T-060 | Spoiler check: 19 partner answers in 6 game states against 10 forbidden phrases | None contains a hidden role or names the answer | 0 spoilers | Pass |
+| T-061 | Wording from Bushra's review | "cell membrane" (not "skin"); "triggers the freezing behaviour (in a real brain this passes through several areas)" | Both present, old wording gone | Pass |
+| T-062 | Grounding facts for a future LLM (39 facts) | No hidden roles | 0 leaks | Pass |
+| T-063 | Free text on the offline partner | Keyword match finds the control question; unknown text gets a polite redirect; teaching-model note attached | All passed | Pass |
+| T-064 | Play through with keys: 6 (choose), SPACE (fire), T (ask), ENTER without control, M, SPACE (control), ENTER, R | Test spent 5 to 4; question counted; ENTER refused with no penalty; control spent a test; ENTER gives Success (1 correct, 0 incorrect); R reshuffles letters | All as expected; the memory group's letter changed from F to E after R | Pass |
+| T-065 | Autoplay (P), polled every few seconds | Test, ask, control, ask, relay test, correct answer; scene reset and camera back at the end | 3 tests used, 2 control runs, 2 questions, Success at about 39 s, reset at the end, rig back at 0 | Pass |
+| T-066 | Partner highlight in the scene (capture) | The path groups and pathways glow while the answer shows | Visible in `phase4_lab_frozen.png` and `phase4_lab_partner_answer.png` | Pass |
+| T-067 | Default view in the Editor (corner measurement and capture) | All panels and buttons on screen, clear of the simulated controllers | Control panel x 1416-1820 px; partner panel between the controllers; circuit and both mice clear (`phase4_lab_default_view.png`) | Pass |
+| T-068 | Results screen | Correct and incorrect decisions, tests used, questions asked, Restart | All shown (`phase4_lab_results.png`) | Pass |
+| T-069 | Bushra plays by hand: point at a group and select (grip/trigger/click), click the buttons with a ray | Same flow as T-064 | Not tested yet | **OPEN (Bushra)** |
+| T-070 | Headset layout (larger panels flanking the circuit, used when a headset is active) | Panels readable and not covering the circuit | Written but not testable without a headset | **OPEN (headset)** |
+| T-071 | Is the 5-test budget fair for a real player? | A player can solve it in 5 tests with the partner's help | The scripted solution needs 3 tests; not tried by a person | **OPEN (Bushra)** |
+
+Performance (Causal Lab, Editor): not measured separately yet. Content: 6 groups x 7 low-poly cells (80 triangles each), 8 tube pathways, 2 mice (2,432 triangles each), 2 glass boxes: well under budget. To be measured with the Neuron numbers.

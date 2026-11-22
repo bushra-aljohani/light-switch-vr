@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Neuron.unity
     guid: 813c3d5ca0cd185468f39e3bdf397a5e
   - enabled: 1
+    path: Assets/_Project/Scenes/CausalLab.unity
+    guid: 12a250178821b7f47a3099449ae10e28
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 55daccc09a3b69647bbab145b54a3ab3
   m_configObjects:

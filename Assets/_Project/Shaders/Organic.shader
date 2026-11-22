@@ -38,6 +38,12 @@ Shader "LightSwitch/Organic"
         _SpikeSpeed ("Spike speed (u per second)", Float) = 1.6
         _SpikeWidth ("Spike width (u)", Range(0.005, 0.2)) = 0.03
 
+        [Header(Single travelling pulse per renderer)]
+        [HDR] _PulseColor ("Pulse colour", Color) = (1.8, 3, 2.9, 1)
+        _PulsePos ("Pulse position along u (-1 = off)", Float) = -1
+        _PulseStrength ("Pulse strength", Range(0, 4)) = 1
+        _PulseWidth ("Pulse width (u)", Range(0.02, 0.5)) = 0.12
+
         [Header(Surface)]
         _Alpha ("Alpha (translucent only)", Range(0, 1)) = 1
         _RimAlpha ("Alpha added by rim (translucent only)", Range(0, 1)) = 0.6
@@ -88,6 +94,10 @@ Shader "LightSwitch/Organic"
                 half _SpikeStrength;
                 float _SpikeSpeed;
                 half _SpikeWidth;
+                half4 _PulseColor;
+                float _PulsePos;
+                half _PulseStrength;
+                half _PulseWidth;
                 half _Alpha;
                 half _RimAlpha;
                 half _Surface;
@@ -175,6 +185,15 @@ Shader "LightSwitch/Organic"
                         spike += exp(-d * d);
                     }
                     col += _SpikeColor.rgb * saturate(spike) * _SpikeStrength;
+                }
+
+                // single travelling pulse (pathways in the Causal Lab)
+                if (_PulsePos >= 0)
+                {
+                    float pd = (u - _PulsePos) / max(_PulseWidth, 0.001);
+                    float pulse = exp(-pd * pd) * _PulseStrength;
+                    col += _PulseColor.rgb * pulse;
+                    spike += pulse * 0.25;
                 }
 
                 col = MixFog(col, input.fogCoord);

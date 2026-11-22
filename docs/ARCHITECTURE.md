@@ -1,6 +1,6 @@
 # Architecture
 
-Updated each phase. Current state: **end of Phase 3 (Neuron scene)**.
+Updated each phase. Current state: **Phase 4 built (Causal Lab + offline partner)**.
 
 ## Scenes
 | Scene | Path | Status |
@@ -8,7 +8,8 @@ Updated each phase. Current state: **end of Phase 3 (Neuron scene)**.
 | Foundation | `Assets/_Project/Scenes/Foundation.unity` | Built. Dark void, fog, dust, volume, rig, info panel, audio manager. |
 | ModelPreview | `Assets/_Project/Scenes/ModelPreview.unity` | Built. Foundation environment plus the four hero models. Not in Build Settings. |
 | Neuron | `Assets/_Project/Scenes/Neuron.unity` | Built (Phase 3). Wand, dial, spikes along the axon, live trace. |
-| Causal Lab, Gate, Algae, Hub | — | Planned (Phases 4–7). |
+| CausalLab | `Assets/_Project/Scenes/CausalLab.unity` | Built (Phase 4). Six groups, behaviour monitor, 5 tests, control, results, offline partner. |
+| Gate, Algae, Hub | — | Planned (Phases 5-7). |
 
 ## Main scripts (`Assets/_Project/Scripts/`)
 | Script | Role |
@@ -96,3 +97,35 @@ A pulse that misses the neuron only increases the "Missed pulses" counter and ad
 
 ## Demo Mode (all scenes, Phase 3 addendum)
 `Core/DemoMode.cs` (abstract, desktop only) + one subclass per scene, placed on a scene object by the scene builder. Common keys: `P` 60-second autoplay (with a slow camera move), `F1` hide the hint, `R` reset. The scene subclass adds its own keys (Neuron: SPACE light, SHIFT+SPACE aim away, 1-4 rate). Compiled out of Android builds. Later scenes must add their own subclass (see CLAUDE.md).
+
+## Scene "Causal Lab" and the lab partner (Phase 4)
+Built by `Tools > Light Switch > Build > Causal Lab Scene`.
+
+| Script | Role |
+|---|---|
+| `Knowledge/KnowledgeGraph.cs` | Loads `Data/kg.json`; edge flags `when` (needs learned fear) and `weak`; BFS shortest path. |
+| `CausalLab/CausalLabModel.cs` | Rules: 5 tests, mouse choice, control runs, submit rules, letters A-F shuffled, `Fire()` walks the graph. |
+| `CausalLab/CircuitView.cs`, `GroupNode.cs`, `MeshFactory.cs` | Draw the groups and pathways from the graph; play a test (blue light, travelling pulses, weak and closed links); highlight the partner's path. |
+| `CausalLab/MouseMonitor.cs`, `MouseActor.cs` | Two glass boxes; procedural mouse animation (pace, freeze, alert, faster, approach). |
+| `CausalLab/CausalLabController.cs` | Ties it together; builds the control, partner and results panels; public actions used by Demo Mode. |
+| `Partner/ILabPartner.cs`, `OfflineLabPartner.cs`, `GroundingFacts.cs` | Partner contract; offline implementation (BFS plus templates in `qa_presets.json`); facts and forbidden phrases for a future LLM. |
+| `CausalLab/CausalLabDemoMode.cs` | Demo Mode: keys, 60-second autoplay. |
+
+```mermaid
+flowchart TD
+    KG[kg.json] --> Graph[KnowledgeGraph]
+    Graph --> Model[CausalLabModel: rules, budget, letters]
+    Model -->|TestResult: lit groups, weak and closed edges, behaviours| Circuit[CircuitView]
+    Circuit -->|signal reaches monitor| Mouse[MouseMonitor / MouseActor]
+    Model -->|ExperimentState| Partner[ILabPartner]
+    Presets[qa_presets.json] --> Offline[OfflineLabPartner]
+    Graph --> Offline
+    Offline -.implements.-> Partner
+    LLM[Later: LLM partner] -.implements.-> Partner
+    Facts[GroundingFacts: visible facts only] -.input of.-> LLM
+    Partner -->|answer + highlight path| Panel[Partner panel]
+    Partner -->|nodes and edges| Circuit
+    Controller[CausalLabController] --> Model
+    Controller --> Panel
+    Demo[CausalLabDemoMode] --> Controller
+```

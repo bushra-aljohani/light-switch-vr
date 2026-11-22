@@ -1,66 +1,325 @@
 {
   "version": 1,
   "title": "Light Switch knowledge graph (DRAFT for review)",
-  "edge_flags": { "when": "edge only passes the signal if the condition holds for the mouse used (learned_fear)", "weak": "the signal is drawn travelling along the edge but fades at the end; behaviour paths (BFS) skip weak edges" },
-  "note": "Simplified educational model. Offline lab partner: answers come from walking this graph (BFS) plus the sentence templates in qa_presets.json. Items marked verify:true must be checked by the neurologist before the demo.",
-  "edge_types": ["discovered", "expressed_in", "activates", "projects_to", "causes"],
+  "edge_flags": {
+    "when": "edge only passes the signal if the condition holds for the mouse used (learned_fear)",
+    "weak": "the signal is drawn travelling along the edge but fades at the end; behaviour paths (BFS) skip weak edges"
+  },
+  "note": "Simplified educational model. Offline lab partner: answers come from walking this graph (BFS) plus the sentence templates in qa_presets.json. Citations confirmed by Bushra; the 2026 Nobel statement is confirmed by the official press release of 5 October 2026.",
+  "edge_types": [
+    "discovered",
+    "expressed_in",
+    "activates",
+    "projects_to",
+    "causes"
+  ],
   "nodes": [
-    { "id": "karl_deisseroth", "type": "scientist", "label": "Karl Deisseroth", "summary": "Neuroscientist at Stanford. His team showed that ChR2 can switch on mammalian nerve cells with millisecond blue-light pulses (2005).", "attrs": { "nobel_2026": true }, "source": "Project brief (Nobel 2026); Boyden et al., Nature Neuroscience 8:1263 (2005)", "verify": true },
-    { "id": "peter_hegemann", "type": "scientist", "label": "Peter Hegemann", "summary": "Biophysicist who studied how green algae sense light and helped discover the channelrhodopsins.", "attrs": { "nobel_2026": true }, "source": "Project brief (Nobel 2026)", "verify": true },
-    { "id": "georg_nagel", "type": "scientist", "label": "Georg Nagel", "summary": "Biophysicist who showed that channelrhodopsin-2 is a light-gated channel (2003).", "attrs": { "nobel_2026": true }, "source": "Project brief (Nobel 2026); Nagel et al., PNAS 100:13940 (2003)", "verify": true },
-
-    { "id": "chr2", "type": "protein", "label": "Channelrhodopsin-2 (ChR2)", "summary": "A light-sensitive channel protein from a green alga. Blue light opens it; positive ions flow into the cell." },
-    { "id": "chlamydomonas", "type": "organism", "label": "Chlamydomonas reinhardtii", "summary": "A single-celled green alga. It swims toward light using two flagella and a red eyespot." },
-
-    { "id": "exp_nagel_2003", "type": "experiment", "label": "Nagel et al. 2003", "summary": "Showed in egg cells that ChR2 is a channel that opens with blue light and lets positive ions in.", "source": "Nagel et al., PNAS 100:13940 (2003)", "verify": true },
-    { "id": "exp_deisseroth_2005", "type": "experiment", "label": "Boyden, Deisseroth et al. 2005", "summary": "Put ChR2 into mammalian nerve cells. Each short blue-light pulse made one nerve signal (spike), even at 20 to 30 pulses per second.", "source": "Boyden et al., Nature Neuroscience 8:1263 (2005)", "verify": true },
-    { "id": "exp_fear_lab", "type": "experiment", "label": "Causal Lab experiment", "summary": "Light up one cell group at a time in a circuit and watch what the mouse does. Then repeat with a control mouse." },
-    { "id": "control_condition", "type": "concept", "label": "Control condition", "summary": "The same light on the same group, but in a mouse that never learned fear. It shows whether the behaviour depends on the memory or on the light alone." },
-
-    { "id": "blue_light", "type": "concept", "label": "Blue light", "summary": "Light of about 470 nanometres. It is the key that opens ChR2." },
-    { "id": "spike", "type": "concept", "label": "Nerve signal (spike)", "summary": "A brief electrical pulse that runs along a nerve cell's axon." },
-
-    { "id": "mouse_learned", "type": "animal", "label": "Mouse that learned fear", "summary": "A mouse that earlier learned to link a place and a sound with a mild scare.", "attrs": { "learned_fear": true } },
-    { "id": "mouse_naive", "type": "animal", "label": "Control mouse", "summary": "A mouse that never learned fear.", "attrs": { "learned_fear": false } },
-
-    { "id": "grp_a", "type": "cell_group", "label": "Group A", "hidden_role": "Sound-sensing cells", "summary": "A group of nerve cells that carry ChR2.", "attrs": { "scene_label": "A" } },
-    { "id": "grp_b", "type": "cell_group", "label": "Group B", "hidden_role": "Place (context) cells", "summary": "A group of nerve cells that carry ChR2.", "attrs": { "scene_label": "B" } },
-    { "id": "grp_c", "type": "cell_group", "label": "Group C", "hidden_role": "Fear-memory cells (THE ANSWER)", "summary": "A group of nerve cells that carry ChR2.", "attrs": { "scene_label": "C", "stores_fear_memory": true } },
-    { "id": "grp_d", "type": "cell_group", "label": "Group D", "hidden_role": "Freezing-command cells (downstream relay)", "summary": "A group of nerve cells that carry ChR2.", "attrs": { "scene_label": "D" } },
-    { "id": "grp_e", "type": "cell_group", "label": "Group E", "hidden_role": "Reward cells", "summary": "A group of nerve cells that carry ChR2.", "attrs": { "scene_label": "E" } },
-    { "id": "grp_f", "type": "cell_group", "label": "Group F", "hidden_role": "Walking-command cells", "summary": "A group of nerve cells that carry ChR2.", "attrs": { "scene_label": "F" } },
-
-    { "id": "beh_freezing", "type": "behaviour", "label": "Freezing", "summary": "The mouse stops moving and stays still." },
-    { "id": "beh_alert", "type": "behaviour", "label": "Alert (ears up)", "summary": "The mouse stops for a moment and lifts its ears." },
-    { "id": "beh_walking", "type": "behaviour", "label": "Walking faster", "summary": "The mouse walks faster." },
-    { "id": "beh_approach", "type": "behaviour", "label": "Approaching", "summary": "The mouse turns and walks toward the light." }
+    {
+      "id": "karl_deisseroth",
+      "type": "scientist",
+      "label": "Karl Deisseroth",
+      "summary": "Neuroscientist at Stanford. His team showed that ChR2 can switch on mammalian nerve cells with millisecond blue-light pulses (2005).",
+      "attrs": {
+        "nobel_2026": true
+      },
+      "source": "Official Nobel Prize press release, 5 October 2026 (confirmed by Bushra); Boyden et al., Nature Neuroscience 8:1263 (2005)",
+      "verify": false
+    },
+    {
+      "id": "peter_hegemann",
+      "type": "scientist",
+      "label": "Peter Hegemann",
+      "summary": "Biophysicist who studied how green algae sense light and helped discover the channelrhodopsins.",
+      "attrs": {
+        "nobel_2026": true
+      },
+      "source": "Official Nobel Prize press release, 5 October 2026 (confirmed by Bushra); Nagel et al., PNAS 100:13940 (2003)",
+      "verify": false
+    },
+    {
+      "id": "georg_nagel",
+      "type": "scientist",
+      "label": "Georg Nagel",
+      "summary": "Biophysicist who showed that channelrhodopsin-2 is a light-gated channel (2003).",
+      "attrs": {
+        "nobel_2026": true
+      },
+      "source": "Official Nobel Prize press release, 5 October 2026 (confirmed by Bushra); Nagel et al., PNAS 100:13940 (2003)",
+      "verify": false
+    },
+    {
+      "id": "chr2",
+      "type": "protein",
+      "label": "Channelrhodopsin-2 (ChR2)",
+      "summary": "A light-sensitive channel protein from a green alga. Blue light opens it; positive ions flow into the cell."
+    },
+    {
+      "id": "chlamydomonas",
+      "type": "organism",
+      "label": "Chlamydomonas reinhardtii",
+      "summary": "A single-celled green alga. It swims toward light using two flagella and a red eyespot."
+    },
+    {
+      "id": "exp_nagel_2003",
+      "type": "experiment",
+      "label": "Nagel et al. 2003",
+      "summary": "Showed in egg cells that ChR2 is a channel that opens with blue light and lets positive ions in.",
+      "source": "Nagel et al., PNAS 100:13940 (2003)",
+      "verify": false
+    },
+    {
+      "id": "exp_deisseroth_2005",
+      "type": "experiment",
+      "label": "Boyden, Deisseroth et al. 2005",
+      "summary": "Put ChR2 into mammalian nerve cells. Each short blue-light pulse made one nerve signal (spike), even at 20 to 30 pulses per second.",
+      "source": "Boyden et al., Nature Neuroscience 8:1263 (2005)",
+      "verify": false
+    },
+    {
+      "id": "exp_fear_lab",
+      "type": "experiment",
+      "label": "Causal Lab experiment",
+      "summary": "Light up one cell group at a time in a circuit and watch what the mouse does. Then repeat with a control mouse."
+    },
+    {
+      "id": "control_condition",
+      "type": "concept",
+      "label": "Control condition",
+      "summary": "The same light on the same group, but in a mouse that never learned fear. It shows whether the behaviour depends on the memory or on the light alone."
+    },
+    {
+      "id": "blue_light",
+      "type": "concept",
+      "label": "Blue light",
+      "summary": "Light of about 470 nanometres. It is the key that opens ChR2."
+    },
+    {
+      "id": "spike",
+      "type": "concept",
+      "label": "Nerve signal (spike)",
+      "summary": "A brief electrical pulse that runs along a nerve cell's axon."
+    },
+    {
+      "id": "mouse_learned",
+      "type": "animal",
+      "label": "Mouse that learned fear",
+      "summary": "A mouse that earlier learned to link a place and a sound with a mild scare.",
+      "attrs": {
+        "learned_fear": true
+      }
+    },
+    {
+      "id": "mouse_naive",
+      "type": "animal",
+      "label": "Control mouse",
+      "summary": "A mouse that never learned fear.",
+      "attrs": {
+        "learned_fear": false
+      }
+    },
+    {
+      "id": "grp_sound",
+      "type": "cell_group",
+      "label": "Group ?",
+      "hidden_role": "Sound-sensing cells",
+      "summary": "A group of nerve cells that carry ChR2.",
+      "attrs": {}
+    },
+    {
+      "id": "grp_place",
+      "type": "cell_group",
+      "label": "Group ?",
+      "hidden_role": "Place (context) cells",
+      "summary": "A group of nerve cells that carry ChR2.",
+      "attrs": {}
+    },
+    {
+      "id": "grp_memory",
+      "type": "cell_group",
+      "label": "Group ?",
+      "hidden_role": "Fear-memory cells (the answer)",
+      "summary": "A group of nerve cells that carry ChR2.",
+      "attrs": {
+        "stores_fear_memory": true
+      }
+    },
+    {
+      "id": "grp_freeze",
+      "type": "cell_group",
+      "label": "Group ?",
+      "hidden_role": "Freezing-command cells (downstream relay)",
+      "summary": "A group of nerve cells that carry ChR2.",
+      "attrs": {}
+    },
+    {
+      "id": "grp_reward",
+      "type": "cell_group",
+      "label": "Group ?",
+      "hidden_role": "Reward cells",
+      "summary": "A group of nerve cells that carry ChR2.",
+      "attrs": {}
+    },
+    {
+      "id": "grp_walk",
+      "type": "cell_group",
+      "label": "Group ?",
+      "hidden_role": "Walking-command cells",
+      "summary": "A group of nerve cells that carry ChR2.",
+      "attrs": {}
+    },
+    {
+      "id": "beh_freezing",
+      "type": "behaviour",
+      "label": "Freezing",
+      "summary": "The mouse stops moving and stays still."
+    },
+    {
+      "id": "beh_alert",
+      "type": "behaviour",
+      "label": "Alert (ears up)",
+      "summary": "The mouse stops for a moment and lifts its ears."
+    },
+    {
+      "id": "beh_walking",
+      "type": "behaviour",
+      "label": "Walking faster",
+      "summary": "The mouse walks faster."
+    },
+    {
+      "id": "beh_approach",
+      "type": "behaviour",
+      "label": "Approaching",
+      "summary": "The mouse turns and walks toward the light."
+    }
   ],
   "edges": [
-    { "from": "georg_nagel", "to": "chr2", "type": "discovered", "note": "described as a light-gated channel" },
-    { "from": "peter_hegemann", "to": "chr2", "type": "discovered", "note": "with Nagel" },
-    { "from": "georg_nagel", "to": "exp_nagel_2003", "type": "discovered" },
-    { "from": "peter_hegemann", "to": "exp_nagel_2003", "type": "discovered" },
-    { "from": "karl_deisseroth", "to": "exp_deisseroth_2005", "type": "discovered" },
-
-    { "from": "chr2", "to": "chlamydomonas", "type": "expressed_in", "note": "natural home" },
-    { "from": "chr2", "to": "grp_a", "type": "expressed_in", "note": "added to the cells for the experiment" },
-    { "from": "chr2", "to": "grp_b", "type": "expressed_in", "note": "added to the cells for the experiment" },
-    { "from": "chr2", "to": "grp_c", "type": "expressed_in", "note": "added to the cells for the experiment" },
-    { "from": "chr2", "to": "grp_d", "type": "expressed_in", "note": "added to the cells for the experiment" },
-    { "from": "chr2", "to": "grp_e", "type": "expressed_in", "note": "added to the cells for the experiment" },
-    { "from": "chr2", "to": "grp_f", "type": "expressed_in", "note": "added to the cells for the experiment" },
-
-    { "from": "blue_light", "to": "chr2", "type": "activates", "note": "opens the channel; positive ions flow in" },
-    { "from": "chr2", "to": "spike", "type": "causes", "note": "positive ions entering make the cell fire" },
-
-    { "from": "grp_a", "to": "grp_c", "type": "projects_to", "weak": true, "note": "one input alone is too weak to fire Group C: the signal travels but fades" },
-    { "from": "grp_b", "to": "grp_c", "type": "projects_to", "weak": true, "note": "one input alone is too weak to fire Group C: the signal travels but fades" },
-    { "from": "grp_c", "to": "grp_d", "type": "projects_to", "when": "learned_fear", "note": "only passes the signal if a fear memory was learned" },
-    { "from": "grp_e", "to": "grp_f", "type": "projects_to" },
-
-    { "from": "grp_d", "to": "beh_freezing", "type": "causes" },
-    { "from": "grp_a", "to": "beh_alert", "type": "causes" },
-    { "from": "grp_f", "to": "beh_walking", "type": "causes" },
-    { "from": "grp_e", "to": "beh_approach", "type": "causes" }
-  ]
+    {
+      "from": "georg_nagel",
+      "to": "chr2",
+      "type": "discovered",
+      "note": "described as a light-gated channel"
+    },
+    {
+      "from": "peter_hegemann",
+      "to": "chr2",
+      "type": "discovered",
+      "note": "with Nagel"
+    },
+    {
+      "from": "georg_nagel",
+      "to": "exp_nagel_2003",
+      "type": "discovered"
+    },
+    {
+      "from": "peter_hegemann",
+      "to": "exp_nagel_2003",
+      "type": "discovered"
+    },
+    {
+      "from": "karl_deisseroth",
+      "to": "exp_deisseroth_2005",
+      "type": "discovered"
+    },
+    {
+      "from": "chr2",
+      "to": "chlamydomonas",
+      "type": "expressed_in",
+      "note": "natural home"
+    },
+    {
+      "from": "chr2",
+      "to": "grp_sound",
+      "type": "expressed_in",
+      "note": "added to the cells for the experiment"
+    },
+    {
+      "from": "chr2",
+      "to": "grp_place",
+      "type": "expressed_in",
+      "note": "added to the cells for the experiment"
+    },
+    {
+      "from": "chr2",
+      "to": "grp_memory",
+      "type": "expressed_in",
+      "note": "added to the cells for the experiment"
+    },
+    {
+      "from": "chr2",
+      "to": "grp_freeze",
+      "type": "expressed_in",
+      "note": "added to the cells for the experiment"
+    },
+    {
+      "from": "chr2",
+      "to": "grp_reward",
+      "type": "expressed_in",
+      "note": "added to the cells for the experiment"
+    },
+    {
+      "from": "chr2",
+      "to": "grp_walk",
+      "type": "expressed_in",
+      "note": "added to the cells for the experiment"
+    },
+    {
+      "from": "blue_light",
+      "to": "chr2",
+      "type": "activates",
+      "note": "opens the channel; positive ions flow in"
+    },
+    {
+      "from": "chr2",
+      "to": "spike",
+      "type": "causes",
+      "note": "positive ions entering make the cell fire"
+    },
+    {
+      "from": "grp_sound",
+      "to": "grp_memory",
+      "type": "projects_to",
+      "weak": true,
+      "note": "one input alone is too weak to fire Group C: the signal travels but fades"
+    },
+    {
+      "from": "grp_place",
+      "to": "grp_memory",
+      "type": "projects_to",
+      "weak": true,
+      "note": "one input alone is too weak to fire Group C: the signal travels but fades"
+    },
+    {
+      "from": "grp_memory",
+      "to": "grp_freeze",
+      "type": "projects_to",
+      "when": "learned_fear",
+      "note": "only passes the signal if a fear memory was learned"
+    },
+    {
+      "from": "grp_reward",
+      "to": "grp_walk",
+      "type": "projects_to"
+    },
+    {
+      "from": "grp_freeze",
+      "to": "beh_freezing",
+      "type": "causes"
+    },
+    {
+      "from": "grp_sound",
+      "to": "beh_alert",
+      "type": "causes"
+    },
+    {
+      "from": "grp_walk",
+      "to": "beh_walking",
+      "type": "causes"
+    },
+    {
+      "from": "grp_reward",
+      "to": "beh_approach",
+      "type": "causes"
+    }
+  ],
+  "teaching_model_note": "This circuit is a simplified teaching model, inspired by real research; it is not a map of a real brain."
 }

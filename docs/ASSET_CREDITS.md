@@ -16,6 +16,9 @@
 | Wand and dial bodies | Neuron | Unity primitives (cylinder, sphere, cube) with our materials | Own work |
 | Crackle sound | Neuron | Procedurally generated at runtime (`ProceduralAudio.cs`); no audio file | Own work |
 | `XRKnob` script (dial) | Neuron | Unity VR project template (`Assets/VRTemplateAssets/Scripts/XRKnob.cs`), used unchanged | Unity template license |
+| `kg.json`, `qa_presets.json` (knowledge graph and question templates) | Causal Lab partner | Written by Claude Code from Bushra's brief. Facts cited: Nagel et al., PNAS 100:13940 (2003); Boyden et al., Nature Neuroscience 8:1263 (2005); official Nobel Prize press release, 5 October 2026 (confirmed by Bushra) | Own work, citations as listed |
+| Materials CircuitNode, CircuitEdge, MonitorGlass, MonitorFloor; procedural meshes (low-poly icosphere, tubes) | Causal Lab | Procedurally generated (Unity, code) | Own work |
+| NeuroMorpho.Org neuron reconstruction | Planned (Phase 4b) | NOT downloaded. Terms were read and reported to Bushra; waiting for approval. Will be logged here with archive, NMO ID and citations once used | CC BY 4.0 stated on the Terms page (see DEVLOG) |
 | Poly Haven / Poly Pizza / Sketchfab / AI generators | — | None used. Libraries and generators were switched off in Blender. | — |
 
 Any future Poly Haven or Poly Pizza asset must be added here with its link and license.
