@@ -62,3 +62,9 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 - **Bushra:** decided the spoiler policy, the hint rule, the letter shuffle, the wording and the facts; confirmed the citations and the Nobel press release; reported that the crackle sound was heard (T-036, pass); asked for the Causal Lab, Demo Mode and the later neuron upgrade.
 - **Subagent:** a read-only web-fetch helper read NeuroMorpho.Org's terms for Phase 4b. It downloaded nothing; its findings are reported to Bushra for approval.
 - **TODO (Bushra):** play the Causal Lab by hand (T-069), judge whether 5 tests and the partner make it solvable and fair (T-071); T-034 and T-035 from Phase 3.
+
+
+## Phase 4 follow-up and Phase 4b preparation
+- **Claude Code:** fixed the mouse-out-of-box bug found while taking the presentation screenshot; captured `presentation_causal_lab.png`; ran the NeuroMorpho candidate search through a read-only helper (official API only, three attempts, nothing downloaded) and reported what it found, including that its first two attempts returned unusable results; added the SWC safety net to `.gitignore`; recorded Bushra's decisions.
+- **Bushra:** accepted the 5-test budget (T-071); decided the data policy (she downloads the SWC herself, outside the repo; only the mesh, script and citations are committed); will choose the neuron.
+- **Open (Bushra):** T-069 result (placeholder left in), T-034, T-035.

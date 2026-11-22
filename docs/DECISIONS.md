@@ -234,3 +234,14 @@ Format: **Decision**, reason, alternatives considered.
 - **Decision:** Autoplay tests the memory group, asks why, runs the control, asks why we need it, tests the relay group, then answers correctly; fixed letters (seed 12345) for repeatable recordings.
 - **Reason:** The demo video should show the method (hypothesis, test, control, conclusion), not luck.
 - **Alternatives:** A random run (not repeatable).
+
+
+## D-046 NeuroMorpho data policy (Phase 4b)
+- **Decision:** The SWC file is downloaded by Bushra from the NeuroMorpho.Org website and stays outside the repository (ignored by `.gitignore`). The repository holds only the Blender mesh, the Blender script and the citations (original paper, "NeuroMorpho.Org (RRID:SCR_002145)", Tecuatl et al. 2024, and the NMO ID).
+- **Reason:** NeuroMorpho forbids programmatic access outside its API or direct links, and does not say whether the SWC files may be redistributed; CC BY 4.0 asks for attribution. Keeping the source file out of the repo avoids any redistribution question.
+- **Alternatives:** Commit the SWC (redistribution not stated by the site); have Claude Code download it (conflicts with the access rule).
+
+## D-047 Any procedural change to the real morphology is documented (Phase 4b)
+- **Decision:** If the real axon is incomplete or has to be extended, shortened or rescaled for the scene, the change is written in this file and in `ASSET_CREDITS.md`, and the scene labels it as a simplified model based on a real neuron.
+- **Reason:** Scientific honesty: the viewer must be able to tell what is real data and what is added.
+- **Alternatives:** Silent edits (not acceptable).

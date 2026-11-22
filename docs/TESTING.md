@@ -146,8 +146,10 @@ Quest 72 fps is still untested (Quest setup postponed, D-012). The spike shader 
 | T-066 | Partner highlight in the scene (capture) | The path groups and pathways glow while the answer shows | Visible in `phase4_lab_frozen.png` and `phase4_lab_partner_answer.png` | Pass |
 | T-067 | Default view in the Editor (corner measurement and capture) | All panels and buttons on screen, clear of the simulated controllers | Control panel x 1416-1820 px; partner panel between the controllers; circuit and both mice clear (`phase4_lab_default_view.png`) | Pass |
 | T-068 | Results screen | Correct and incorrect decisions, tests used, questions asked, Restart | All shown (`phase4_lab_results.png`) | Pass |
-| T-069 | Bushra plays by hand: point at a group and select (grip/trigger/click), click the buttons with a ray | Same flow as T-064 | Not tested yet | **OPEN (Bushra)** |
+| T-069 | Bushra plays by hand: point at a group and select (grip/trigger/click), click the buttons with a ray | Same flow as T-064 | Report left as a template placeholder ("done, works / not yet"); no result given | **OPEN (Bushra to confirm)** |
 | T-070 | Headset layout (larger panels flanking the circuit, used when a headset is active) | Panels readable and not covering the circuit | Written but not testable without a headset | **OPEN (headset)** |
-| T-071 | Is the 5-test budget fair for a real player? | A player can solve it in 5 tests with the partner's help | The scripted solution needs 3 tests; not tried by a person | **OPEN (Bushra)** |
+| T-071 | Is the 5-test budget fair for a real player? | A player can solve it in 5 tests with the partner's help | Bushra judged the 5-test budget fair: it allows one mistake plus the control. Budget stays at 5 | Accepted (Bushra) |
 
 Performance (Causal Lab, Editor): not measured separately yet. Content: 6 groups x 7 low-poly cells (80 triangles each), 8 tube pathways, 2 mice (2,432 triangles each), 2 glass boxes: well under budget. To be measured with the Neuron numbers.
+
+| T-072 | Presentation screenshot of the Causal Lab (controllers and ray lines hidden, mouse frozen, partner answer shown) | Circuit, both mice, partner panel all visible and clean | `docs/screenshots/presentation_causal_lab.png`; both mice stay inside their boxes after resizing (mouse scale 0.6, pacing 0.25, boxes 1.8 wide) | Pass |

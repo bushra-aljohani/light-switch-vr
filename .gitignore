@@ -41,3 +41,7 @@ secrets.*
 # Claude Code local settings
 .claude/settings.local.json
 *.blend1
+
+# NeuroMorpho morphology files stay outside the repo (CC BY 4.0, access rule); only the Blender mesh/script and citations are committed
+*.swc
+NeuroMorpho_data/

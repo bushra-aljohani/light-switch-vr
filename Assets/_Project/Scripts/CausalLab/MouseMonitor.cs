@@ -12,7 +12,7 @@ namespace LightSwitch
         [SerializeField] GameObject mousePrefab;
         [SerializeField] Material glassMaterial;
         [SerializeField] Material floorMaterial;
-        [SerializeField] float mouseScale = 0.9f;
+        [SerializeField] float mouseScale = 0.6f;
 
         static readonly int ActiveId = Shader.PropertyToID("_Active");
 

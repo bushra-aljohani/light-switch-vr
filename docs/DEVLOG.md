@@ -249,3 +249,20 @@ Dated progress log. One entry per phase: what was built, files changed, problems
 ## 2026-11-22 - Phase 4b prerequisite: NeuroMorpho.Org terms checked (nothing downloaded)
 
 A read-only helper read NeuroMorpho.Org's Terms of Use (https://neuromorpho.org/useterm.jsp), Acknowledgements, FAQ and About pages. Summary is in the report to Bushra: stated license CC BY 4.0; three citations required in publications; commercial use, educational use, derivative works and file redistribution are NOT stated; programmatic access outside the API or direct links is forbidden. **Waiting for Bushra's approval before downloading anything.** Not read: the "Data usage" and "Data availability" pages, which the homepage links to.
+
+
+---
+
+## 2026-11-22 - Phase 4 follow-up and Phase 4b preparation (nothing downloaded yet)
+
+**Causal Lab review from Bushra:** budget stays at 5 tests (T-071 accepted: one mistake plus the control). T-069 (play by hand) was sent with the template placeholder left in, so it stays open; T-034 and T-035 also stay open.
+
+**Presentation screenshot:** `docs/screenshots/presentation_causal_lab.png` (circuit, both mice, partner answer with the highlighted path, control panel; controllers and rays hidden).
+
+**Bug found while taking it:** the control mouse's tail stuck out of its glass box because the mice were too long for the pacing range. Fixed: mouse scale 0.6, pacing half-width 0.25, boxes 1.8 wide. Verified in a new capture.
+
+**Phase 4b decisions from Bushra:** use NeuroMorpho.Org under CC BY 4.0 with full attribution; Bushra downloads the SWC file herself (their access rule); the repository gets only the Blender mesh, the Blender script and the citations; the SWC stays outside the repo; propose 2-3 candidates and wait for her choice; if the axon is incomplete, extending it procedurally is allowed but must be documented.
+
+**Safety net:** `.gitignore` now ignores `*.swc` and a `NeuroMorpho_data/` folder, so a morphology file cannot be committed by accident.
+
+**Candidate search (NeuroMorpho official API only, no files downloaded):** three attempts. The first found only dendrite-only neurons; the second found axon-only neurons (Han et al. archive); the third, with the correct field name (`Physical_Integrity`) and unquoted values, found 945 mouse neocortex pyramidal neurons with "Dendrites & Axon Complete". The five returned are all from one archive (Lin_Zhang) and one paper (PMID 30425624, DOI 10.3389/fnana.2018.00086): NMO 113909 (27_den_ax), 113912 (26_den_ax), 113913 (24_den_ax), 113911 (29_den_ax), 113915 (32_den_ax). Only 27_den_ax had its info page read. Human and rat were not searched. See the report to Bushra for the shortlist and open questions.

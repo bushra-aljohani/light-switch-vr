@@ -67,7 +67,7 @@ namespace LightSwitch
                 if (e.type == "projects_to" && nodes.ContainsKey(e.from) && nodes.ContainsKey(e.to)) BuildEdge(e, false);
                 else if (e.type == "causes" && nodes.ContainsKey(e.from) && Ports.ContainsKey(e.from)) BuildEdge(e, true);
             }
-            monitor.Build(new Vector2(2.5f, -0.05f), 1.7f, 0.55f, 0.5f, 0.5f);
+            monitor.Build(new Vector2(2.5f, -0.05f), 1.8f, 0.55f, 0.5f, 0.5f);
             RefreshLabels();
         }
 

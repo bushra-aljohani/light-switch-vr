@@ -12,7 +12,7 @@ namespace LightSwitch
     /// </summary>
     public class MouseActor : MonoBehaviour
     {
-        [SerializeField] float halfWidth = 0.5f;
+        [SerializeField] float halfWidth = 0.25f;
 
         Transform model, tail, earL, earR;
         readonly Transform[] feet = new Transform[4];
