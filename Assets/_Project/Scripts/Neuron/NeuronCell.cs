@@ -11,11 +11,13 @@ namespace LightSwitch
     /// </summary>
     public class NeuronCell : MonoBehaviour
     {
-        const int MaxSpikes = 24;   // must match LS_MAX_SPIKES in Organic.shader
+        const int MaxSpikes = 32;   // must match LS_MAX_SPIKES in Organic.shader
 
         [Header("Parts (set by the prefab)")]
         [SerializeField] Renderer somaRenderer;
         [SerializeField] Renderer dendriteRenderer;
+        [SerializeField] Renderer nucleusRenderer;
+        [SerializeField] Renderer spinesRenderer;
         [SerializeField] Transform somaPoint;
 
         [Header("Spike")]
@@ -23,7 +25,7 @@ namespace LightSwitch
         [SerializeField] float spikeSpeed = 1.6f;
         [SerializeField] float spikeLifetime = 0.9f;
 
-        static readonly int SpikesId = Shader.PropertyToID("_LS_Spikes");
+        static readonly int SpikesId = Shader.PropertyToID("_LS_SpikeAges");
         static readonly int SpikeCountId = Shader.PropertyToID("_LS_SpikeCount");
         static readonly int ActiveId = Shader.PropertyToID("_Active");
 
@@ -101,6 +103,8 @@ namespace LightSwitch
             flash = Mathf.MoveTowards(flash, 0f, dt * 5f);
             Apply(somaRenderer, Mathf.Clamp01(lightLevel * 0.55f + flash * 0.75f));
             Apply(dendriteRenderer, Mathf.Clamp01(lightLevel * 0.35f));
+            Apply(spinesRenderer, Mathf.Clamp01(lightLevel * 0.35f));
+            Apply(nucleusRenderer, Mathf.Clamp01(lightLevel * 0.25f + flash * 0.9f));
         }
 
         void Apply(Renderer r, float active)

@@ -45,10 +45,10 @@ namespace LightSwitch.EditorTools
             }
         }
 
-        /// <summary>Render the main camera at 1920x1080 and save it. Returns false and a reason on failure.</summary>
-        public static bool Capture(string path, out string message)
+        /// <summary>Render a camera (default: the main camera) at 1920x1080 and save it. Returns false and a reason on failure.</summary>
+        public static bool Capture(string path, out string message, Camera camera = null)
         {
-            var cam = FindCamera();
+            var cam = camera != null ? camera : FindCamera();
             if (cam == null) { message = "No enabled camera found in the open scene."; return false; }
 
             var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);

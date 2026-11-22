@@ -28,6 +28,8 @@ namespace LightSwitch.EditorTools
 
         static Scene StartFromFoundation(string newSceneName)
         {
+            // Unloading a scene with world-space panels in Edit mode makes XRI log harmless KeyNotFoundExceptions; switch the raycasters off first.
+            foreach (var rc in Object.FindObjectsByType<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>(FindObjectsInactive.Include)) rc.enabled = false;
             var fnd = EditorSceneManager.OpenScene(ScenesDir + "Foundation.unity", OpenSceneMode.Single);
             EditorSceneManager.SaveScene(fnd, ScenesDir + newSceneName + ".unity", false);   // active scene becomes the copy
             var scene = SceneManager.GetActiveScene();
@@ -66,7 +68,7 @@ namespace LightSwitch.EditorTools
             var pal = Pal;
             var scene = StartFromFoundation("Neuron");
 
-            var neuronGo = Place("Neuron", new Vector3(1.7f, 1.7f, 4.0f), Vector3.zero, 0.45f, scene);
+            var neuronGo = Place("Neuron", new Vector3(1.7f, 2.3f, 4.0f), new Vector3(0, 0, -18), 0.38f, scene);
             var wandGo = Place("LightWand", new Vector3(0.5f, 1.15f, 0.85f), Vector3.zero, 1f, scene);
             var dialGo = Place("PulseDial", new Vector3(0.12f, 0.95f, 0.85f), new Vector3(-50, 0, 0), 0.75f, scene);
 
@@ -79,6 +81,8 @@ namespace LightSwitch.EditorTools
                 "<b>2</b>  Hold the trigger and aim the blue light at the neuron.\n" +
                 "<b>3</b>  Turn the dial, or press a rate below.\n" +
                 "A pulse that hits the neuron = one spike.");
+            infoPanel.SetFooter("Neuron shape: NeuroMorpho.Org NMO_113909 (RRID:SCR_002145), simplified model");
+            infoPanel.Footer.fontSize = 22;
             var buttonRow = infoPanel.AddRow(110f, "Rate Buttons");
             var hl = buttonRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             hl.spacing = 18f; hl.childControlWidth = true; hl.childControlHeight = true;

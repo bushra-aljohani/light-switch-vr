@@ -266,3 +266,35 @@ A read-only helper read NeuroMorpho.Org's Terms of Use (https://neuromorpho.org/
 **Safety net:** `.gitignore` now ignores `*.swc` and a `NeuroMorpho_data/` folder, so a morphology file cannot be committed by accident.
 
 **Candidate search (NeuroMorpho official API only, no files downloaded):** three attempts. The first found only dendrite-only neurons; the second found axon-only neurons (Han et al. archive); the third, with the correct field name (`Physical_Integrity`) and unquoted values, found 945 mouse neocortex pyramidal neurons with "Dendrites & Axon Complete". The five returned are all from one archive (Lin_Zhang) and one paper (PMID 30425624, DOI 10.3389/fnana.2018.00086): NMO 113909 (27_den_ax), 113912 (26_den_ax), 113913 (24_den_ax), 113911 (29_den_ax), 113915 (32_den_ax). Only 27_den_ax had its info page read. Human and rat were not searched. See the report to Bushra for the shortlist and open questions.
+
+
+---
+
+## 2026-11-22 - Phase 4b: realistic neuron from NeuroMorpho.Org (NMO_113909)
+
+**Decisions from Bushra:** neuron 27_den_ax; truncate the axon (keep the first real part plus a few branches with swollen terminals); intermittent myelin on the main axon only, not on collaterals, spike visibly faster across myelin; read region and article details from the API and record them exactly, noting any mismatch.
+
+**Inspection of the file** (saved as `...\NeuroMorpho_data\27_den_ax.CNG.swc.txt`, Windows added `.txt`): 117,359 points; no real diameters; axon attached to a dendrite stem point; axon 64.7 mm in total. Details in ASSET_CREDITS.md.
+
+**What was built**
+- `art_source/neuron_pyramidal.py`: reads the SWC (path set at the top or in `LS_SWC`), orients and scales it, simplifies it, builds 7 parts: translucent soma with a nucleus inside, dendrites with designed thickness, 150 spines, truncated axon with 4 collaterals, 8 swollen terminals, 5 myelin sheaths with exposed nodes of Ranvier. 17,154 triangles (budget 30,000).
+- UV0.x is the path distance from the soma (0 to 1) as before; UV1 holds the spike arrival time and a glow mask for saltatory conduction.
+- Shader: optional arrival-time mode; spike array renamed `_LS_SpikeAges` and enlarged to 32.
+- New materials NeuronNucleus, NeuronSpines, NeuronTerminals, NeuronMyelin; NeuronSoma is now translucent; `Neuron.prefab` rebuilt from the new model; `NeuronCell` also drives the nucleus and spines.
+- Neuron scene: neuron moved up and tilted so the axon passes above the panels; credit line in the instruction panel footer.
+- `ScreenshotTool.Capture` accepts an optional camera (used for close-ups with a temporary camera).
+
+**Problems and solutions**
+- Candidate search: three attempts through a read-only helper; the first two returned dendrite-only and axon-only neurons; the third, with unquoted values and the right field name, worked.
+- Dendritic tree tiny next to the axon at 100 um per unit: switched to 50 um per unit and kept 450 um of axon.
+- Axon pointed up (orientation used the first 400 um of a curving axon): now oriented by the kept axon as a whole.
+- A side branch started at a node the simplification had removed (KeyError): arrival times are now recorded for every original node first.
+- Part names collided with the old neuron (`.001` suffixes): new parts are named `NeuronPyr_*`.
+- A shader Header with a hyphen broke the shader (parse error): reworded.
+- Unity global arrays keep their first size: renamed to avoid an Editor restart.
+- Spikes at 20 per second looked like solid white lightning: spike pulse narrowed in time.
+- Play mode was found running when a rebuild was attempted (a camera pitched at the floor appeared in one capture, so a person was probably using the game); it was stopped and the rebuild repeated. Every build now checks first.
+- XRI logged harmless `KeyNotFoundException`s when a scene with world-space panels was unloaded in Edit mode: the builders switch those raycasters off first.
+- Rig-moving close-ups did not work under the XR simulator; used a temporary camera instead.
+
+**Open:** T-081 (region mismatch vs PubMed), T-082 (Bushra looks at the neuron), T-069, T-034, T-035.

@@ -153,3 +153,18 @@ Quest 72 fps is still untested (Quest setup postponed, D-012). The spike shader 
 Performance (Causal Lab, Editor): not measured separately yet. Content: 6 groups x 7 low-poly cells (80 triangles each), 8 tube pathways, 2 mice (2,432 triangles each), 2 glass boxes: well under budget. To be measured with the Neuron numbers.
 
 | T-072 | Presentation screenshot of the Causal Lab (controllers and ray lines hidden, mouse frozen, partner answer shown) | Circuit, both mice, partner panel all visible and clean | `docs/screenshots/presentation_causal_lab.png`; both mice stay inside their boxes after resizing (mouse scale 0.6, pacing 0.25, boxes 1.8 wide) | Pass |
+
+
+## Phase 4b: realistic pyramidal neuron (NMO_113909)
+| ID | Steps | Expected | Actual | Result |
+|---|---|---|---|---|
+| T-073 | Build the neuron in Blender from the SWC and count triangles | 30,000 or fewer | 17,154 (soma 720, nucleus 288, dendrites 6,886, spines 6,000, axon 1,940, terminals 160, myelin 1,160) | Pass |
+| T-074 | Import `NeuronPyramidal.fbx` in Unity | Same triangles; second UV set on every part | 17,154; UV2 present on all 7 parts | Pass |
+| T-075 | Spike speed in the imported mesh (arrival times in UV2) | Visibly faster under myelin | about 14 units/s on bare parts, about 69 units/s under sheaths (5x design, averaged) | Pass |
+| T-076 | Capture a spike running along the axon | Bright at nodes and collaterals, dim under sheaths | `phase4b_neuron_axon_spike.png` | Pass |
+| T-077 | Close-ups: soma with nucleus and spines; axon with sheaths and gaps; terminals | All visible | `phase4b_neuron_closeup_soma.png`, `phase4b_neuron_closeup_axon.png` | Pass |
+| T-078 | Neuron scene in Play mode: light on at 10 and 20 per second, console | Spikes counted, no errors, no array warning | 47 spikes at 10/s and 81 at 20/s in the test windows; 0 errors; the only warning is the eye-tracking one | Pass |
+| T-079 | The old spike mode still works (shader keeps UV u mode when the arrival-time switch is 0) | Compiles and unchanged | Shader compiles with 0 messages; the Neuron scene uses arrival mode, the old mode is unchanged code | Pass (compile); visual check of the old mode not repeated |
+| T-080 | Performance, Neuron scene, Editor Play mode, light on at 20 per second | 150 draw calls, 500k triangles | 56 draw calls, 38,627 triangles | Pass (Editor numbers) |
+| T-081 | Bushra checks the region claim against PubMed | Metadata and paper agree, or the mismatch is explained | PubMed could not be read; mismatch recorded in ASSET_CREDITS.md | **OPEN (Bushra)** |
+| T-082 | Bushra looks at the neuron in the headset or simulator | Reads as a real pyramidal neuron; spines visible at 2-4 m | Not yet | **OPEN (Bushra)** |

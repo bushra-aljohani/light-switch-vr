@@ -41,10 +41,12 @@ Material:
     - _RimPower: 2.6
     - _RimTipFade: 0.6
     - _SpikeSpeed: 1.6
-    - _SpikeStrength: 0.8
+    - _SpikeStrength: 0.9
+    - _SpikeTimeWidth: 0.018
     - _SpikeWidth: 0.016
     - _SrcBlend: 1
     - _Surface: 0
+    - _UseArrivalTime: 1
     - _ZWrite: 1
     m_Colors:
     - _ActiveColor: {r: 0.1, g: 0.9, b: 1, a: 1}
@@ -52,7 +54,7 @@ Material:
     - _CoreColor: {r: 0, g: 0, b: 0, a: 1}
     - _PulseColor: {r: 1.8, g: 3, b: 2.9, a: 1}
     - _RimColor: {r: 0.120000005, g: 1.08, b: 1.2, a: 1}
-    - _SpikeColor: {r: 1.44, g: 2.4, b: 2.28, a: 1}
+    - _SpikeColor: {r: 1.32, g: 2.2, b: 2.09, a: 1}
     - _TipColor: {r: 0.01, g: 0.03, b: 0.08, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

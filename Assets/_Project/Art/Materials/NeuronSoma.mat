@@ -16,8 +16,9 @@ Material:
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
+  m_CustomRenderQueue: 3000
+  stringTagMap:
+    RenderType: Transparent
   disabledShaderPasses: []
   m_LockedProperties: 
   m_SavedProperties:
@@ -26,11 +27,11 @@ Material:
     m_Ints: []
     m_Floats:
     - _Active: 0
-    - _Alpha: 1
-    - _CoreIdle: 0.3
+    - _Alpha: 0.28
+    - _CoreIdle: 0.14
     - _CorePower: 2.2
     - _Cull: 2
-    - _DstBlend: 0
+    - _DstBlend: 10
     - _GradientAmount: 0
     - _GradientPower: 1
     - _PulsePos: -1
@@ -38,18 +39,20 @@ Material:
     - _PulseWidth: 0.12
     - _RimAlpha: 0.6
     - _RimIntensity: 1.2
-    - _RimPower: 2.4
+    - _RimPower: 2.2
     - _RimTipFade: 0
     - _SpikeSpeed: 1.6
     - _SpikeStrength: 0
+    - _SpikeTimeWidth: 0.035
     - _SpikeWidth: 0.03
-    - _SrcBlend: 1
-    - _Surface: 0
-    - _ZWrite: 1
+    - _SrcBlend: 5
+    - _Surface: 1
+    - _UseArrivalTime: 0
+    - _ZWrite: 0
     m_Colors:
     - _ActiveColor: {r: 0.16000001, g: 1.4399999, b: 1.6, a: 1}
-    - _BaseColor: {r: 0.03, g: 0.1, b: 0.24, a: 1}
-    - _CoreColor: {r: 0.15, g: 1.3499999, b: 1.5, a: 1}
+    - _BaseColor: {r: 0.036000002, g: 0.120000005, b: 0.28800002, a: 1.2}
+    - _CoreColor: {r: 0.120000005, g: 1.08, b: 1.2, a: 1}
     - _PulseColor: {r: 1.8, g: 3, b: 2.9, a: 1}
     - _RimColor: {r: 0.13, g: 1.17, b: 1.3, a: 1}
     - _SpikeColor: {r: 1.8, g: 3, b: 2.9, a: 1}

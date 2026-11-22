@@ -5,7 +5,7 @@
 //   - optional gradient along UV.x ("u") so fibres darken toward their tips (depth)
 //   - soft CORE glow (inverse fresnel) for the soma
 //   - _Active glow, switched on by scripts: emission only on active things
-//   - SPIKES: travelling pulses along UV.x, driven by the globals _LS_Spikes / _LS_SpikeCount (see NeuronCell.cs)
+//   - SPIKES: travelling pulses along UV.x, driven by the globals _LS_SpikeAges / _LS_SpikeCount (see NeuronCell.cs)
 //   - translucent mode (_Surface = 1) for membranes and the light beam
 Shader "LightSwitch/Organic"
 {
@@ -37,6 +37,10 @@ Shader "LightSwitch/Organic"
         _SpikeStrength ("Spike strength (0 = ignore spikes)", Range(0, 4)) = 0
         _SpikeSpeed ("Spike speed (u per second)", Float) = 1.6
         _SpikeWidth ("Spike width (u)", Range(0.005, 0.2)) = 0.03
+
+        [Header(Arrival time spike mode)]
+        _UseArrivalTime ("Use arrival time from UV2 (0 = old mode: speed along u)", Float) = 0
+        _SpikeTimeWidth ("Spike width in seconds (arrival-time mode)", Range(0.005, 0.2)) = 0.035
 
         [Header(Single travelling pulse per renderer)]
         [HDR] _PulseColor ("Pulse colour", Color) = (1.8, 3, 2.9, 1)
@@ -94,6 +98,8 @@ Shader "LightSwitch/Organic"
                 half _SpikeStrength;
                 float _SpikeSpeed;
                 half _SpikeWidth;
+                float _UseArrivalTime;
+                half _SpikeTimeWidth;
                 half4 _PulseColor;
                 float _PulsePos;
                 half _PulseStrength;
@@ -104,8 +110,8 @@ Shader "LightSwitch/Organic"
             CBUFFER_END
 
             // Global spike list, written by NeuronCell.cs: age in seconds of each live spike.
-            #define LS_MAX_SPIKES 24
-            float _LS_Spikes[LS_MAX_SPIKES];
+            #define LS_MAX_SPIKES 32
+            float _LS_SpikeAges[LS_MAX_SPIKES];
             float _LS_SpikeCount;
 
             struct Attributes
@@ -113,6 +119,7 @@ Shader "LightSwitch/Organic"
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
+                float2 uv2 : TEXCOORD1;      // x = spike arrival time (s), y = glow mask (arrival-time mode)
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -123,6 +130,7 @@ Shader "LightSwitch/Organic"
                 float3 normalWS : TEXCOORD1;
                 float2 uv : TEXCOORD2;
                 half fogCoord : TEXCOORD3;
+                float2 uv2 : TEXCOORD4;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -139,6 +147,7 @@ Shader "LightSwitch/Organic"
                 output.positionWS = pos.positionWS;
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.uv = input.uv;
+                output.uv2 = input.uv2;
                 output.fogCoord = ComputeFogFactor(pos.positionCS.z);
                 return output;
             }
@@ -180,9 +189,15 @@ Shader "LightSwitch/Organic"
                     for (int k = 0; k < LS_MAX_SPIKES; k++)
                     {
                         if (k >= count) break;
-                        float front = _LS_Spikes[k] * _SpikeSpeed;
-                        float d = (u - front) / _SpikeWidth;
-                        spike += exp(-d * d);
+                        float d, m = 1.0;
+                        if (_UseArrivalTime > 0.5)
+                        {
+                            // the spike is at this point when its age equals the arrival time baked into UV2 (fast across myelin, delay at nodes)
+                            d = (_LS_SpikeAges[k] - input.uv2.x) / max(_SpikeTimeWidth, 0.001);
+                            m = input.uv2.y;
+                        }
+                        else d = (u - _LS_SpikeAges[k] * _SpikeSpeed) / _SpikeWidth;
+                        spike += exp(-d * d) * m;
                     }
                     col += _SpikeColor.rgb * saturate(spike) * _SpikeStrength;
                 }

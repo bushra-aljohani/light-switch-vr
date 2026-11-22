@@ -74,18 +74,50 @@ namespace LightSwitch.EditorTools
             // Neuron: soma has a soft core glow; fibres darken toward their tips (depth); only the axon carries spikes.
             Mat("NeuronSoma", m =>
             {
-                m.SetColor("_BaseColor", pal.neuronBody);
-                m.SetColor("_RimColor", Hdr(pal.cyan, 1.3f)); m.SetFloat("_RimPower", 2.4f); m.SetFloat("_RimIntensity", 1.2f);
-                m.SetColor("_CoreColor", Hdr(pal.cyan, 1.5f)); m.SetFloat("_CorePower", 2.2f); m.SetFloat("_CoreIdle", 0.30f);
+                // translucent cell body: the nucleus inside shows through
+                m.SetColor("_BaseColor", pal.neuronBody * 1.2f);
+                m.SetColor("_RimColor", Hdr(pal.cyan, 1.3f)); m.SetFloat("_RimPower", 2.2f); m.SetFloat("_RimIntensity", 1.2f);
+                m.SetColor("_CoreColor", Hdr(pal.cyan, 1.2f)); m.SetFloat("_CorePower", 2.2f); m.SetFloat("_CoreIdle", 0.14f);
                 m.SetColor("_ActiveColor", Hdr(pal.cyan, 1.6f));
+                m.SetFloat("_Alpha", 0.28f); m.SetFloat("_RimAlpha", 0.6f);
+                Translucent(m);
+            });
+            Mat("NeuronNucleus", m =>
+            {
+                m.SetColor("_BaseColor", new Color(0.07f, 0.20f, 0.42f));
+                m.SetColor("_RimColor", Hdr(pal.cyan, 1.0f)); m.SetFloat("_RimPower", 2.0f); m.SetFloat("_RimIntensity", 0.9f);
+                m.SetColor("_CoreColor", Hdr(pal.cyan, 1.0f)); m.SetFloat("_CorePower", 1.6f); m.SetFloat("_CoreIdle", 0.12f);
+                m.SetColor("_ActiveColor", Hdr(pal.cyan, 1.8f));
+            });
+            Mat("NeuronSpines", m =>
+            {
+                m.SetColor("_BaseColor", pal.neuronBody * 1.3f);
+                m.SetColor("_RimColor", Hdr(pal.cyan, 1.2f)); m.SetFloat("_RimPower", 2.0f); m.SetFloat("_RimIntensity", 1.1f);
+                m.SetColor("_ActiveColor", Hdr(pal.cyan, 1.4f));
+            });
+            Mat("NeuronTerminals", m =>
+            {
+                m.SetColor("_BaseColor", new Color(0.05f, 0.18f, 0.38f));
+                m.SetColor("_RimColor", Hdr(pal.cyan, 1.5f)); m.SetFloat("_RimPower", 2.0f); m.SetFloat("_RimIntensity", 1.2f);
+                m.SetColor("_SpikeColor", Hdr(pal.signal, 2.4f)); m.SetFloat("_SpikeStrength", 0.9f);
+                m.SetFloat("_UseArrivalTime", 1f); m.SetFloat("_SpikeTimeWidth", 0.035f);
+            });
+            Mat("NeuronMyelin", m =>
+            {
+                // myelin sheath: pale, translucent; the spike glows faintly through it
+                m.SetColor("_BaseColor", new Color(0.55f, 0.72f, 0.85f) * 0.4f);
+                m.SetColor("_RimColor", new Color(0.8f, 0.95f, 1.0f) * 1.2f); m.SetFloat("_RimPower", 2.0f); m.SetFloat("_RimIntensity", 1.0f);
+                m.SetFloat("_Alpha", 0.42f); m.SetFloat("_RimAlpha", 0.5f);
+                Translucent(m);
             });
             Mat("NeuronAxon", m =>
             {
                 m.SetColor("_BaseColor", pal.neuronBody); m.SetColor("_TipColor", pal.neuronTip);
                 m.SetFloat("_GradientAmount", 0.85f); m.SetFloat("_GradientPower", 0.9f);
                 m.SetColor("_RimColor", Hdr(pal.cyan, 1.2f)); m.SetFloat("_RimPower", 2.6f); m.SetFloat("_RimIntensity", 1.0f); m.SetFloat("_RimTipFade", 0.6f);
-                m.SetColor("_SpikeColor", Hdr(pal.signal, 2.4f)); m.SetFloat("_SpikeStrength", 0.8f);
+                m.SetColor("_SpikeColor", Hdr(pal.signal, 2.2f)); m.SetFloat("_SpikeStrength", 0.9f);
                 m.SetFloat("_SpikeSpeed", 1.6f); m.SetFloat("_SpikeWidth", 0.016f);
+                m.SetFloat("_UseArrivalTime", 1f); m.SetFloat("_SpikeTimeWidth", 0.018f);   // saltatory timing from UV2 (NeuronPyramidal)
             });
             Mat("NeuronDendrites", m =>
             {
@@ -321,13 +353,24 @@ namespace LightSwitch.EditorTools
         {
             // Neuron: three parts, one light-target collider (the neuron lights up when the wand beam hits it)
             var neuron = new GameObject("Neuron");
-            var nm = (GameObject)PrefabUtility.InstantiatePrefab(Fbx("Neuron")); nm.name = "Model"; nm.transform.SetParent(neuron.transform, false);
-            SetMats(neuron, n => n.Contains("Soma") ? M("NeuronSoma") : n.Contains("Dendrite") ? M("NeuronDendrites") : n.Contains("Axon") ? M("NeuronAxon") : null);
-            var col = neuron.AddComponent<SphereCollider>(); col.isTrigger = true; col.center = new Vector3(1.0f, 0f, 0f); col.radius = 2.6f;
+            ConfigureImporter(Models + "NeuronPyramidal.fbx");
+            var nm = (GameObject)PrefabUtility.InstantiatePrefab(Fbx("NeuronPyramidal")); nm.name = "Model"; nm.transform.SetParent(neuron.transform, false);
+            SetMats(neuron, n => n.Contains("Soma") ? M("NeuronSoma") : n.Contains("Nucleus") ? M("NeuronNucleus") : n.Contains("Dendrite") ? M("NeuronDendrites")
+                                : n.Contains("Spine") ? M("NeuronSpines") : n.Contains("Terminal") ? M("NeuronTerminals") : n.Contains("Myelin") ? M("NeuronMyelin")
+                                : n.Contains("Axon") ? M("NeuronAxon") : null);
+            // light-target collider around the soma and the dendritic tree (the part the wand light can hit)
+            var cellBounds = new Bounds(Find(neuron, "NeuronPyr_Soma").GetComponent<Renderer>().bounds.center, Vector3.zero);
+            cellBounds.Encapsulate(Find(neuron, "NeuronPyr_Soma").GetComponent<Renderer>().bounds);
+            cellBounds.Encapsulate(Find(neuron, "NeuronPyr_Dendrites").GetComponent<Renderer>().bounds);
+            var col = neuron.AddComponent<SphereCollider>(); col.isTrigger = true;
+            col.center = neuron.transform.InverseTransformPoint(cellBounds.center);
+            col.radius = Mathf.Max(cellBounds.extents.x, cellBounds.extents.y, cellBounds.extents.z) * 1.02f;
             var cell = neuron.AddComponent<NeuronCell>();
-            Set(cell, "somaRenderer", Find(neuron, "Neuron_Soma").GetComponent<Renderer>());
-            Set(cell, "dendriteRenderer", Find(neuron, "Neuron_Dendrites").GetComponent<Renderer>());
-            Set(cell, "somaPoint", Find(neuron, "Neuron_Soma"));
+            Set(cell, "somaRenderer", Find(neuron, "NeuronPyr_Soma").GetComponent<Renderer>());
+            Set(cell, "dendriteRenderer", Find(neuron, "NeuronPyr_Dendrites").GetComponent<Renderer>());
+            Set(cell, "nucleusRenderer", Find(neuron, "NeuronPyr_Nucleus").GetComponent<Renderer>());
+            Set(cell, "spinesRenderer", Find(neuron, "NeuronPyr_Spines").GetComponent<Renderer>());
+            Set(cell, "somaPoint", Find(neuron, "NeuronPyr_Soma"));
             SavePrefab(neuron, "Neuron");
 
             // Algae
@@ -353,6 +396,20 @@ namespace LightSwitch.EditorTools
             Find(cm, "Channel_Half_PosX").localPosition = new Vector3(0.012f, 0, 0);
             Find(cm, "Channel_Half_NegX").localPosition = new Vector3(-0.012f, 0, 0);
             SavePrefab(patch, "ChannelPatch");
+        }
+
+        /// <summary>Model import settings for the hero models: no materials, no animation, no cameras or lights.</summary>
+        static void ConfigureImporter(string path)
+        {
+            var imp = AssetImporter.GetAtPath(path) as ModelImporter;
+            if (imp == null) { Debug.LogError("[Light Switch] Model not found: " + path); return; }
+            bool changed = imp.materialImportMode != ModelImporterMaterialImportMode.None || imp.importAnimation || imp.isReadable;
+            if (!changed) return;
+            imp.materialImportMode = ModelImporterMaterialImportMode.None;
+            imp.importAnimation = false; imp.importBlendShapes = false; imp.importCameras = false; imp.importLights = false;
+            imp.animationType = ModelImporterAnimationType.None;
+            imp.isReadable = false; imp.meshCompression = ModelImporterMeshCompression.Off;
+            imp.SaveAndReimport();
         }
 
         static void BuildInfoPanelPrefab()

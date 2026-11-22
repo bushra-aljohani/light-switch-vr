@@ -42,9 +42,11 @@ Material:
     - _RimTipFade: 0
     - _SpikeSpeed: 1.6
     - _SpikeStrength: 0
+    - _SpikeTimeWidth: 0.035
     - _SpikeWidth: 0.03
     - _SrcBlend: 1
     - _Surface: 0
+    - _UseArrivalTime: 0
     - _ZWrite: 1
     m_Colors:
     - _ActiveColor: {r: 1, g: 2.2, b: 4, a: 1}

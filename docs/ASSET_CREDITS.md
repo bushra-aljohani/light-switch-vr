@@ -18,7 +18,36 @@
 | `XRKnob` script (dial) | Neuron | Unity VR project template (`Assets/VRTemplateAssets/Scripts/XRKnob.cs`), used unchanged | Unity template license |
 | `kg.json`, `qa_presets.json` (knowledge graph and question templates) | Causal Lab partner | Written by Claude Code from Bushra's brief. Facts cited: Nagel et al., PNAS 100:13940 (2003); Boyden et al., Nature Neuroscience 8:1263 (2005); official Nobel Prize press release, 5 October 2026 (confirmed by Bushra) | Own work, citations as listed |
 | Materials CircuitNode, CircuitEdge, MonitorGlass, MonitorFloor; procedural meshes (low-poly icosphere, tubes) | Causal Lab | Procedurally generated (Unity, code) | Own work |
-| NeuroMorpho.Org neuron reconstruction (cortical pyramidal neuron) | Planned (Phase 4b) | NOT downloaded yet; Bushra will download it herself. Candidates are mouse prelimbic layer 2-3 pyramidal neurons from archive Lin_Zhang, paper PMID 30425624 / DOI 10.3389/fnana.2018.00086 (final choice pending). Citations to log when used: the original paper above, NeuroMorpho.Org (RRID:SCR_002145), Tecuatl C, Ljungquist B, Ascoli GA (2024) FASEB BioAdv 6(7):207-221, doi 10.1096/fba.2024-00048, and the NMO ID. The SWC stays outside the repo; any procedural change to the morphology will be listed here | CC BY 4.0 (stated on the NeuroMorpho Terms page) |
+| `NeuronPyramidal.fbx` and `art_source/neuron_pyramidal.py` (mesh built from a real reconstruction) | Neuron scene, ModelPreview | **Source data:** NeuroMorpho.Org neuron **NMO_113909, name 27_den_ax** (archive Lin_Zhang), downloaded by Bushra from https://neuromorpho.org/neuron_info.jsp?neuron_name=27_den_ax (file `27_den_ax.CNG.swc`, kept OUTSIDE the repository). **Mesh:** generated in Blender from that file with a Python script (Claude Code); simplified, truncated and re-scaled as listed in the section below. | CC BY 4.0 (stated on https://neuromorpho.org/useterm.jsp). Attribution: see the citations and the in-scene credit line below |
 | Poly Haven / Poly Pizza / Sketchfab / AI generators | — | None used. Libraries and generators were switched off in Blender. | — |
 
 Any future Poly Haven or Poly Pizza asset must be added here with its link and license.
+
+
+## NeuroMorpho.Org neuron NMO_113909 (27_den_ax): full attribution (CC BY 4.0)
+
+**Citations to use in any publication, video or report that shows this neuron (all three are required by the NeuroMorpho Terms; the NMO ID is optional):**
+1. The original paper that describes the reconstruction, as given by NeuroMorpho: PubMed ID 30425624, DOI 10.3389/fnana.2018.00086. (Authors and journal were not read: PubMed could not be opened by the helper, only a cookie page came back. Add them from the PubMed page before the final report.)
+2. NeuroMorpho.Org (RRID:SCR_002145).
+3. Tecuatl C, Ljungquist B, Ascoli GA (2024) Accelerating the continuous community sharing of digital neuromorphology data. FASEB BioAdv 6(7):207-221. doi: 10.1096/fba.2024-00048
+4. (optional) NeuroMorpho.Org ID of the neuron: NMO_113909.
+
+**In-scene credit line (Neuron scene, instruction panel footer):** "Neuron shape: NeuroMorpho.Org NMO_113909 (RRID:SCR_002145), simplified model".
+
+**Metadata exactly as returned by the official NeuroMorpho API** (https://neuromorpho.org/api/neuron/name/27_den_ax, read 2026-11-22):
+neuron_id 113909; neuron_name "27_den_ax"; archive "Lin_Zhang"; species "mouse"; strain "C57BL/6J"; gender "Male"; age_classification "adult" (min_age 56, max_age 60, age_scale "Day");
+**brain_region ["neocortex","prefrontal","prelimbic","layer 2-3"]**; cell_type ["principal cell","pyramidal"]; domain "Dendrites, Soma, Axon"; physical_Integrity "Dendrites & Axon Complete";
+stain "AAV + eGFP"; protocol "in vitro"; slicing_direction "horizontal"; slicing_thickness "1"; objective_type "water"; magnification "60"; reconstruction_software "Amira"; original_format "Amira.swc";
+attributes "No Diameter, 3D, Angles"; shrinkage_reported "Reported", shrinkage_corrected "Corrected" (no values given); soma_surface "37.5012"; surface "100572.0"; volume "11565.8";
+deposition_date "2019-02-12"; upload_date "2019-08-19"; reference_pmid ["30425624"]; reference_doi ["10.3389/fnana.2018.00086"]; note "" (empty); no reference title field.
+The NeuroMorpho info page shows: Primary Brain Region neocortex, Secondary prefrontal, Tertiary "prelimbic, layer 2-3", Total Length 69593.8 um, and "Related Article Reference": "Reconstruction of Intratelencephalic Neurons in the Mouse Secondary Motor Cortex ..." (first part verbatim; the helper quoted the end of the title as "Reveals the Diverse Projection Patterns of Single Neurons.").
+
+**MISMATCH TO NOTE:** NeuroMorpho's metadata puts this neuron in the **prelimbic (prefrontal) cortex, layer 2-3**, but the title of the related article shown on the same page names the **mouse secondary motor cortex**. These are different regions. Whether the PubMed title and abstract agree with the metadata is **unknown** (the PubMed page could not be read). Until checked, this project describes the neuron only as "a mouse cortical layer 2-3 pyramidal neuron (NeuroMorpho NMO_113909)" and does not claim a specific cortical area.
+
+**What the file contains (measured by Claude Code):** 117,359 points: 3 soma points (one point soma, radius 1.73 um), 4,245 dendrite points (type 3 only, no separate apical type; total length 4.9 mm), 113,111 axon points (total length 64.7 mm; farthest tip 6.92 mm from the soma). **All neurite radii are the same value (0.23 um): the file has no real diameters** (matches the API attribute "No Diameter"). The axon is attached to a point of a dendrite stem (point 4) a few micrometres from the soma.
+
+**Changes made to the real data (also in docs/DECISIONS.md D-047 to D-052):**
+- Truncated axon: only the first 450 um of the main axon plus 4 collaterals (about 220 um each, at most one short side branch of 90 um each) are shown; the real axon continues for several millimetres. Tips of collaterals get swollen terminals (added; the file has no boutons). The main axon simply ends (tapers) at the cut.
+- Diameters are designed, not measured: dendrite radius tapers with the size of the sub-tree (about 10x exaggerated); axon and collateral radii are fixed values; the soma (1.7 um in the file) is an enlarged ellipsoid (about 16 x 25 um) with a nucleus inside.
+- Added structures that are NOT in the data: myelin sheaths and nodes of Ranvier (intermittent, on the main axon only), dendritic spines (150 placed at random on thin distal dendrites), nucleus, boutons.
+- Point positions are simplified (Ramer-Douglas-Peucker, 1 to 1.25 um tolerance) and the whole cell is rotated so the kept axon runs along +X, then tilted; scale is 1 Blender unit = 50 um.

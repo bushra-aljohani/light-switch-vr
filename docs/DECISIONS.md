@@ -245,3 +245,35 @@ Format: **Decision**, reason, alternatives considered.
 - **Decision:** If the real axon is incomplete or has to be extended, shortened or rescaled for the scene, the change is written in this file and in `ASSET_CREDITS.md`, and the scene labels it as a simplified model based on a real neuron.
 - **Reason:** Scientific honesty: the viewer must be able to tell what is real data and what is added.
 - **Alternatives:** Silent edits (not acceptable).
+
+
+## D-047 (extended) What was truncated or added to the real morphology (Phase 4b)
+- **Decision:** Keep the first 450 um of the real main axon plus 4 collaterals (about 220 um, one 90 um side branch each) with swollen terminals; the main axon ends at the cut. Everything is labelled as a simplified model based on NMO_113909.
+- **Reason:** Bushra chose truncation. The real axon is 64.7 mm long in total (6.9 mm from the soma to its farthest tip), about 100 times longer than the dendritic tree, which would not fit a room-scale scene.
+- **Alternatives:** Compress the whole axon (distorts branch geometry); procedurally extend an incomplete axon (not needed: the axon is "Axon Complete").
+
+## D-048 Intermittent myelin on the main axon only (Phase 4b)
+- **Decision:** Five myelin sheaths on the main axon (internodes at 45-105, 113-175, 183-235, 300-360 and 368-430 um from the soma, nodes about 8-12 um wide, exaggerated) with a longer bare stretch in the middle; none on the collaterals or in the first 45 um. Documented as a simplification.
+- **Reason:** Bushra's instruction: layer 2-3 pyramidal axons are only partly myelinated (e.g. Tomassy et al., 2014, Science), so uniform myelin would be wrong. Exact sheath positions are our design, not measured.
+- **Alternatives:** Uniform myelin (not accurate); no myelin (loses the nodes of Ranvier teaching point).
+
+## D-049 Saltatory spike timing baked into a second UV set (Phase 4b)
+- **Decision:** UV0.x stays the path distance from the soma (0 to 1) so the old shader mode works. A second UV set holds the spike arrival time in seconds and a glow mask. The `Organic` shader has an optional "arrival time" mode that uses it. Unmyelinated speed 16 units/s; myelinated 5x faster; 25 ms pause at each node; core glow hidden under the sheath (mask 0.22) so the spike appears to jump between nodes.
+- **Reason:** Bushra asked that the spike visibly jump between the gaps and be faster over myelin, and to keep UV u. Speeds are scaled for visibility, not physiological.
+- **Alternatives:** Change the speed in the shader by region (needs per-part parameters); animate separate objects (more objects, drift).
+- **Measured:** about 14 units/s on bare parts and about 69 units/s under sheaths in the imported mesh (design 16 and 80; averaged over 5 um buckets that include the node delays).
+
+## D-050 Scale 50 um per unit; designed thickness; enlarged soma (Phase 4b)
+- **Decision:** 1 Blender unit = 50 um. The file has no real diameters, so thickness tapers with sub-tree size and is exaggerated about 10x for dendrites; the soma is an enlarged ellipsoid with a nucleus.
+- **Reason:** At 100 um per unit the dendritic tree was tiny next to the axon; at 50 um per unit soma, dendrites and spines are readable at room scale.
+- **Alternatives:** True proportions (thin invisible fibres, 1.7 um soma).
+
+## D-051 Orientation: axon along +X, slight upward slope in the scene (Phase 4b)
+- **Decision:** The cell is rotated so the kept axon runs along +X (to the left in Unity), then tilted 10 degrees in Blender and 18 degrees up in the scene, so the axon passes above the panels.
+- **Reason:** The file has no real apical dendrite type and the real axon curves; this gives a clear left-to-right flow and keeps the panels uncovered.
+- **Alternatives:** Upright pyramidal orientation (axon would descend below the floor).
+
+## D-052 Spike array renamed to `_LS_SpikeAges`, 32 spikes (Phase 4b)
+- **Decision:** The global shader array now holds 32 spike ages and is named `_LS_SpikeAges`.
+- **Reason:** At 30 pulses per second with the longer axon about 27 spikes can be alive at once; Unity keeps a global array at its first size (24) until the Editor restarts, so a new name avoids the restart.
+- **Alternatives:** Restart the Editor after changing the size (easy to forget).

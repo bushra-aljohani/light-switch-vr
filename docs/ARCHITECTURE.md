@@ -129,3 +129,14 @@ flowchart TD
     Controller --> Panel
     Demo[CausalLabDemoMode] --> Controller
 ```
+
+## Realistic neuron pipeline (Phase 4b)
+```mermaid
+flowchart LR
+    NM[NeuroMorpho.Org NMO_113909 .swc<br>kept outside the repo] --> Script[art_source/neuron_pyramidal.py<br>truncate, simplify, build tubes, sheaths, spines]
+    Script --> FBX[NeuronPyramidal.fbx<br>7 parts, UV0 = distance, UV1 = arrival time + glow mask]
+    FBX --> Prefab[Neuron prefab + NeuronCell]
+    Prefab --> Shader[Organic shader: arrival-time spike mode]
+    Cell[NeuronCell: spike ages _LS_SpikeAges x32] --> Shader
+```
+Parts: `NeuronPyr_Soma` (translucent), `NeuronPyr_Nucleus`, `NeuronPyr_Dendrites`, `NeuronPyr_Spines`, `NeuronPyr_Axon`, `NeuronPyr_Terminals`, `NeuronPyr_Myelin`. The old simple `Neuron.fbx` is kept in the project but no longer used.

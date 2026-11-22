@@ -68,3 +68,10 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 - **Claude Code:** fixed the mouse-out-of-box bug found while taking the presentation screenshot; captured `presentation_causal_lab.png`; ran the NeuroMorpho candidate search through a read-only helper (official API only, three attempts, nothing downloaded) and reported what it found, including that its first two attempts returned unusable results; added the SWC safety net to `.gitignore`; recorded Bushra's decisions.
 - **Bushra:** accepted the 5-test budget (T-071); decided the data policy (she downloads the SWC herself, outside the repo; only the mesh, script and citations are committed); will choose the neuron.
 - **Open (Bushra):** T-069 result (placeholder left in), T-034, T-035.
+
+
+## Phase 4b (realistic neuron)
+- **Claude Code:** inspected the SWC file, wrote the Blender script that turns it into the 7-part mesh (truncation, simplification, designed thickness, spines, myelin and nodes, arrival-time UVs), extended the shader, built the materials and prefab, repositioned the scene, captured and looked at close-ups, measured the speed difference from the mesh data, and recorded the source, citations and every change to the real data. A read-only helper searched the NeuroMorpho API and read the metadata; it downloaded nothing.
+- **Bushra:** chose the neuron, the truncation, the myelin rule and the attribution approach; downloaded the SWC file herself.
+- **Not done by Claude Code:** the PubMed record could not be read (cookie page), so the region mismatch is open; the myelin sheath positions and the spine placement are design choices, not measurements.
+- **TODO (Bushra):** T-081, T-082, T-069, T-034, T-035.
