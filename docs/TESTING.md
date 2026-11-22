@@ -119,3 +119,14 @@ Quest 72 fps is still untested (Quest setup postponed, D-012). The spike shader 
 | T-049 | Default view in a 1920x1080 capture | All four rate buttons visible, nothing cut off | 5, 10, 20, 30 /s all visible; panel fully on screen (`phase3_neuron_default_view.png`) | Pass |
 | T-050 | Headset build: Demo Mode absent | Code compiled out on Android; switches off if a headset is active | Not built for Android yet (Quest setup postponed) | **OPEN** |
 | T-051 | Bushra presses P in the Editor and watches the 60 s | Matches the timeline above | Not yet tested by a person | **OPEN (Bushra)** |
+
+
+## Phase 4 checkpoint checks (knowledge graph, scratch script)
+| ID | Steps | Expected | Actual | Result |
+|---|---|---|---|---|
+| T-052 | Load `kg.json` and `qa_presets.json` | Valid JSON | Valid; 23 nodes, 22 edges, 6 questions | Pass |
+| T-053 | Check every edge endpoint, edge type and node reference in the questions | All exist; types from the agreed five | All ok | Pass |
+| T-054 | BFS: which groups freeze the learned mouse / the control mouse | Exactly one group freezes only the learned mouse | Learned: C, D. Control: D. Unique: C | Pass (after fixing the weak A/B edges) |
+| T-055 | Q1 answers for C and D on both mice | Path text follows the graph; C blocked on the control mouse | C: C to D to Freezing; C on control: no path; D: direct, both mice | Pass |
+| T-056 | Q3 path and Q4 facts from the graph | blue light to ChR2 to spike; alga; Nagel and Hegemann | Matches | Pass |
+| T-057 | Neurologist reviews the facts marked `verify` | Confirmed or corrected | Not yet reviewed | **OPEN (Bushra, neurologist)** |

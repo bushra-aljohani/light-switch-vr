@@ -182,3 +182,24 @@ Format: **Decision**, reason, alternatives considered.
 - **Decision:** During autoplay the rig root glides slowly (about 0.5 m, with a 6 degree turn, eased) and is put back at the end.
 - **Reason:** Moving the simulated headset directly is overwritten by the simulator each frame; moving the rig is stable. Desktop recording only, so the "no forced camera motion" comfort rule for headsets still holds.
 - **Alternatives:** A separate recording camera (needs a second camera and does not match the player's view).
+
+
+## D-036 The circuit has exactly one answer, found by the control (Phase 4)
+- **Decision:** Six groups: A sound, B place, C fear memory (answer), D freezing relay, E reward, F walking. Learned mouse freezes when C or D is lit; the control mouse freezes only when D is lit. A and B feed C weakly (one input is too weak alone).
+- **Reason:** The control experiment now matters: D freezes both mice (output, not memory), C freezes only the mouse that learned (memory). Decoys A, B, E, F give other or no behaviours.
+- **Alternatives:** Only C freezes (the control would add nothing); A and B also freeze (four groups look alike, no unique answer; found and rejected by the check).
+
+## D-037 Spoiler policy: the partner explains, never names the answer (Phase 4)
+- **Decision:** Answers describe what a test showed and why, and refer to groups only as Group A to F. Hidden roles stay in `hidden_role` and are never printed by the partner.
+- **Reason:** The partner should teach reasoning, not give the solution.
+- **Alternatives:** A hint mode that names the answer after N tests (could be added later).
+
+## D-038 Graph conditions instead of hard-coded outcomes (Phase 4)
+- **Decision:** Edge flags `when` (needs a learned fear) and `weak` decide which routes are walked, so the same BFS explains both mice.
+- **Reason:** The explanation comes from the graph, as the brief asks ("answers from graph traversal"), and an LLM backend can later use the same facts.
+- **Alternatives:** One hand-written answer per scenario (not graph-based).
+
+## D-039 Facts and sources are flagged for the neurologist (Phase 4)
+- **Decision:** Nodes about people and papers carry `source` and `verify: true`. The 2026 Nobel statement comes from the project brief only.
+- **Reason:** The scientific claims must be checked by an expert before the demo; the brief's Nobel claim could not be checked independently.
+- **Alternatives:** Leave sources out (not honest for a science demo).

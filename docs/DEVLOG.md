@@ -196,3 +196,25 @@ Dated progress log. One entry per phase: what was built, files changed, problems
 **Verified:** all keys and the full autoplay by sending key presses (T-043 to T-049).
 
 **Open:** T-034/T-035/T-036 (results not filled in by Bushra), T-037/T-038 (headset), T-050 (Android build), T-051 (Bushra watches the autoplay).
+
+
+---
+
+## 2026-11-22 - Phase 4 (in progress): knowledge graph and preset Q&A drafted - CHECKPOINT
+
+**Stopped at the checkpoint Bushra set:** `kg.json` and the full preset Q&A are shown for review. The Causal Lab scene and the AI partner are NOT built or wired yet.
+
+**What was written**
+- `Assets/_Project/Data/kg.json`: 23 nodes (3 scientists, ChR2, the alga, 3 experiments, 3 concepts, 2 mice, 6 cell groups, 4 behaviours) and 22 edges using the five required edge types. Edges can carry `when: learned_fear` (only passes the signal if the mouse learned fear) and `weak: true` (signal fades; skipped by behaviour paths).
+- `Assets/_Project/Data/qa_presets.json`: 6 preset questions with sentence templates, the state they need, and what to highlight in the scene.
+
+**The circuit (hidden roles):** A sound cells, B place cells, C fear-memory cells (the answer), D freezing-command relay, E reward cells, F walking cells. A and B feed C weakly; C feeds D only if a fear was learned; E feeds F.
+
+**Checks run (scratch script, not project code)**
+- Both files are valid JSON; every edge endpoint and node reference exists; all edge types are from the agreed list.
+- Walking the graph (BFS) gives these results: freezing the learned mouse: C and D; freezing the control mouse: D only; so **Group C is the only group that freezes the learned mouse but not the control**. A unique answer.
+- Sample answers were generated from the graph, not written by hand.
+
+**Problem found and fixed:** the first draft let A and B also freeze the learned mouse (A to C to D), so four groups looked alike and the puzzle had no unique answer. Fixed by marking the A to C and B to C edges `weak`.
+
+**Open:** needs Bushra's review (spoiler policy, group layout, wording, items marked verify). Then the Causal Lab scene, the `ILabPartner` interface and the partner panel.
