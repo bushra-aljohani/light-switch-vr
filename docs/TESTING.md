@@ -30,4 +30,4 @@ Measured in Editor Play mode (Game view). **Not** headset numbers.
 
 ## Usability notes
 - Panel text is 40–64 pt on a 1.2 m panel at 1.75 m. To confirm readability in the headset.
-- Bloom is weak until HDR is enabled (Quest graphics setup).
+- Bloom is weak until HDR is enabled. The Quest graphics setup is postponed (D-012), so judge the glow with that in mind.

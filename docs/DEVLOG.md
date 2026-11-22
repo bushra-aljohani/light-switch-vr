@@ -64,4 +64,4 @@ Dated progress log. One entry per phase: what was built, files changed, problems
 
 **Screenshots to take (Bushra)** — see end of phase report.
 
-**Still open in Phase 1:** Quest graphics/OpenXR setup (agreed to run after this commit so it can be rolled back).
+**Left open on purpose:** Quest graphics/OpenXR setup. It needs Unity Android Build Support (about 2.5 GB download, 8.5 GB on disk, switches platform to Android). Bushra chose to skip it for now (2026-11-22). Do it before the first headset build; until then HDR is off and bloom is weak.

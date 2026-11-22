@@ -57,3 +57,9 @@ Format: **Decision**, reason, alternatives considered.
 ## D-011 Keep `SampleScene` in Build Settings for now (Phase 1)
 - **Decision:** `Foundation` is scene 0; `SampleScene` stays until the hub scene exists (Phase 6), as agreed in D-003.
 - **Reason:** The Foundation scene is not the hub.
+
+## D-012 Postpone Quest graphics setup (Phase 1)
+- **Decision:** Do not install Android Build Support or run the Quest URP/OpenXR setup yet.
+- **Reason:** About 2.5 GB download, 8.5 GB disk, long Android re-import. The demo is tested in the Editor with the simulator first. Chosen by Bushra.
+- **Consequence:** HDR is off in the current URP asset, so emissive glow is weaker than on the final Quest build. Bloom threshold is 0.8 as a workaround. Quest numbers (72 fps, foveation) are untested.
+- **Alternatives:** Install now (rejected by Bushra for now).
