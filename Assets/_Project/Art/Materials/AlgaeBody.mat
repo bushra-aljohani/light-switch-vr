@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AlgaeBody
+  m_Shader: {fileID: 4800000, guid: c3c4ea6800e28dc46a3394e87632f6e0, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Active: 0
+    - _Alpha: 1
+    - _CoreIdle: 0.3
+    - _CorePower: 2
+    - _Cull: 2
+    - _DstBlend: 0
+    - _GradientAmount: 0
+    - _GradientPower: 1
+    - _RimAlpha: 0.6
+    - _RimIntensity: 0.9
+    - _RimPower: 2.4
+    - _RimTipFade: 0
+    - _SpikeSpeed: 1.6
+    - _SpikeStrength: 0
+    - _SpikeWidth: 0.03
+    - _SrcBlend: 1
+    - _Surface: 0
+    - _ZWrite: 1
+    m_Colors:
+    - _ActiveColor: {r: 0.1, g: 0.9, b: 1, a: 1}
+    - _BaseColor: {r: 0.1, g: 0.55, b: 0.14, a: 1}
+    - _CoreColor: {r: 0, g: 0, b: 0, a: 1}
+    - _RimColor: {r: 0.605, g: 1.1, b: 0.55, a: 1.1}
+    - _SpikeColor: {r: 1.8, g: 3, b: 2.9, a: 1}
+    - _TipColor: {r: 0.01, g: 0.03, b: 0.079999976, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

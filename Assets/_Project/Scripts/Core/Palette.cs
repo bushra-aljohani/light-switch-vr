@@ -24,6 +24,19 @@ namespace LightSwitch
         public Color ion = new Color(1f, 0.45f, 0.15f);                 // warm orange-red, positive ions (+)
         public Color signal = new Color(0.6f, 1f, 0.95f);               // spike travelling along an axon
 
+        [Header("Cells and bodies (light carries meaning: only active things glow)")]
+        public Color neuronBody = new Color(0.03f, 0.10f, 0.24f);       // soma / fibres at rest
+        public Color neuronTip = new Color(0.01f, 0.03f, 0.08f);        // far ends fade darker = depth
+        public Color membrane = new Color(0.08f, 0.35f, 0.6f);          // translucent lipid membrane
+        public Color channelA = new Color(0.30f, 0.32f, 0.9f);          // channel half +X
+        public Color channelB = new Color(0.10f, 0.55f, 0.95f);         // channel half -X
+        public Color algaeGreen = new Color(0.10f, 0.55f, 0.14f);
+        public Color algaeLight = new Color(0.35f, 0.75f, 0.28f);       // flagella
+        public Color eyespotRed = new Color(1.0f, 0.06f, 0.1f);         // not the ion orange
+        public Color mouseFur = new Color(0.80f, 0.76f, 0.72f);         // light warm grey: contrast on a dark floor
+        public Color mousePink = new Color(0.92f, 0.55f, 0.6f);
+        public Color neutralGrey = new Color(0.30f, 0.31f, 0.33f);      // controllers, wand body (blue is reserved for light)
+
         [Header("UI")]
         public Color panelBackground = new Color(0.02f, 0.05f, 0.1f, 0.85f);
         public Color panelBorder = new Color(0.1f, 0.9f, 1f, 0.9f);

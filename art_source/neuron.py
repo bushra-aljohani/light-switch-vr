@@ -19,7 +19,7 @@ main = catmull(main_ctrl, per_seg=5)
 us_scale = 1.0 / 10.5
 bm = new_bm()
 us_main, _ = tube(bm, main, lerp_radii(main, 0.17, 0.07, 0.8), SIDES, 0.0, us_scale, cap_end=True)
-bulbs = [main[-1]]
+bulbs = [(main[-1], us_main[-1])]          # (position, u at that fibre end)
 
 def branch(idx, dirvec, length, wob):
     pts = [main[idx]]
@@ -28,15 +28,21 @@ def branch(idx, dirvec, length, wob):
         d = (d + Vector((random.uniform(-wob, wob), random.uniform(-wob, wob), random.uniform(-wob, wob)))).normalized()
         pts.append(pts[-1] + d * (length / 8))
     path = catmull(pts, per_seg=2)
-    tube(bm, path, lerp_radii(path, 0.07, 0.04), SIDES, us_main[idx], us_scale, cap_end=True)
-    bulbs.append(path[-1])
+    us_b, _ = tube(bm, path, lerp_radii(path, 0.07, 0.04), SIDES, us_main[idx], us_scale, cap_end=True)
+    bulbs.append((path[-1], us_b[-1]))
 
 n = len(main)
 branch(int(n * 0.55), (0.6, 0.9, 0.5), 2.0, 0.25)
 branch(int(n * 0.55), (0.7, -0.7, 0.2), 1.8, 0.25)
 branch(int(n * 0.78), (0.5, -0.4, 0.9), 1.6, 0.25)
-for b in bulbs:
-    icosphere(bm, b, 0.13, 1)
+uv_layer = bm.loops.layers.uv.active
+for pos, u_end in bulbs:
+    first = len(bm.faces)
+    icosphere(bm, pos, 0.13, 1)
+    bm.faces.ensure_lookup_table()
+    for f in bm.faces[first:]:                 # every bulb face gets the u of its fibre end, so the spike lights it as one piece
+        for lp in f.loops:
+            lp[uv_layer].uv = (u_end, 0.5)
 axon = finish(bm, "Neuron_Axon", col)
 
 # Dendrites: 6 primaries on the left side, 2 sub-branches each

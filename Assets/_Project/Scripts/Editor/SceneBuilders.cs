@@ -1,0 +1,159 @@
+using TMPro;
+using UnityEditor;
+using UnityEditor.Events;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace LightSwitch.EditorTools
+{
+    /// <summary>Repeatable scene builders. Each starts from a copy of the Foundation scene (environment, rig, managers).</summary>
+    public static class SceneBuilders
+    {
+        const string ScenesDir = "Assets/_Project/Scenes/";
+        const string Prefabs = "Assets/_Project/Prefabs/";
+
+        static Palette Pal => AssetDatabase.LoadAssetAtPath<Palette>("Assets/_Project/Data/Palette.asset");
+
+        static GameObject Place(string prefabName, Vector3 pos, Vector3 euler, float scale, Scene scene)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + prefabName + ".prefab");
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(euler);
+            go.transform.localScale = Vector3.one * scale;
+            return go;
+        }
+
+        static Scene StartFromFoundation(string newSceneName)
+        {
+            var fnd = EditorSceneManager.OpenScene(ScenesDir + "Foundation.unity", OpenSceneMode.Single);
+            EditorSceneManager.SaveScene(fnd, ScenesDir + newSceneName + ".unity", false);   // active scene becomes the copy
+            var scene = SceneManager.GetActiveScene();
+            var old = Object.FindAnyObjectByType<InfoPanel>();
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            AssetFactory.ApplyLook(scene);
+            return scene;
+        }
+
+        static void SetRef(Object target, string field, Object value)
+        {
+            var so = new SerializedObject(target);
+            var p = so.FindProperty(field);
+            if (p == null) { Debug.LogError($"[Light Switch] {field} not found on {target.GetType().Name}"); return; }
+            p.objectReferenceValue = value;
+            so.ApplyModifiedProperties();
+        }
+
+        // ------------------------------------------------------------------ ModelPreview
+        [MenuItem("Tools/Light Switch/Build/Model Preview Scene")]
+        public static void BuildModelPreview()
+        {
+            var scene = StartFromFoundation("ModelPreview");
+            Place("Mouse", new Vector3(-0.1f, 0f, 3.0f), new Vector3(0, 200, 0), 1.0f, scene);
+            Place("ChannelPatch", new Vector3(-0.9f, 1.15f, 3.0f), new Vector3(-50, 0, 0), 0.5f, scene);
+            Place("Algae", new Vector3(1.4f, 1.4f, 3.2f), new Vector3(0, 200, 0), 0.9f, scene);
+            Place("Neuron", new Vector3(1.6f, 3.0f, 9.0f), Vector3.zero, 0.4f, scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("[Light Switch] ModelPreview rebuilt.");
+        }
+
+        // ------------------------------------------------------------------ Neuron (Deisseroth 2005)
+        [MenuItem("Tools/Light Switch/Build/Neuron Scene")]
+        public static void BuildNeuronScene()
+        {
+            var pal = Pal;
+            var scene = StartFromFoundation("Neuron");
+
+            var neuronGo = Place("Neuron", new Vector3(1.7f, 1.7f, 4.0f), Vector3.zero, 0.45f, scene);
+            var wandGo = Place("LightWand", new Vector3(0.5f, 1.15f, 0.85f), Vector3.zero, 1f, scene);
+            var dialGo = Place("PulseDial", new Vector3(0.12f, 0.95f, 0.85f), new Vector3(-50, 0, 0), 0.75f, scene);
+
+            // ----- instruction panel: text, then a row of four rate buttons
+            var info = Place("InfoPanel", new Vector3(-1.35f, 1.1f, 2.5f), new Vector3(0, -28, 0), 0.001f, scene);
+            info.name = "Instructions Panel";
+            var infoPanel = info.GetComponent<InfoPanel>();
+            infoPanel.SetContent("Neuron  |  Deisseroth 2005",
+                "<b>1</b>  Grab the wand (grip).\n" +
+                "<b>2</b>  Hold the trigger and aim the blue light at the neuron.\n" +
+                "<b>3</b>  Turn the dial, or press a rate below.\n" +
+                "A pulse that hits the neuron = one spike.");
+            var buttonRow = infoPanel.AddRow(110f, "Rate Buttons");
+            var hl = buttonRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            hl.spacing = 18f; hl.childControlWidth = true; hl.childControlHeight = true;
+            hl.childForceExpandWidth = true; hl.childForceExpandHeight = true;
+            var dial = dialGo.GetComponent<PulseRateDial>();
+            int[] rates = { 5, 10, 20, 30 };
+            for (int i = 0; i < rates.Length; i++)
+            {
+                var btn = NewButton(buttonRow, $"Rate {rates[i]}", $"{rates[i]} /s", pal);
+                UnityEventTools.AddIntPersistentListener(btn.onClick, dial.SetIndex, i);
+            }
+
+            // ----- live trace panel: status text, then the plot
+            var tr = Place("InfoPanel", new Vector3(0.15f, 1.0f, 2.7f), new Vector3(0, 6, 0), 0.0012f, scene);
+            tr.name = "Trace Panel";
+            var trPanel = tr.GetComponent<InfoPanel>();
+            trPanel.SetContent("Live trace", "");
+            var plotRow = trPanel.AddRow(330f, "Plot");
+            var img = new GameObject("Trace Image", typeof(RectTransform), typeof(RawImage));
+            img.transform.SetParent(plotRow, false);
+            var irt = (RectTransform)img.transform;
+            irt.anchorMin = Vector2.zero; irt.anchorMax = Vector2.one; irt.offsetMin = irt.offsetMax = Vector2.zero;
+            img.GetComponent<RawImage>().raycastTarget = false;
+            AddLabel(plotRow, "Blue light pulses", pal, new Vector2(0.01f, 0.80f), new Vector2(0.6f, 1f), pal.blueLight);
+            AddLabel(plotRow, "Membrane voltage (stylised)", pal, new Vector2(0.01f, 0.52f), new Vector2(0.7f, 0.72f), pal.cyan);
+            var trace = tr.AddComponent<NeuronTrace>();
+            SetRef(trace, "target", img.GetComponent<RawImage>());
+            SetRef(trace, "palette", pal);
+
+            // ----- experiment controller
+            var exp = new GameObject("Neuron Experiment").AddComponent<NeuronExperiment>();
+            SetRef(exp, "neuron", neuronGo.GetComponent<NeuronCell>());
+            SetRef(exp, "wand", wandGo.GetComponent<LightWand>());
+            SetRef(exp, "dial", dial);
+            SetRef(exp, "trace", trace);
+            SetRef(exp, "statusText", trPanel.Body);
+
+            EditorSceneManager.SaveScene(scene);
+
+            string path = ScenesDir + "Neuron.unity";
+            var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            if (!list.Exists(s => s.path == path)) list.Insert(1, new EditorBuildSettingsScene(path, true));
+            EditorBuildSettings.scenes = list.ToArray();
+            Debug.Log("[Light Switch] Neuron scene built.");
+        }
+
+        // ------------------------------------------------------------------ small UI helpers
+        static Button NewButton(RectTransform parent, string name, string text, Palette pal)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            var img = go.GetComponent<Image>();
+            img.color = new Color(0.08f, 0.2f, 0.32f, 1f);
+            var btn = go.GetComponent<Button>();
+            var colors = btn.colors;
+            colors.highlightedColor = new Color(0.5f, 0.9f, 1f); colors.pressedColor = new Color(0.3f, 0.6f, 0.9f);
+            btn.colors = colors;
+            var label = new GameObject("Label", typeof(RectTransform));
+            label.transform.SetParent(go.transform, false);
+            var lrt = (RectTransform)label.transform;
+            lrt.anchorMin = Vector2.zero; lrt.anchorMax = Vector2.one; lrt.offsetMin = lrt.offsetMax = Vector2.zero;
+            var t = label.AddComponent<TextMeshProUGUI>();
+            t.text = text; t.fontSize = 40; t.fontStyle = FontStyles.Bold; t.alignment = TextAlignmentOptions.Center; t.color = pal.textPrimary;
+            t.raycastTarget = false;
+            return btn;
+        }
+
+        static void AddLabel(RectTransform parent, string text, Palette pal, Vector2 aMin, Vector2 aMax, Color color)
+        {
+            var go = new GameObject("Label " + text, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = aMin; rt.anchorMax = aMax; rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var t = go.AddComponent<TextMeshProUGUI>();
+            t.text = text; t.fontSize = 28; t.alignment = TextAlignmentOptions.TopLeft; t.color = color; t.raycastTarget = false;
+        }
+    }
+}

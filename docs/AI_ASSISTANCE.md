@@ -35,3 +35,13 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
   - Approved the phase plan.
   - **TODO:** check the models in the Editor (`ModelPreview` scene, Play mode) and in the headset when available; take your own screenshots if you want different angles.
 - **Not Claude's work:** the Blender scene reset mid-phase happened on the Blender side (cause unknown). It did not change any result because the assets are rebuilt from scripts.
+
+## Phase 3
+- **Claude Code:**
+  - Wrote the shader, the five Neuron scripts, the procedural sound, the InfoPanel rewrite, and the two Editor build tools; built the Neuron scene and all new prefabs; fixed the neuron end-bulb UVs in Blender.
+  - Checked its own work as requested: after every build it captured a 1920x1080 image with the screenshot tool and looked at it. That found and fixed: the first pulse counted as a miss, text hidden under the buttons, a white-washed axon, striped end bulbs, a half off-screen dial, a label covering the trace, and spike timing and aim-away behaviour (measured from timestamps).
+  - Wrote the docs for this phase.
+- **Bushra:**
+  - Reviewed the screenshots and gave the seven visual fixes, the instruction to keep the spike driven by UV `u`, and the self-check rule.
+  - **TODO:** the hands-on tests T-033 to T-038 (grab the wand, click the buttons, twist the dial, hear the crackle, feel the vibration, check beam comfort at 30 per second). Claude Code could only drive the wand from code and could not hear or feel anything.
+- **Note:** the Editor was found in Play mode twice (start and end of this phase). The cause is unknown (a Claude Code stop command that did not finish, or Play started in the Editor). It was stopped each time, and stops are now verified.

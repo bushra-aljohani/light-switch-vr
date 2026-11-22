@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Foundation.unity
     guid: 39db82b5b5b066946bb263ea47d1b5c8
   - enabled: 1
+    path: Assets/_Project/Scenes/Neuron.unity
+    guid: 813c3d5ca0cd185468f39e3bdf397a5e
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 55daccc09a3b69647bbab145b54a3ab3
   m_configObjects:

@@ -1,0 +1,38 @@
+using UnityEngine;
+
+namespace LightSwitch
+{
+    /// <summary>Makes small sounds from code, so the demo needs no audio files. (Procedurally generated.)</summary>
+    public static class ProceduralAudio
+    {
+        const int SampleRate = 44100;
+
+        /// <summary>A short electrical "crackle": a few random clicks over a fast-fading noise burst. Mono, about 70 ms.</summary>
+        public static AudioClip Crackle(int seed = 7)
+        {
+            var rng = new System.Random(seed);
+            int n = (int)(SampleRate * 0.07f);
+            var data = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SampleRate;
+                float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (noise - lp) * 0.55f;                         // soften the hiss
+                data[i] = lp * Mathf.Exp(-t * 55f) * 0.7f;
+            }
+            for (int c = 0; c < 4; c++)                              // sharp clicks
+            {
+                int at = rng.Next(0, n / 2);
+                float amp = 0.5f + (float)rng.NextDouble() * 0.5f;
+                float sign = rng.Next(0, 2) == 0 ? -1f : 1f;
+                for (int k = 0; k < 40 && at + k < n; k++)
+                    data[at + k] += sign * amp * Mathf.Exp(-k * 0.18f);
+            }
+            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(data[i], -1f, 1f);
+            var clip = AudioClip.Create("Crackle (procedural)", n, 1, SampleRate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+    }
+}

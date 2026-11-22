@@ -62,3 +62,38 @@ Not headset numbers. Quest 72 fps is still untested (Quest setup postponed, D-01
 ## Usability notes (Phase 2)
 - The neuron is about 11 m wide at import scale; it must be scaled down (the preview uses 0.25–0.4).
 - Models read as flat silhouettes under strong emission. Needs a shader with a darker body and a rim or travelling glow (Phase 3).
+
+
+## Phase 3 test cases
+Run in Editor Play mode. The wand was aimed and switched on from code (`SetLight(true)`), which runs the same pulse, hit-test and spike path as the trigger. Rates are measured from timestamps.
+
+| ID | Steps | Expected | Actual | Result |
+|---|---|---|---|---|
+| T-024 | Recompile; ask Unity for shader messages | 0 errors, shader supported | 0 errors; `LightSwitch/Organic` supported, 0 messages | Pass |
+| T-025 | Light on the soma at 30 per second for 3.9 s | About 30 spikes per second | 116 spikes in 3.9 s = 29.8 per second | Pass |
+| T-026 | Light on the soma at 10 per second | Every pulse is a spike | 27 pulses, 27 spikes, 0 missed (after fixing the first-pulse bug) | Pass |
+| T-027 | Aim the beam away from the neuron, light still on | Spikes stop, misses count up | Spikes stayed at 214; missed 0 to 94 in 3.1 s (30 per second); neuron not illuminated | Pass |
+| T-028 | Light off | Pulses stop | `lightOn` false, spikes unchanged | Pass |
+| T-029 | Set knob value 0 / 0.34 / 0.66 / 1 | 5 / 10 / 20 / 30 per second and the wand follows | 5, 10, 20, 30; wand rate matches | Pass |
+| T-030 | Spike colour, width, depth in 1920x1080 captures | Discrete pulses on a dark fibre, fibres fade toward tips, soma glows, end bulbs light as one piece | Matches in `phase3_neuron_spikes.png` and `phase3_neuron_idle.png` (after fixing white axon and bulb stripes) | Pass |
+| T-031 | Check Bushra's 7 visual fixes in captures | All seven visible | Footer and layout, rim/translucent/active-only light, neuron depth and soma glow, channel in membrane with seam, green algae with red eyespot, pale mouse, grey controllers: all visible in `phase3_info_panel_fixed.png` and `phase3_models_polish.png` | Pass |
+| T-032 | Play `Neuron`, read console | No errors | 0 errors. Warnings: no eye-tracking device; simulator controller has no haptic motor (both expected without a headset) | Pass |
+| T-033 | Grab the wand with grip, hold the trigger (simulator or headset) | Beam on; spikes only when aimed at the neuron | Not tested | **TODO (Bushra)** |
+| T-034 | Click the 5/10/20/30 buttons with a controller ray | Rate and status text change | Not tested | **TODO (Bushra)** |
+| T-035 | Grab and twist the dial | Snaps to 4 positions; rate follows | Knob value mapping tested (T-029); physical twist not tested | **TODO (Bushra)** |
+| T-036 | Listen at the neuron | Crackle from the neuron, once per spike | Audio sources were playing (2 at the time of the check); not heard | **TODO (Bushra)** |
+| T-037 | Feel the controller during spikes | Short buzz per spike, none on a miss | Simulator has no haptics; not tested | **TODO (Bushra, headset)** |
+| T-038 | Comfort of the beam at 30 per second | No uncomfortable flicker | Design uses soft modulation (D-026); not tested by a person | **TODO (Bushra)** |
+
+## Performance (scene `Neuron`, Editor Play mode, light just switched off)
+| Metric | Budget | Measured |
+|---|---|---|
+| Draw calls | 150 or less | 49 |
+| Triangles | 500k or less | 25,681 |
+| CPU / GPU frame time | 13.9 ms for 72 fps | 1.95 ms / 0.17 ms (Editor, no headset: not representative) |
+Quest 72 fps is still untested (Quest setup postponed, D-012). The spike shader loops over at most 24 spikes per pixel on the axon only; to be checked on device.
+
+## Usability notes (Phase 3)
+- Instruction text is 4 lines at about 30 pt on a 1.2 m panel; readable in captures, to confirm in the headset.
+- In the Editor the simulated controllers sit low in the view and can hide the dial or wand; in a headset the hands move freely.
+- Wand and dial are at chest height about 1 m ahead, which is within reach without moving.

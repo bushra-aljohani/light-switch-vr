@@ -1,13 +1,14 @@
 # Architecture
 
-Updated each phase. Current state: **end of Phase 2 (hero assets)**.
+Updated each phase. Current state: **end of Phase 3 (Neuron scene)**.
 
 ## Scenes
 | Scene | Path | Status |
 |---|---|---|
 | Foundation | `Assets/_Project/Scenes/Foundation.unity` | Built. Dark void, fog, dust, volume, rig, info panel, audio manager. |
 | ModelPreview | `Assets/_Project/Scenes/ModelPreview.unity` | Built. Foundation environment plus the four hero models. Not in Build Settings. |
-| Neuron, Causal Lab, Gate, Algae, Hub | — | Planned (Phases 3–7). |
+| Neuron | `Assets/_Project/Scenes/Neuron.unity` | Built (Phase 3). Wand, dial, spikes along the axon, live trace. |
+| Causal Lab, Gate, Algae, Hub | — | Planned (Phases 4–7). |
 
 ## Main scripts (`Assets/_Project/Scripts/`)
 | Script | Role |
@@ -58,3 +59,37 @@ To change a model: edit its script in `art_source/`, run it in Blender (`exec(op
 | `Channel.fbx` | `Channel_Half_PosX` (+X), `Channel_Half_NegX` (-X) | Phase 5: move each half along X to open. Pore axis is Y. |
 | `Algae.fbx` | `Algae_Body`, `Algae_Flagellum_Left/Right`, `Algae_Eyespot` | Phase 7: swim toward light; wiggle flagella around their base pivot. |
 | `Mouse_Stylised.fbx` | `Mouse_Body/Head/Nose`, `Mouse_Eye_L/R`, `Mouse_Ear_L/R`, `Mouse_Foot_Front/Back_L/R`, `Mouse_Tail` | Phase 4: walk by moving feet and bobbing; freeze by stopping. `_L` is at -X. |
+
+## Scene "Neuron" (Phase 3)
+Scene file: `Assets/_Project/Scenes/Neuron.unity` (copy of Foundation plus the items below). Built by `Tools > Light Switch > Build > Neuron Scene`.
+
+| Script | Where | Role |
+|---|---|---|
+| `Neuron/NeuronCell.cs` | `Neuron` prefab | Keeps the live spikes (age list), sends them to the shader as globals `_LS_Spikes` and `_LS_SpikeCount`, drives the soma glow (lit by light, flash on a spike). `Fire()` starts a spike. |
+| `Neuron/LightWand.cs` | `LightWand` prefab (XRGrabInteractable) | Trigger on: pulses at the dial's rate. Each pulse sphere-casts from the tip; the neuron is lit only if it is the nearest hit. Raises `Pulse(hit)`. Soft beam modulation. |
+| `Neuron/PulseRateDial.cs` | `PulseDial` prefab (XRKnob) | 5/10/20/30 per second. `SetIndex(i)` for buttons and tests; raises `RateChanged`. |
+| `Neuron/NeuronTrace.cs` | Trace panel | Draws blue light ticks and the voltage line into a texture (scrolling, 1.5 s window). |
+| `Neuron/NeuronExperiment.cs` | scene object | Connects everything: on a hit pulse it fires the neuron, plays the crackle at the soma, buzzes the wand's controller, marks the trace; updates the status text. |
+| `Core/ProceduralAudio.cs` | static | Builds the crackle clip in code. |
+| `Shaders/Organic.shader` | all materials | Rim, depth gradient along UV `u`, core glow, translucency, active glow, spikes. |
+| `Editor/AssetFactory.cs`, `Editor/SceneBuilders.cs` | menu `Tools > Light Switch > Build` | Rebuild materials, meshes, prefabs and scenes. |
+
+```mermaid
+flowchart TD
+    Trigger[Trigger held on wand] --> Wand[LightWand: pulses at dial rate]
+    Dial[PulseRateDial / XRKnob / 4 buttons] -->|rate| Wand
+    Wand -->|sphere-cast hits NeuronCell?| Exp[NeuronExperiment]
+    Exp -->|hit| Cell[NeuronCell.Fire]
+    Exp -->|hit| Snd[AudioManager: crackle at soma]
+    Exp -->|hit| Hap[HapticsHelper: buzz wand controller]
+    Exp --> Trace[NeuronTrace: light tick + spike]
+    Cell -->|spike ages as shader globals| Shader[Organic shader: bright band at u = age x speed]
+    Wand -->|beam on neuron| Cell
+    Exp --> Status[Status text on trace panel]
+```
+A pulse that misses the neuron only increases the "Missed pulses" counter and adds a light tick to the trace.
+
+## Shared look (Phase 3)
+- All bodies use `LightSwitch/Organic`; colours come from `Palette`. Resting cells never emit light; the wand tip, beam, lit soma and spikes do. Blue is reserved for active light.
+- Reusable prefabs (all in `Assets/_Project/Prefabs/`): `Neuron`, `Algae`, `Mouse`, `ChannelPatch` (channel in a translucent membrane), `LightWand`, `PulseDial`, `InfoPanel`, `LightSwitchRig`.
+- `InfoPanel`: vertical layout (title, body that fills and shrinks to fit, footer). `AddRow(height)` adds a fixed row for buttons or images.

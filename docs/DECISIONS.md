@@ -109,3 +109,54 @@ Format: **Decision**, reason, alternatives considered.
 - **Decision:** A separate `ModelPreview` scene for looking at and screenshotting the assets.
 - **Reason:** Shows the assets without touching `Foundation`; useful for the report.
 - **Alternatives:** Put models into `Foundation` (rejected: clutter in the base scene).
+
+
+## D-022 One shared custom shader, `LightSwitch/Organic` (Phase 3)
+- **Decision:** Every cell, body, membrane, wand and beam uses one hand-written URP shader.
+- **Reason:** One look everywhere (fresnel rim, depth gradient, translucency, active-only glow). One place for the spike effect. Simple maths, one light, no shadows: Quest-friendly. Includes the stereo macros that single-pass rendering needs.
+- **Alternatives:** Shader Graph (cannot be written or reviewed as text); URP Lit with emission (no rim, no gradient, no spikes; emission always on, which breaks "light carries meaning").
+
+## D-023 Spikes travel along UV `u`, driven by a list of spike ages (Phase 3)
+- **Decision:** `NeuronCell` keeps up to 24 live spikes and sends their ages to the shader as a global array. The shader lights the fibre where `u = age x speed`.
+- **Reason:** Each wand pulse is exactly one spike on screen (no assumption of regular timing). No per-frame mesh work. Bushra asked to keep the spike driven by `u`.
+- **Alternatives:** A periodic wave formula in the shader (breaks when the rate changes mid-train); particles along a curve (more objects, not tied to the model).
+
+## D-024 Light only on active things (Phase 3)
+- **Decision:** Resting cells have no emission; only the soma while lit, spikes, the wand tip and beam glow. Blue is used only for active light.
+- **Reason:** Bushra's requirement: light must carry meaning, so a glow tells the learner something is happening.
+- **Alternatives:** Always-on glow (looks nice, teaches nothing).
+
+## D-025 A pulse counts only if the beam really hits the neuron (Phase 3)
+- **Decision:** Each pulse sphere-casts from the wand tip; the nearest thing hit decides. Neuron: spike. Anything else: miss (counted, shown, no spike).
+- **Reason:** This is the causal experiment: no light on the cell, no response. Also lets the learner try a control (aim away).
+- **Alternatives:** Spike on every pulse (no causal logic).
+
+## D-026 Soft beam modulation instead of a hard strobe (Phase 3)
+- **Decision:** The beam stays on while the trigger is held; each pulse only brightens it briefly (alpha 0.10 to 0.22).
+- **Reason:** 20-30 hard on/off flashes per second is in the range that can trigger photosensitive reactions. The pulse timing is still exact for spikes, sound and the trace.
+- **Alternatives:** Full on/off flashing (more literal, less safe).
+
+## D-027 Dial = template `XRKnob` plus buttons (Phase 3)
+- **Decision:** Use the VR template's `XRKnob` (angle increment snaps to four positions) and add four buttons on the instruction panel that set the same value.
+- **Reason:** The brief asks for a dial; buttons give a reliable fallback in the simulator and for users who struggle with twisting.
+- **Alternatives:** Custom twist script (more code); buttons only (not a dial).
+
+## D-028 Procedural crackle sound, no audio files (Phase 3)
+- **Decision:** `ProceduralAudio.Crackle()` builds a 70 ms noise-and-click clip at start; played through `AudioManager` at the neuron.
+- **Reason:** No licensing or files; short and pitch-varied so 30 per second stays pleasant.
+- **Alternatives:** Recorded clip (later, if wanted).
+
+## D-029 Build tools instead of one-off scripts (Phase 3)
+- **Decision:** `AssetFactory` and `SceneBuilders` are menu items in the project; every material, prefab and scene of this phase is rebuilt by them.
+- **Reason:** Repeatable (fix a value, press one button), and reusable for the next scenes. Replaces the throwaway scratch scripts used in Phase 1-2.
+- **Alternatives:** Hand-built scenes (not reproducible).
+
+## D-030 InfoPanel layout rows (Phase 3)
+- **Decision:** Panel is a vertical layout (title, body that fills, footer). `AddRow(height)` inserts a fixed row for buttons or a plot. Body text shrinks to fit (min 26) instead of being cut.
+- **Reason:** Fixes the cut-off footer and the gap under the title; nothing can overlap.
+- **Alternatives:** Hand-placed anchors per panel (the cause of the original gap).
+
+## D-031 Controllers neutral grey by material override on the rig variant (Phase 3)
+- **Decision:** `LightSwitchRig` overrides all controller materials with `ControllerGrey`; the scene light is neutral-cool, not saturated blue.
+- **Reason:** The template materials were already grey; the blue came from the light. Blue is reserved for active light.
+- **Alternatives:** Edit the template materials (not allowed).

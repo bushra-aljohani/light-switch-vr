@@ -8,7 +8,8 @@ namespace LightSwitch
     /// <summary>
     /// Reusable world-space info panel (title + body + footer). Sized for reading at 1.5-2 m in VR:
     /// 1.2 m x 0.7 m, large TextMeshPro text, clickable with XR controllers.
-    /// Use InfoPanel.Build(...) to create one, then SetContent(...) to change its text.
+    /// Layout: title on top, body fills the space right under it (text shrinks to fit instead of being cut),
+    /// footer is a fixed row at the bottom. Use InfoPanel.Build(...) to create one, SetContent(...) to change the text.
     /// </summary>
     [RequireComponent(typeof(Canvas))]
     public class InfoPanel : MonoBehaviour
@@ -23,7 +24,8 @@ namespace LightSwitch
         [SerializeField] TMP_Text titleText;
         [SerializeField] TMP_Text bodyText;
         [SerializeField] TMP_Text footerText;
-        [SerializeField] RectTransform contentRoot;  // parent for extra items such as buttons
+        [SerializeField] RectTransform contentRoot;  // free area over the whole panel for extra items (buttons, images)
+        [SerializeField] RectTransform column;       // the vertical layout holding title / body / footer
 
         public TMP_Text Title => titleText;
         public TMP_Text Body => bodyText;
@@ -33,6 +35,20 @@ namespace LightSwitch
         {
             if (titleText != null) titleText.text = title;
             if (bodyText != null) bodyText.text = body;
+        }
+
+        /// <summary>
+        /// Add a fixed-height row between the body and the footer (for buttons, a plot, an image).
+        /// The body text gives up exactly that much space, so nothing overlaps.
+        /// </summary>
+        public RectTransform AddRow(float height, string rowName = "Row")
+        {
+            var row = new GameObject(rowName, typeof(RectTransform), typeof(LayoutElement)).GetComponent<RectTransform>();
+            row.SetParent(column, false);
+            row.SetSiblingIndex(footerText.transform.GetSiblingIndex());
+            var le = row.GetComponent<LayoutElement>();
+            le.minHeight = height; le.preferredHeight = height; le.flexibleHeight = 0f;
+            return row;
         }
 
         public void SetFooter(string footer)
@@ -71,9 +87,8 @@ namespace LightSwitch
             scaler.dynamicPixelsPerUnit = 3f;            // crisp text up close in a headset
             go.AddComponent<TrackedDeviceGraphicRaycaster>();   // lets XR controllers click buttons
 
-            // Border + background
-            // Border is four thin strips (a full-size image under the translucent background
-            // would tint the whole panel with the border colour).
+            // Background, then a border drawn as four thin strips (a full-size image under the
+            // translucent background would tint the whole panel with the border colour).
             var bg = NewImage(rt, "Background", palette.panelBackground);
             Stretch(bg.rectTransform, 0f);
             const float b = 6f;
@@ -82,16 +97,46 @@ namespace LightSwitch
             AddStrip(rt, "Border Left", palette.panelBorder, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(b, 0f));
             AddStrip(rt, "Border Right", palette.panelBorder, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(b, 0f));
 
-            // Texts (large for VR)
-            var titleTmp = NewText(rt, "Title", title, 64, FontStyles.Bold, palette.cyan);
-            SetRect(titleTmp.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0, -40), new Vector2(-80, 100));
-            var bodyTmp = NewText(rt, "Body", body, 40, FontStyles.Normal, palette.textPrimary);
-            bodyTmp.alignment = TextAlignmentOptions.TopLeft;
-            SetRect(bodyTmp.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(0, -20), new Vector2(-100, -260));
-            var footerTmp = NewText(rt, "Footer", DefaultFooter, 28, FontStyles.Italic, palette.textMuted);
-            footerTmp.alignment = TextAlignmentOptions.BottomRight;
-            SetRect(footerTmp.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0, 24), new Vector2(-60, 50));
+            // Text column: title / body (fills) / footer (fixed)
+            var column = new GameObject("Text Column", typeof(RectTransform)).GetComponent<RectTransform>();
+            column.SetParent(rt, false);
+            Stretch(column, 0f);
+            var layout = column.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(60, 60, 36, 26);
+            layout.spacing = 14f;
+            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
 
+            var titleTmp = NewText(column, "Title", title, 60, FontStyles.Bold, palette.cyan);
+            titleTmp.alignment = TextAlignmentOptions.TopLeft;
+            titleTmp.enableAutoSizing = true;
+            titleTmp.fontSizeMin = 36;
+            titleTmp.fontSizeMax = 60;
+            var titleLe = titleTmp.gameObject.AddComponent<LayoutElement>();
+            titleLe.minHeight = 70;
+
+            var bodyTmp = NewText(column, "Body", body, 38, FontStyles.Normal, palette.textPrimary);
+            bodyTmp.alignment = TextAlignmentOptions.TopLeft;
+            bodyTmp.enableAutoSizing = true;             // shrink to fit instead of being cut off
+            bodyTmp.fontSizeMin = 26;
+            bodyTmp.fontSizeMax = 38;
+            var bodyLe = bodyTmp.gameObject.AddComponent<LayoutElement>();
+            bodyLe.flexibleHeight = 1f;
+            bodyLe.minHeight = 120;
+
+            var footerTmp = NewText(column, "Footer", DefaultFooter, 26, FontStyles.Italic, palette.textMuted);
+            footerTmp.alignment = TextAlignmentOptions.BottomRight;
+            footerTmp.textWrappingMode = TextWrappingModes.NoWrap;
+            footerTmp.overflowMode = TextOverflowModes.Overflow;
+            var footerLe = footerTmp.gameObject.AddComponent<LayoutElement>();
+            footerLe.minHeight = 40;
+            footerLe.preferredHeight = 40;
+            footerLe.flexibleHeight = 0f;
+
+            // free area on top of everything for extra items
             var content = new GameObject("Content", typeof(RectTransform)).GetComponent<RectTransform>();
             content.SetParent(rt, false);
             Stretch(content, 0f);
@@ -101,6 +146,7 @@ namespace LightSwitch
             panel.bodyText = bodyTmp;
             panel.footerText = footerTmp;
             panel.contentRoot = content;
+            panel.column = column;
             return panel;
         }
 
@@ -147,16 +193,6 @@ namespace LightSwitch
             r.anchorMax = Vector2.one;
             r.offsetMin = new Vector2(inset, inset);
             r.offsetMax = new Vector2(-inset, -inset);
-        }
-
-        // anchored position + size delta relative to the anchors
-        static void SetRect(RectTransform r, Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPos, Vector2 sizeDelta)
-        {
-            r.anchorMin = anchorMin;
-            r.anchorMax = anchorMax;
-            r.pivot = new Vector2(0.5f, anchorMin.y);
-            r.anchoredPosition = anchoredPos;
-            r.sizeDelta = sizeDelta;
         }
     }
 }

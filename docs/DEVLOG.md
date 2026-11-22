@@ -120,3 +120,42 @@ Dated progress log. One entry per phase: what was built, files changed, problems
 **Screenshot taken:** `docs/screenshots/phase2_hero_assets.png` (by Claude Code, with the screenshot tool).
 
 **Not used:** Poly Haven, Poly Pizza, Sketchfab and every AI generator (the libraries and generators were all switched off in Blender; Bushra ruled out AI generation).
+
+
+---
+
+## 2026-11-22 — Phase 3: Scene "Neuron" + visual polish
+
+**Goal:** The Neuron scene (Deisseroth 2005) and Bushra's seven visual fixes, applied to every scene.
+
+**What was built**
+- **Scene `Neuron`** (`Assets/_Project/Scenes/Neuron.unity`, second in Build Settings). One large neuron, a light wand, a pulse-rate dial (5/10/20/30 per second), an instruction panel with four rate buttons, and a live trace panel.
+- **Interaction:** grab the wand (grip), hold the trigger for blue light. A pulse that hits the neuron makes one spike: a bright wave runs along the axon, a crackle plays from the neuron, the wand's controller buzzes, and the trace marks it. A pulse that misses does nothing (causal test).
+- **Spike driven by UV `u`:** `NeuronCell` sends the age of every live spike to the shader; the shader lights the fibre where `u = age x speed`.
+- **Dial:** the VR template's `XRKnob` (grab and twist), snapping to four positions; the four buttons on the panel do the same.
+- **Live trace:** blue ticks for light pulses above a voltage line that jumps at every spike, drawn into a texture (like the Nobel figure; stylised).
+- **Shared look (`LightSwitch/Organic` shader):** fresnel rim, gradient along `u` (fibres darken toward the tips), soft core glow, translucent mode, an "active" glow that only scripts switch on, and spikes.
+- **Fixes for Bushra's list:** (1) InfoPanel layout; (2) rim, translucent membranes, light only on active things; (3) neuron depth gradient and soft soma glow; (4) `ChannelPatch` prefab: channel always inside a translucent membrane, halves visible with a seam; (5) green algae, red eyespot; (6) pale mouse; (7) controllers neutral grey.
+- **Tools:** `Tools > Light Switch > Build > Materials and Prefabs`, `... > Neuron Scene`, `... > Model Preview Scene` rebuild everything in one click.
+
+**Files**
+- New scripts: `Neuron/{NeuronCell,LightWand,PulseRateDial,NeuronTrace,NeuronExperiment}.cs`, `Core/ProceduralAudio.cs`, `Editor/{AssetFactory,SceneBuilders}.cs`, shader `Shaders/Organic.shader`.
+- Changed: `Core/Palette.cs` (new colours), `UI/InfoPanel.cs` (layout rewrite, `AddRow`), `Neuron.fbx` (bulb UVs), `art_source/neuron.py`.
+- New assets: 20 materials (old `NeuronGlow`, `ChannelProtein`, `AlgaeGlow`, `MouseSoft` removed), meshes `MembranePatch` and `BeamCone`, prefabs `Neuron`, `Algae`, `Mouse`, `ChannelPatch`, `LightWand`, `PulseDial`; `InfoPanel` and `LightSwitchRig` prefabs updated.
+- Scenes: `Neuron` (new), `ModelPreview` rebuilt, `Foundation` (light and panel updated).
+
+**Problems and solutions**
+- *Editor was found in Play mode* at the start of this phase and again near the end, which blocks scene edits. The cause is unknown: either one of Claude Code's stop commands did not finish, or Play was started in the Editor. From now on every stop is verified by reading `isPlaying` afterwards.
+- *First pulse counted as a miss.* The wand fired before it had looked for the neuron. It now looks first. Verified: 0 missed.
+- *Instruction text hidden under the buttons.* The buttons overlapped the body text. Added `InfoPanel.AddRow(height)`: a fixed row between body and footer, so the body gives up exactly that space.
+- *Whole axon turned white during spikes.* Spikes were too wide and bright. Narrowed (0.016 u) and dimmed so dark fibre shows between pulses.
+- *Zebra stripes on the axon end bulbs.* Their UVs came from the icosphere. In Blender every bulb face now carries the `u` of its fibre end, so each bulb lights as one piece.
+- *Dial half off-screen / label covering the trace panel.* Moved and shrunk the dial and put its rate label on the knob face.
+- *Controllers looked blue.* They were already grey materials, lit by a strongly blue light. Light made neutral, and the rig variant now overrides the controller materials with a neutral grey.
+- *Python/shell escaping* turned `\n` into real newlines inside generated C# twice. Fixed by building the backslash with `chr(92)`.
+
+**Verified** (details in `TESTING.md`): rate accuracy, aim-away test, light-off, knob mapping, console clean, shader compiled with no messages; every visual fix checked in 1920x1080 captures taken with the screenshot tool.
+
+**Screenshots (taken by Claude Code):** `phase3_neuron_idle.png`, `phase3_neuron_spikes.png`, `phase3_info_panel_fixed.png`, `phase3_models_polish.png`.
+
+**Not tested (needs Bushra):** grabbing the wand with the trigger, clicking the rate buttons with a ray, twisting the knob, hearing the crackle, feeling the vibration, headset comfort of the beam at 30 per second.
