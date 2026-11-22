@@ -78,3 +78,34 @@ Format: **Decision**, reason, alternatives considered.
 - **Decision:** Menu item opens a save-file dialog for the name; the file is always written to `docs/screenshots/`. Rendering uses URP `SingleCameraRequest` into a 1920x1080 render texture.
 - **Reason:** Unity menus have no text-input prompt; a save dialog is the simplest way to type a name. A render request gives an exact resolution independent of the Game view size and works in Edit mode.
 - **Alternatives:** `ScreenCapture.CaptureScreenshot` (Play mode only, uses Game view size); a custom editor window (more code for the same result).
+
+
+## D-016 Model everything procedurally from Python scripts (Phase 2)
+- **Decision:** Build all four hero assets with Blender Python scripts kept in `art_source/`, plus a saved `.blend`.
+- **Reason:** Clean, controllable low-poly topology and exact triangle budgets; no licensing questions; any asset can be rebuilt or tweaked in seconds. The scripts survived a Blender scene reset that destroyed the live objects.
+- **Alternatives:** Poly Haven / Poly Pizza models (allowed, but none fit organelle-level cells and the style would not match); AI generators (not allowed); hand-modelling in the Blender UI (slow and not reproducible).
+
+## D-017 Separate parts, pivots at joints, UV `u` along fibres (Phase 2)
+- **Decision:** Each model is split into named parts. Pivots: channel halves at the pore centre; flagella, tail and ears at their base; mouse head at the neck. On the neuron's axon and dendrites, UV `u` is the distance from the soma.
+- **Reason:** Lets Unity animate by moving or rotating parts (no skeleton) and lets a shader send a spike along the axon with one UV coordinate. Keeps Phases 3-5 simple.
+- **Alternatives:** One merged mesh per asset (cannot animate halves or limbs); a skinned rig (more work, little gain for this demo).
+
+## D-018 Name parts by the animal's own sides and by Unity axes (Phase 2)
+- **Decision:** `_L`/`_R` mean the animal's own left/right (in Unity, `_L` is at -X). Channel halves are `Channel_Half_PosX` and `Channel_Half_NegX`, by Unity axis.
+- **Reason:** Blender (front = -Y) and Unity (front = +Z) mirror X on import; names chosen in Blender's view were wrong in Unity.
+- **Alternatives:** Keep Blender-view names and document the swap (rejected: bug trap).
+
+## D-019 FBX export and import settings (Phase 2)
+- **Decision:** Export Y-up, forward -Z, apply scale, no materials, no animation. In Unity: material import None, no animation, no cameras or lights, not readable, no mesh compression.
+- **Reason:** 1 unit = 1 m with scale 1.0; our own emissive materials are made in Unity; smaller assets.
+- **Alternatives:** Embedded materials (rejected: the brief says materials are made in Unity).
+
+## D-020 Emissive materials need the RealtimeEmissive flag (Phase 2)
+- **Decision:** Emissive URP Lit materials set `globalIlluminationFlags = RealtimeEmissive` and the `_EMISSION` keyword.
+- **Reason:** URP re-derives the keyword from that flag; `None` turns emission off silently.
+- **Alternatives:** Unlit materials (no lighting at all); a custom shader (Phase 3 will add one for the travelling spike).
+
+## D-021 ModelPreview scene, kept out of Build Settings (Phase 2)
+- **Decision:** A separate `ModelPreview` scene for looking at and screenshotting the assets.
+- **Reason:** Shows the assets without touching `Foundation`; useful for the report.
+- **Alternatives:** Put models into `Foundation` (rejected: clutter in the base scene).

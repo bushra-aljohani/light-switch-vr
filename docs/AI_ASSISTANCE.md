@@ -23,3 +23,15 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 - **Claude Code:** wrote `ScreenshotTool.cs`; built the `LightSwitchRig` variant; hid the tooltips; found and fixed four problems it had introduced or inherited (tooltip coroutine errors, rig facing 130 degrees, panel at floor height, teal panel background) by capturing and looking at the result; updated the docs.
 - **Bushra:** requested the screenshot menu item and the tooltip removal.
 - **TODO (Bushra):** try the menu item once (T-013), because its save dialog needs a human. Screenshot `phase1_info_panel.png` was made by Claude Code with the tool; the other Phase 1 screenshots are still yours.
+
+## Phase 2
+- **Claude Code:**
+  - Wrote the Blender helper library and the four model scripts; modelled, previewed and exported all four assets through the Blender connection.
+  - Set the FBX import settings in Unity, created the four materials and the `ModelPreview` scene.
+  - Checked results by measurement and by looking at renders: triangle counts, part positions in Unity, material state, and Play-mode captures. Found and fixed its own mistakes (swapped left/right names, ears, the emission flag, scene layout).
+  - Wrote the docs for this phase.
+- **Bushra:**
+  - Connected Blender MCP and ruled out AI generation services.
+  - Approved the phase plan.
+  - **TODO:** check the models in the Editor (`ModelPreview` scene, Play mode) and in the headset when available; take your own screenshots if you want different angles.
+- **Not Claude's work:** the Blender scene reset mid-phase happened on the Blender side (cause unknown). It did not change any result because the assets are rebuilt from scripts.

@@ -85,3 +85,38 @@ Dated progress log. One entry per phase: what was built, files changed, problems
 - *Overrides survive a reload.* After each change the scene was reopened from disk and read back, because changes made by script are not always recorded as prefab overrides.
 
 **Known visual issue (not fixed):** the floor reads as a light blue-grey, not near-black, and its glowing rim is not visible from the start position. To be tuned in the polish phase.
+
+
+---
+
+## 2026-11-22 — Phase 2: Blender hero assets
+
+**Goal:** Neuron, Channel, Algae and Mouse_Stylised as low-poly FBX files in `Assets/_Project/Art/Models/`, made in Blender.
+
+**What was built** (all procedural, written as Python scripts in `art_source/`)
+| FBX | Parts | Triangles | Budget | Notes |
+|---|---|---|---|---|
+| `Neuron.fbx` | Soma, Dendrites, Axon | 4,508 | 8,000 | 6 dendrites with sub-branches; axon with 3 branches and end bulbs. UV `u` = distance from the soma, so a shader can run a spike along it. |
+| `Channel.fbx` | `Channel_Half_PosX`, `Channel_Half_NegX` | 720 | 3,000 | Hourglass pore split in two. Both pivots at the pore centre: open by moving each half along X. |
+| `Algae.fbx` | Body, Flagellum_Left/Right, Eyespot | 1,192 | 4,000 | Chlamydomonas-like. Flagella pivot at their base. |
+| `Mouse_Stylised.fbx` | 12 parts: body, head, nose, 2 eyes, 2 ears, 4 feet, tail | 2,432 | 6,000 | Separate parts so Unity can animate walk/freeze without a rig. |
+- `ModelPreview` scene (`Assets/_Project/Scenes/`): the four models lined up in the Foundation environment, for screenshots. Not in Build Settings.
+- Four materials: `NeuronGlow`, `ChannelProtein`, `AlgaeGlow`, `MouseSoft`.
+- `art_source/`: `lsb.py` (helpers), `neuron.py`, `channel.py`, `algae.py`, `mouse.py`, and `LightSwitch_HeroAssets.blend`. Rebuild any asset by running its script in Blender.
+
+**Files changed:** 4 FBX + `.meta`, 4 materials, `ModelPreview.unity`, `art_source/*`, `.gitignore` (`*.blend1`), docs.
+
+**Problems and solutions**
+- *Blender scene reset by itself.* Mid-phase the live Blender scene went back to the default cube, light and camera (unsaved file; my objects were gone). Cause unknown (a restart or reload on Blender's side). `Neuron.fbx` was already on disk. From then on every asset is a script in `art_source/` and the `.blend` is saved next to them, so any asset can be rebuilt in seconds.
+- *Blender's default cube overlapped the neuron* in previews. Hidden (not deleted).
+- *Left/Right names were swapped.* Checking part positions in Unity showed `_L` parts on the animal's right side. Blender's front is -Y and Unity's is +Z, so X is mirrored on the way in. Fixed in the scripts and re-exported. Channel halves are now named by the Unity axis (`PosX`/`NegX`). Verified in Unity: `_L` at -X, `_R` at +X, `PosX` at +0.31, `NegX` at -0.31.
+- *Ears looked like thin slivers from the front.* Tilted forward and outward and enlarged.
+- *Materials did not glow.* URP derives the emission keyword from the material's Global Illumination flag; I had set it to `None` ("not emissive"), so URP switched emission off every time it validated the material, including entering Play mode. Fixed with `RealtimeEmissive`. Verified in Play mode.
+- *First preview layout was too close:* the channel filled the screen and the mouse was cut off by the floor edge and a controller. Models rescaled and moved back.
+- *Emission too strong:* it flattened each model into a silhouette. Reduced (neuron 0.55, channel 0.5, algae 0.35). Shading and rim glow are still plain: polish later.
+
+**Verified in Unity:** triangle counts identical to Blender; scale 1 unit = 1 m; UVs present; material import mode None; 0 console errors. Preview scene in Play mode: 51 draw calls, 28,133 triangles (Editor numbers).
+
+**Screenshot taken:** `docs/screenshots/phase2_hero_assets.png` (by Claude Code, with the screenshot tool).
+
+**Not used:** Poly Haven, Poly Pizza, Sketchfab and every AI generator (the libraries and generators were all switched off in Blender; Bushra ruled out AI generation).
