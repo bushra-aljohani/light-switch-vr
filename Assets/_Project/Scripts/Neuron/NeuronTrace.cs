@@ -30,6 +30,13 @@ namespace LightSwitch
         public void RecordLightPulse() => lightTimes.Add(Time.time);
         public void RecordSpike() => spikeTimes.Add(Time.time);
 
+        /// <summary>Wipe the trace (used by Demo Mode reset).</summary>
+        public void Clear()
+        {
+            lightTimes.Clear();
+            spikeTimes.Clear();
+        }
+
         void Awake()
         {
             tex = new Texture2D(width, height, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };

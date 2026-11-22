@@ -166,3 +166,19 @@ Format: **Decision**, reason, alternatives considered.
 - **Decision:** Hold Space = wand auto-aims at the neuron and shines light; Shift+Space = aim away; 1-4 = rate.
 - **Reason:** Simulator aiming with a mouse is hard for a first try, and the same mode makes the 90-second demo recording reliable.
 - **Alternatives:** Only the simulator controls (works, but fiddly); a separate test scene (duplicate work).
+
+
+## D-033 Demo Mode is a reusable base class, in every scene (Phase 3 addendum)
+- **Decision:** `Core/DemoMode.cs` is an abstract base. Each scene adds a small subclass with its own keys and its own 60-second timeline. Common to all: `P` autoplay, `F1` hide hint, on-screen hint, slow camera dolly, `R` reset. Replaces the earlier `DemoKeyboard` (D-032).
+- **Reason:** Bushra's rule: the same pattern in every later scene; reliable recording of the demo video; easy first try without aiming a simulated controller.
+- **Alternatives:** One script per scene with copy-pasted code (drifts apart); the simulator only (hard to aim, not repeatable).
+
+## D-034 Demo Mode is desktop-only and invisible in headsets (Phase 3 addendum)
+- **Decision:** The code is wrapped in `UNITY_EDITOR || UNITY_STANDALONE`, so Android (Quest) builds contain only an empty stand-in class. On a desktop build with a headset active, it switches itself off.
+- **Reason:** Bushra's requirement: off in headset builds. An empty stand-in keeps scenes loading without missing-script warnings.
+- **Alternatives:** A runtime flag only (the code would still ship).
+
+## D-035 Autoplay moves the XR rig, not the camera (Phase 3 addendum)
+- **Decision:** During autoplay the rig root glides slowly (about 0.5 m, with a 6 degree turn, eased) and is put back at the end.
+- **Reason:** Moving the simulated headset directly is overwritten by the simulator each frame; moving the rig is stable. Desktop recording only, so the "no forced camera motion" comfort rule for headsets still holds.
+- **Alternatives:** A separate recording camera (needs a second camera and does not match the player's view).

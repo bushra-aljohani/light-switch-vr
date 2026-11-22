@@ -45,3 +45,13 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
   - Reviewed the screenshots and gave the seven visual fixes, the instruction to keep the spike driven by UV `u`, and the self-check rule.
   - **TODO:** the hands-on tests T-033 to T-038 (grab the wand, click the buttons, twist the dial, hear the crackle, feel the vibration, check beam comfort at 30 per second). Claude Code could only drive the wand from code and could not hear or feel anything.
 - **Note:** the Editor was found in Play mode twice (start and end of this phase). The cause is unknown (a Claude Code stop command that did not finish, or Play started in the Editor). It was stopped each time, and stops are now verified.
+
+## Phase 3 hands-on tests (added after Bushra's test session)
+- **Bushra ran the hands-on tests** in the Editor with the simulator. Reported result: grabbing the wand (G) and shining light (T) on the neuron works; spikes rise and waves run along the axon (T-033, pass).
+- Vibration cannot be tested in the simulator (T-037). The report for the crackle sound, the rate buttons and the dial was sent with template placeholders left in, so those results (T-034, T-035, T-036) are recorded as open until Bushra confirms. Claude Code did not fill them in.
+- **Claude Code** then added Demo Mode (see below) and verified it by sending key presses through the Input System.
+
+## Demo Mode (Neuron)
+- **Claude Code:** wrote the reusable `DemoMode` base class, `NeuronDemoMode`, the reset methods, and tested the keys and the full 60-second autoplay with timed readings.
+- **Bushra:** specified the keys and the autoplay timeline, and the rule that every later scene gets the same pattern.
+- **TODO (Bushra):** press P once and watch the 60 seconds (T-051).

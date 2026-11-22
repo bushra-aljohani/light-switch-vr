@@ -78,12 +78,12 @@ Run in Editor Play mode. The wand was aimed and switched on from code (`SetLight
 | T-030 | Spike colour, width, depth in 1920x1080 captures | Discrete pulses on a dark fibre, fibres fade toward tips, soma glows, end bulbs light as one piece | Matches in `phase3_neuron_spikes.png` and `phase3_neuron_idle.png` (after fixing white axon and bulb stripes) | Pass |
 | T-031 | Check Bushra's 7 visual fixes in captures | All seven visible | Footer and layout, rim/translucent/active-only light, neuron depth and soma glow, channel in membrane with seam, green algae with red eyespot, pale mouse, grey controllers: all visible in `phase3_info_panel_fixed.png` and `phase3_models_polish.png` | Pass |
 | T-032 | Play `Neuron`, read console | No errors | 0 errors. Warnings: no eye-tracking device; simulator controller has no haptic motor (both expected without a headset) | Pass |
-| T-033 | Grab the wand with grip, hold the trigger (simulator or headset) | Beam on; spikes only when aimed at the neuron | Not tested | **TODO (Bushra)** |
-| T-034 | Click the 5/10/20/30 buttons with a controller ray | Rate and status text change | Not tested | **TODO (Bushra)** |
-| T-035 | Grab and twist the dial | Snaps to 4 positions; rate follows | Knob value mapping tested (T-029); physical twist not tested | **TODO (Bushra)** |
-| T-036 | Listen at the neuron | Crackle from the neuron, once per spike | Audio sources were playing (2 at the time of the check); not heard | **TODO (Bushra)** |
-| T-037 | Feel the controller during spikes | Short buzz per spike, none on a miss | Simulator has no haptics; not tested | **TODO (Bushra, headset)** |
-| T-038 | Comfort of the beam at 30 per second | No uncomfortable flicker | Design uses soft modulation (D-026); not tested by a person | **TODO (Bushra)** |
+| T-033 | Grab the wand with grip, hold the trigger (simulator or headset) | Beam on; spikes only when aimed at the neuron | Bushra (Editor + simulator): grab with G, light with T on the neuron works; spikes rise and waves run along the axon | Pass (Bushra) |
+| T-034 | Click the 5/10/20/30 buttons with a controller ray | Rate and status text change | Report left as a template placeholder ("works / doesn't"); no result given | **OPEN: Bushra to confirm** |
+| T-035 | Grab and twist the dial | Snaps to 4 positions; rate follows | Report left as a template placeholder ("works / doesn't"); no result given | **OPEN: Bushra to confirm** |
+| T-036 | Listen at the neuron | Crackle from the neuron, once per spike | Report left as a template placeholder ("heard / not heard"); no result given | **OPEN: Bushra to confirm** |
+| T-037 | Feel the controller during spikes | Short buzz per spike, none on a miss | Not testable in the simulator (only the expected "Failed to get haptic capabilities" warning appears). Needs a headset | **OPEN (headset)** |
+| T-038 | Comfort of the beam at 30 per second | No uncomfortable flicker | Not reported (needs a headset) | **OPEN (headset)** |
 
 ## Performance (scene `Neuron`, Editor Play mode, light just switched off)
 | Metric | Budget | Measured |
@@ -105,3 +105,17 @@ Quest 72 fps is still untested (Quest setup postponed, D-012). The spike shader 
 | T-040 | Keyboard mode: hold Shift+Space | Light on, aimed away, misses only | spikes stopped, missed rose, not lit | Pass |
 | T-041 | Keyboard mode: release Space | Light off | `lightOn` false | Pass |
 | T-042 | Bushra tries keyboard mode in the Editor | Spikes appear when Space is held | Not yet tested by a person | **TODO (Bushra)** |
+
+
+## Demo Mode tests (Neuron, Editor Play mode, keys sent through the Input System)
+| ID | Steps | Expected | Actual | Result |
+|---|---|---|---|---|
+| T-043 | Press key 3 | Rate 20 per second | rate 20 | Pass |
+| T-044 | Press SPACE once, then release | Light on, wand aimed at the neuron, stays on after release | light on, neuron lit, spikes rising after release | Pass |
+| T-045 | Press R | Spikes, pulses, misses and trace reset | counters dropped to 0 and counted up again (light was still on) | Pass |
+| T-046 | Press SPACE again | Light off | light off | Pass |
+| T-047 | Press P: autoplay timeline | 10/s on, 20/s on, aim away (misses, no spikes), back on, off, in 60 s | 10/s at 9-16 s; 20/s from about 17 s; aimed away at 36 s (lit false, missed 119, spikes frozen at 411); back on at 42-49 s; off at 56 s; finished at 60 s | Pass |
+| T-048 | Camera during autoplay | Slow move, rig back at its start pose afterwards | moved smoothly to (0.30, 0, 0.44); back to (0, 0, 0) after | Pass |
+| T-049 | Default view in a 1920x1080 capture | All four rate buttons visible, nothing cut off | 5, 10, 20, 30 /s all visible; panel fully on screen (`phase3_neuron_default_view.png`) | Pass |
+| T-050 | Headset build: Demo Mode absent | Code compiled out on Android; switches off if a headset is active | Not built for Android yet (Quest setup postponed) | **OPEN** |
+| T-051 | Bushra presses P in the Editor and watches the 60 s | Matches the timeline above | Not yet tested by a person | **OPEN (Bushra)** |

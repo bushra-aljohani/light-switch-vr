@@ -45,6 +45,16 @@ namespace LightSwitch
             RefreshStatus();
         }
 
+        /// <summary>Set the pulse, miss and spike counters back to zero and clear the trace.</summary>
+        public void ResetCounters()
+        {
+            pulsesTotal = 0;
+            missed = 0;
+            if (neuron != null) neuron.ResetCounter();
+            if (trace != null) trace.Clear();
+            RefreshStatus();
+        }
+
         void OnRateChanged(int rate)
         {
             if (wand != null) wand.pulsesPerSecond = rate;

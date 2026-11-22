@@ -172,3 +172,27 @@ Dated progress log. One entry per phase: what was built, files changed, problems
 **Verified:** by sending key presses through the Input System in Play mode: key 3 gave 20 per second; Space gave spikes and lit the neuron; Shift+Space gave misses and no light on the neuron; releasing Space switched the light off. Play mode was verified off afterwards.
 
 **Note:** Play mode was already on when this change started (probably Bushra trying the scene); it was stopped to rebuild the scene.
+
+
+---
+
+## 2026-11-22 - Phase 3 addendum 2: Demo Mode and panel fix
+
+**Requests from Bushra:** record the hands-on test results; add Demo Mode to the Neuron scene (Editor/desktop only); make sure all four rate buttons are visible in the default view; use the same Demo Mode pattern in every later scene.
+
+**What was built**
+- `Core/DemoMode.cs`: reusable base class. Handles `P` (60-second autoplay), `F1` (hide the hint), the on-screen key hint, and a slow camera dolly during autoplay (the rig is put back afterwards). Compiled out of headset builds; switches itself off if a headset is active.
+- `Neuron/NeuronDemoMode.cs`: SPACE toggles the light (wand auto-aimed), SHIFT+SPACE aims away, 1-4 set 5/10/20/30 per second, R resets the counters. Autoplay: 10/s on the neuron, 20/s, aim away (missed pulses), back on, off.
+- `ResetCounters()` on the experiment, `ResetCounter()` on the neuron, `Clear()` on the trace.
+- The old `DemoKeyboard` was replaced by `NeuronDemoMode` (deleted).
+- Instruction panel moved to (-1.5, 1.35, 2.5), turned 33 degrees: all four buttons visible and clear of the simulated controller.
+- CLAUDE.md: new "Standing rules" section.
+
+**Problems and solutions**
+- First panel position cut the panel's left edge off the screen. Moved right and up; checked again in a capture.
+- The headset-build stand-in class referred to a member that only exists on desktop. Fixed so Android builds would compile.
+- Editor was in Play mode again at the start of this change (likely Bushra testing); stopped it to rebuild the scene.
+
+**Verified:** all keys and the full autoplay by sending key presses (T-043 to T-049).
+
+**Open:** T-034/T-035/T-036 (results not filled in by Bushra), T-037/T-038 (headset), T-050 (Android build), T-051 (Bushra watches the autoplay).

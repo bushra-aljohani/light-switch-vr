@@ -52,6 +52,14 @@ namespace LightSwitch
             count = 0;
         }
 
+        /// <summary>Reset the spike counter and clear spikes that are still travelling.</summary>
+        public void ResetCounter()
+        {
+            SpikeTotal = 0;
+            count = 0;
+            flash = 0f;
+        }
+
         /// <summary>Tell the neuron whether blue light is currently hitting it (the wand calls this).</summary>
         public void SetIlluminated(bool value) => illuminated = value;
 

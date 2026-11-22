@@ -71,15 +71,14 @@ namespace LightSwitch.EditorTools
             var dialGo = Place("PulseDial", new Vector3(0.12f, 0.95f, 0.85f), new Vector3(-50, 0, 0), 0.75f, scene);
 
             // ----- instruction panel: text, then a row of four rate buttons
-            var info = Place("InfoPanel", new Vector3(-1.35f, 1.1f, 2.5f), new Vector3(0, -28, 0), 0.001f, scene);
+            var info = Place("InfoPanel", new Vector3(-1.5f, 1.35f, 2.5f), new Vector3(0, -33, 0), 0.001f, scene);
             info.name = "Instructions Panel";
             var infoPanel = info.GetComponent<InfoPanel>();
             infoPanel.SetContent("Neuron  |  Deisseroth 2005",
                 "<b>1</b>  Grab the wand (grip).\n" +
                 "<b>2</b>  Hold the trigger and aim the blue light at the neuron.\n" +
                 "<b>3</b>  Turn the dial, or press a rate below.\n" +
-                "A pulse that hits the neuron = one spike.\n" +
-                "<size=75%><color=#9ad>Keyboard: hold SPACE = light, keys 1-4 = rate, SHIFT+SPACE = aim away</color></size>");
+                "A pulse that hits the neuron = one spike.");
             var buttonRow = infoPanel.AddRow(110f, "Rate Buttons");
             var hl = buttonRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             hl.spacing = 18f; hl.childControlWidth = true; hl.childControlHeight = true;
@@ -117,11 +116,14 @@ namespace LightSwitch.EditorTools
             SetRef(exp, "trace", trace);
             SetRef(exp, "statusText", trPanel.Body);
 
-            // easy keyboard mode (hold Space = light on the neuron, 1-4 = rate)
-            var kb = exp.gameObject.AddComponent<DemoKeyboard>();
-            SetRef(kb, "wand", wandGo.GetComponent<LightWand>());
-            SetRef(kb, "neuron", neuronGo.GetComponent<NeuronCell>());
-            SetRef(kb, "dial", dial);
+            // Demo Mode (Editor / desktop only): SPACE light, 1-4 rate, R reset, P 60 s autoplay
+            var demo = exp.gameObject.AddComponent<NeuronDemoMode>();
+            SetRef(demo, "wand", wandGo.GetComponent<LightWand>());
+            SetRef(demo, "neuron", neuronGo.GetComponent<NeuronCell>());
+            SetRef(demo, "dial", dial);
+            SetRef(demo, "experiment", exp);
+            var rig = Object.FindAnyObjectByType<Unity.XR.CoreUtils.XROrigin>();
+            SetRef(demo, "cameraRig", rig != null ? rig.transform : null);
 
             EditorSceneManager.SaveScene(scene);
 

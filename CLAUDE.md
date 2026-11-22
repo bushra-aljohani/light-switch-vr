@@ -98,3 +98,12 @@ Update these files in docs/ at the end of every phase, before the commit:
 - docs/AI_ASSISTANCE.md: honest record of what Claude Code produced vs. what Bushra did.
 - At the end of each phase, tell Bushra which screenshots to take and save them as docs/screenshots/phaseN_description.png.
 Clear English, short sections, no filler.
+
+## Standing rules from Bushra's reviews (apply to every scene)
+- **Demo Mode in every scene** (Editor/desktop only, compiled out of Android/headset builds, off if a headset is active). Make a small subclass of `Core/DemoMode.cs` (example: `Neuron/NeuronDemoMode.cs`) with: scene keys, an on-screen key hint, `R` = reset, `P` = 60-second autoplay for recording the demo video (with the slow camera move), `F1` = hide the hint. Add it with the scene builder. Test the keys and the autoplay.
+- **Light carries meaning:** resting things never glow; only active things (spikes, lit cells, wand tip and beam) emit light. Blue is reserved for active light. Use the `LightSwitch/Organic` shader for everything (fresnel rim, translucent membranes). Controllers neutral grey, floor near-black, the mouse pale so it stands out.
+- **Panels:** build with `InfoPanel` and `AddRow`; all buttons must be visible in the default view and clear of the simulated controllers; text readable at 1.75 m.
+- **Self-check visuals:** after building a scene, capture a 1920x1080 screenshot with the screenshot tool (Play mode), look at it, and fix obvious problems before reporting.
+- **After any Play-mode test, verify Play mode is really off** (read `Application.isPlaying`); it has been found on unexpectedly.
+- **Never fill in or guess test results** that Bushra has not reported; mark them open.
+- **Phase 4 checkpoint:** show `kg.json` and the full preset Q&A and wait for approval before wiring the AI partner.

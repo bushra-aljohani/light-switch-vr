@@ -93,3 +93,6 @@ A pulse that misses the neuron only increases the "Missed pulses" counter and ad
 - All bodies use `LightSwitch/Organic`; colours come from `Palette`. Resting cells never emit light; the wand tip, beam, lit soma and spikes do. Blue is reserved for active light.
 - Reusable prefabs (all in `Assets/_Project/Prefabs/`): `Neuron`, `Algae`, `Mouse`, `ChannelPatch` (channel in a translucent membrane), `LightWand`, `PulseDial`, `InfoPanel`, `LightSwitchRig`.
 - `InfoPanel`: vertical layout (title, body that fills and shrinks to fit, footer). `AddRow(height)` adds a fixed row for buttons or images.
+
+## Demo Mode (all scenes, Phase 3 addendum)
+`Core/DemoMode.cs` (abstract, desktop only) + one subclass per scene, placed on a scene object by the scene builder. Common keys: `P` 60-second autoplay (with a slow camera move), `F1` hide the hint, `R` reset. The scene subclass adds its own keys (Neuron: SPACE light, SHIFT+SPACE aim away, 1-4 rate). Compiled out of Android builds. Later scenes must add their own subclass (see CLAUDE.md).

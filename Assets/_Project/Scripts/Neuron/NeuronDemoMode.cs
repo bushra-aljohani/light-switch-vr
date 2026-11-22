@@ -1,0 +1,107 @@
+#if UNITY_EDITOR || UNITY_STANDALONE
+using System.Collections;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+
+namespace LightSwitch
+{
+    /// <summary>
+    /// Demo Mode for scene "Neuron" (Editor / desktop only).
+    ///   SPACE = blue light on / off (wand auto-aimed at the neuron)   SHIFT+SPACE = light on, aimed AWAY
+    ///   1 2 3 4 = 5 / 10 / 20 / 30 pulses per second                   R = reset counters
+    ///   P = 60-second autoplay for the demo video                      F1 = hide / show the hint
+    /// Does nothing while a hand holds the wand.
+    /// </summary>
+    public class NeuronDemoMode : DemoMode
+    {
+        [SerializeField] LightWand wand;
+        [SerializeField] NeuronCell neuron;
+        [SerializeField] PulseRateDial dial;
+        [SerializeField] NeuronExperiment experiment;
+
+        XRGrabInteractable grab;
+        Quaternion wandHome;
+        bool lightKey, awayKey;
+
+        protected override string HintText =>
+            "DEMO MODE   SPACE light on/off   SHIFT+SPACE aim away   1-4 rate (5/10/20/30)   R reset   P 60 s autoplay   F1 hide";
+
+        protected override void Awake()
+        {
+            base.Awake();
+            if (wand != null) { grab = wand.GetComponent<XRGrabInteractable>(); wandHome = wand.transform.rotation; }
+        }
+
+        bool Held => grab != null && grab.isSelected;
+
+        protected override void OnKey(Keyboard kb)
+        {
+            if (wand == null) return;
+            if (dial != null)
+            {
+                if (kb.digit1Key.wasPressedThisFrame) dial.SetIndex(0);
+                if (kb.digit2Key.wasPressedThisFrame) dial.SetIndex(1);
+                if (kb.digit3Key.wasPressedThisFrame) dial.SetIndex(2);
+                if (kb.digit4Key.wasPressedThisFrame) dial.SetIndex(3);
+            }
+            if (kb.rKey.wasPressedThisFrame && experiment != null) experiment.ResetCounters();
+            if (Held) return;
+
+            if (kb.spaceKey.wasPressedThisFrame)
+            {
+                bool away = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
+                if (lightKey && away == awayKey) lightKey = false;          // same key again: off
+                else { lightKey = true; awayKey = away; }                   // on (or switch aim)
+            }
+            ApplyLight(lightKey, awayKey);
+        }
+
+        void ApplyLight(bool on, bool away)
+        {
+            if (on)
+            {
+                Vector3 dir = away || neuron == null ? Vector3.up : neuron.SomaPosition - wand.Tip.position;
+                wand.transform.rotation = Quaternion.LookRotation(dir);
+            }
+            wand.SetLight(on);
+        }
+
+        // 60 seconds: 10/s on the neuron, 20/s, aim away (misses), back on, then off.
+        protected override IEnumerator Autoplay()
+        {
+            if (wand == null || dial == null || neuron == null) yield break;
+            lightKey = false;
+            experiment?.ResetCounters();
+            dial.SetIndex(1);                       // 10 per second
+            yield return Wait(2f);
+
+            ApplyLight(true, false);                // 2-17 s: light on the neuron at 10 per second
+            yield return Wait(15f);
+
+            dial.SetIndex(2);                       // 17-30 s: 20 per second
+            yield return Wait(13f);
+
+            ApplyLight(true, true);                 // 30-42 s: aim away: pulses are missed, no spikes
+            yield return Wait(12f);
+
+            ApplyLight(true, false);                // 42-55 s: back on the neuron
+            yield return Wait(13f);
+
+            ApplyLight(false, false);               // 55-60 s: light off, trace settles
+            yield return Wait(5f);
+        }
+
+        protected override void OnAutoplayEnd()
+        {
+            lightKey = false;
+            if (wand != null) { wand.SetLight(false); wand.transform.rotation = wandHome; }
+        }
+    }
+}
+#else
+namespace LightSwitch
+{
+    public class NeuronDemoMode : DemoMode { }
+}
+#endif
