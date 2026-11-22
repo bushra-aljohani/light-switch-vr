@@ -72,10 +72,15 @@ namespace LightSwitch
             go.AddComponent<TrackedDeviceGraphicRaycaster>();   // lets XR controllers click buttons
 
             // Border + background
-            var border = NewImage(rt, "Border", palette.panelBorder);
-            Stretch(border.rectTransform, 0f);
+            // Border is four thin strips (a full-size image under the translucent background
+            // would tint the whole panel with the border colour).
             var bg = NewImage(rt, "Background", palette.panelBackground);
-            Stretch(bg.rectTransform, 6f);
+            Stretch(bg.rectTransform, 0f);
+            const float b = 6f;
+            AddStrip(rt, "Border Top", palette.panelBorder, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, b));
+            AddStrip(rt, "Border Bottom", palette.panelBorder, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, b));
+            AddStrip(rt, "Border Left", palette.panelBorder, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(b, 0f));
+            AddStrip(rt, "Border Right", palette.panelBorder, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(b, 0f));
 
             // Texts (large for VR)
             var titleTmp = NewText(rt, "Title", title, 64, FontStyles.Bold, palette.cyan);
@@ -97,6 +102,18 @@ namespace LightSwitch
             panel.footerText = footerTmp;
             panel.contentRoot = content;
             return panel;
+        }
+
+        static void AddStrip(RectTransform parent, string name, Color color,
+                             Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 size)
+        {
+            var img = NewImage(parent, name, color);
+            var r = img.rectTransform;
+            r.anchorMin = anchorMin;
+            r.anchorMax = anchorMax;
+            r.pivot = pivot;
+            r.anchoredPosition = Vector2.zero;
+            r.sizeDelta = size;
         }
 
         static Image NewImage(RectTransform parent, string name, Color color)

@@ -15,13 +15,14 @@ Updated each phase. Current state: **end of Phase 1 (Foundation)**.
 | `Core/AudioManager.cs` | Pool of spatial AudioSources. `PlayAt(clip, position)` for one-shots, `CreateSource` for loops. One per scene. |
 | `Core/HapticsHelper.cs` | Static helper. `Pulse(component)` vibrates one controller, `PulseAll()` vibrates all. Uses XRI `HapticImpulsePlayer`. |
 | `UI/InfoPanel.cs` | World-space TMP panel. `Build(palette)` creates it, `SetContent(title, body)` edits it, `PlaceInFront(head)` positions it. Prefab: `Prefabs/InfoPanel.prefab`. |
+| `Editor/ScreenshotTool.cs` | Menu `Tools > Light Switch > Capture Screenshot`: 1920x1080 PNG of the main camera into `docs/screenshots/`. Editor only. |
 
 ## How the Foundation scene connects
 ```mermaid
 flowchart TD
     Palette[Palette.asset] --> InfoPanel
     Palette --> Env[Fog / Dust / Floor / Volume colours]
-    Rig[XR Origin prefab - template] -->|teleport + snap turn| Floor[Floor TeleportationArea]
+    Rig[LightSwitchRig - variant of template rig] -->|teleport + snap turn| Floor[Floor TeleportationArea]
     Rig -->|controllers| Haptics[HapticsHelper]
     Rig -->|XRUIInputModule + TrackedDeviceGraphicRaycaster| InfoPanel
     Mgr[XR Interaction Manager] --- Rig
@@ -31,7 +32,7 @@ flowchart TD
 ```
 
 ## Scene objects (Foundation)
-Soft Light, XR Interaction Manager, EventSystem (XRUIInputModule), Audio Manager, Global Volume, rig (`Complete XR Origin Set Up Variant`), Floor (Teleport Area, interaction layer `Teleport`), Floor Glow Rim, Floating Dust, InfoPanel.
+Soft Light, XR Interaction Manager, EventSystem (XRUIInputModule), Audio Manager, Global Volume, rig (`LightSwitchRig` prefab variant), Floor (Teleport Area, interaction layer `Teleport`), Floor Glow Rim, Floating Dust, InfoPanel.
 
 ## Rules for later phases
 - All colours from `Palette`. All text via `InfoPanel` or TextMeshPro, world space, 1.5–2 m.

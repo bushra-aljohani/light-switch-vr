@@ -65,3 +65,23 @@ Dated progress log. One entry per phase: what was built, files changed, problems
 **Screenshots to take (Bushra)** — see end of phase report.
 
 **Left open on purpose:** Quest graphics/OpenXR setup. It needs Unity Android Build Support (about 2.5 GB download, 8.5 GB on disk, switches platform to Android). Bushra chose to skip it for now (2026-11-22). Do it before the first headset build; until then HDR is off and bloom is weak.
+
+---
+
+## 2026-11-22 — Before Phase 2: screenshot tool, tooltips, rig variant, fixes
+
+**Requests from Bushra:** (1) menu item to capture 1920x1080 screenshots into `docs/screenshots/`; (2) hide the template's controller tooltips.
+
+**What was built**
+- `Tools > Light Switch > Capture Screenshot` (`Assets/_Project/Scripts/Editor/ScreenshotTool.cs`). A save dialog asks for the name; the PNG always goes to `docs/screenshots/`. Renders the main camera at 1920x1080 through URP's render-request API, so it works in Edit and Play mode.
+- `Assets/_Project/Prefabs/LightSwitchRig.prefab`: a prefab variant of the template rig with our settings (tooltips off, teleport + snap turn, dark camera background, post-processing on, facing forward). `Foundation` now uses it.
+- `docs/screenshots/phase1_info_panel.png`: first real capture (made with the new tool by Claude Code).
+
+**Problems and solutions**
+- *First tooltip attempt caused 7 errors per Play session.* Deactivating the "Affordance Callouts" objects made other template scripts start coroutines on inactive objects. Fixed by leaving the objects active and switching off the 4 `CalloutGazeController` components instead (they trigger the tooltips after a 1 s gaze). Verified: 0 visible tooltips, 0 new errors.
+- *Info panel was behind the viewer.* Seen in the first capture. The template rig prefab itself is rotated 130 degrees, which the variant inherited. Fixed in the variant and the scene instance. Verified after reload: rig and camera yaw 0.
+- *Info panel was at floor level.* Its height was lost when it was moved as a prefab instance. Now set directly and recorded: y = 1.4 m, z = 1.75 m. Verified after reload.
+- *Info panel looked teal, not dark navy.* The cyan border image sat under the 85% opaque background and tinted it. Border is now four thin strips. Verified in a new capture.
+- *Overrides survive a reload.* After each change the scene was reopened from disk and read back, because changes made by script are not always recorded as prefab overrides.
+
+**Known visual issue (not fixed):** the floor reads as a light blue-grey, not near-black, and its glowing rim is not visible from the start position. To be tuned in the polish phase.

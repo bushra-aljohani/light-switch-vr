@@ -63,3 +63,18 @@ Format: **Decision**, reason, alternatives considered.
 - **Reason:** About 2.5 GB download, 8.5 GB disk, long Android re-import. The demo is tested in the Editor with the simulator first. Chosen by Bushra.
 - **Consequence:** HDR is off in the current URP asset, so emissive glow is weaker than on the final Quest build. Bloom threshold is 0.8 as a workaround. Quest numbers (72 fps, foveation) are untested.
 - **Alternatives:** Install now (rejected by Bushra for now).
+
+## D-013 One reusable rig prefab variant (Pre-Phase 2)
+- **Decision:** Create `Prefabs/LightSwitchRig.prefab`, a variant of the template's `Complete XR Origin Set Up Variant`. All rig settings live there; every scene uses it.
+- **Reason:** One place to change comfort or camera settings for all scenes. The template is untouched and every setting stays revertible (overrides).
+- **Alternatives:** Re-apply the same overrides in each scene (rejected: easy to forget, drifts apart).
+
+## D-014 Hide tooltips by switching off gaze detectors (Pre-Phase 2)
+- **Decision:** Disable the template's `CalloutGazeController` components in the variant.
+- **Reason:** Tooltips only appear after a gaze dwell that these components detect. Deactivating the callout objects instead produced coroutine errors in other template scripts.
+- **Alternatives:** Deactivate the callout objects (rejected: errors); clear tooltip references (rejected: tooltips would then stay visible at start); delete them (rejected: breaks the template link).
+
+## D-015 Screenshot tool: save dialog, forced folder, render request (Pre-Phase 2)
+- **Decision:** Menu item opens a save-file dialog for the name; the file is always written to `docs/screenshots/`. Rendering uses URP `SingleCameraRequest` into a 1920x1080 render texture.
+- **Reason:** Unity menus have no text-input prompt; a save dialog is the simplest way to type a name. A render request gives an exact resolution independent of the Game view size and works in Edit mode.
+- **Alternatives:** `ScreenCapture.CaptureScreenshot` (Play mode only, uses Game view size); a custom editor window (more code for the same result).
