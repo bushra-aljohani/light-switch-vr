@@ -31,12 +31,13 @@ namespace LightSwitch
         XRGrabInteractable grab;
         MaterialPropertyBlock tipBlock, beamBlock;
         readonly RaycastHit[] hits = new RaycastHit[12];
-        NeuronCell target;
+        ILightTarget target;
         bool lightOn;
         float timer, flash, beamLength;
 
         public bool IsLightOn => lightOn;
-        public NeuronCell Target => target;
+        /// <summary>What the beam is on right now (the neuron, the channel, ...), or null.</summary>
+        public ILightTarget Target => target;
         public Transform Tip => tip;
 
         void Awake()
@@ -98,6 +99,17 @@ namespace LightSwitch
             UpdateVisuals();
         }
 
+        /// <summary>
+        /// Vibrate the controller that is holding the wand. (A grabbed wand is not a child of the controller, so the
+        /// hand is found through the grab interactor.) Returns false if nobody holds it or the device has no haptics.
+        /// </summary>
+        public bool Buzz(float amplitude, float duration)
+        {
+            if (grab == null || !grab.isSelected) return false;
+            var holder = grab.firstInteractorSelecting as Component;
+            return holder != null && HapticsHelper.Pulse(holder, amplitude, duration);
+        }
+
         void DoPulse()
         {
             flash = 1f;
@@ -111,20 +123,20 @@ namespace LightSwitch
             Vector3 dir = tip.forward;
             int n = Physics.SphereCastNonAlloc(origin, beamRadius, dir, hits, range, ~0, QueryTriggerInteraction.Collide);
             float best = range;
-            NeuronCell found = null;
+            ILightTarget found = null;
             for (int i = 0; i < n; i++)
             {
                 var h = hits[i];
                 if (h.collider.transform.IsChildOf(transform)) continue;        // the wand itself
                 if (h.distance > best) continue;
                 best = h.distance;
-                found = h.collider.GetComponentInParent<NeuronCell>();
+                found = h.collider.GetComponentInParent<ILightTarget>();
             }
             beamLength = Mathf.Max(0.2f, best);
             SetTarget(found);
         }
 
-        void SetTarget(NeuronCell cell)
+        void SetTarget(ILightTarget cell)
         {
             if (cell == target) return;
             if (target != null) target.SetIlluminated(false);

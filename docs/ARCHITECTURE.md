@@ -140,3 +140,16 @@ flowchart LR
     Cell[NeuronCell: spike ages _LS_SpikeAges x32] --> Shader
 ```
 Parts: `NeuronPyr_Soma` (translucent), `NeuronPyr_Nucleus`, `NeuronPyr_Dendrites`, `NeuronPyr_Spines`, `NeuronPyr_Axon`, `NeuronPyr_Terminals`, `NeuronPyr_Myelin`. The old simple `Neuron.fbx` is kept in the project but no longer used.
+
+## Scene "Gate" (Phase 5)
+```mermaid
+flowchart LR
+    Wand[LightWand] -- beam hits ILightTarget --> Channel[GateChannel]
+    Channel -- Opened/Closed --> Exp[GateExperiment]
+    Channel -- Current --> Ions[IonStream]
+    Channel -- Current, IsLit --> Trace[GateTrace]
+    Exp --> Audio[AudioManager: clunk, ion ticks]
+    Exp -- Buzz --> Wand
+    Demo[GateDemoMode] --> Wand
+```
+`GateChannel` (on the `ChannelPatch` prefab instance) slides the two halves and exposes `Current`. A trigger box named "Light Target" lets the wand find it. Scripts in `Assets/_Project/Scripts/Gate/`; builder: Tools > Light Switch > Build > Gate Scene.

@@ -190,6 +190,115 @@ namespace LightSwitch.EditorTools
             Debug.Log("[Light Switch] Causal Lab scene built.");
         }
 
+        // ------------------------------------------------------------------ Gate (Nagel 2003)
+        static Material IonMaterial(Palette pal)
+        {
+            const string path = "Assets/_Project/Art/Materials/Ion.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                AssetDatabase.CopyAsset("Assets/_Project/Art/Materials/Dust.mat", path);     // same soft additive particle shader
+                m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            }
+            var c = Palette.Glow(pal.ion, 1.15f);
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            if (m.HasProperty("_Color")) m.SetColor("_Color", c);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        [MenuItem("Tools/Light Switch/Build/Gate Scene")]
+        public static void BuildGateScene()
+        {
+            if (Application.isPlaying) { Debug.LogError("[Light Switch] Stop Play mode before building."); return; }
+            var pal = Pal;
+            var scene = StartFromFoundation("Gate");
+
+            var patchGo = Place("ChannelPatch", new Vector3(1.0f, 2.2f, 4.6f), new Vector3(-28, 0, 0), 0.7f, scene);
+            patchGo.name = "Membrane Patch";
+            var wandGo = Place("LightWand", new Vector3(0.5f, 1.15f, 0.85f), Vector3.zero, 1f, scene);
+
+            // light target: a box around the channel (the membrane itself does not block the beam)
+            var channelT = patchGo.transform.Find("Channel");
+            var rends = channelT.GetComponentsInChildren<Renderer>();
+            var b = rends[0].bounds;
+            foreach (var r in rends) b.Encapsulate(r.bounds);
+            var targetGo = new GameObject("Light Target");
+            targetGo.transform.SetParent(patchGo.transform, false);
+            var box = targetGo.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.center = patchGo.transform.InverseTransformPoint(b.center);
+            box.size = patchGo.transform.InverseTransformVector(b.size);
+            box.size = new Vector3(Mathf.Abs(box.size.x) * 1.5f + 0.2f, Mathf.Abs(box.size.y) * 1.2f + 0.2f, Mathf.Abs(box.size.z) * 1.5f + 0.2f);
+
+            var ionsGo = new GameObject("Ions");
+            ionsGo.transform.SetParent(patchGo.transform, false);
+            var ions = ionsGo.AddComponent<IonStream>();
+            SetRef(ions, "ionMaterial", IonMaterial(pal));
+
+            var channel = patchGo.AddComponent<GateChannel>();
+            SetRef(channel, "halfPosX", channelT.Find("Channel_Half_PosX"));
+            SetRef(channel, "halfNegX", channelT.Find("Channel_Half_NegX"));
+            SetRef(channel, "ions", ions);
+            var so = new SerializedObject(channel);
+            var arr = so.FindProperty("halfRenderers");
+            var halves = new System.Collections.Generic.List<Renderer>();
+            foreach (var r in channelT.GetComponentsInChildren<Renderer>()) halves.Add(r);
+            arr.arraySize = halves.Count;
+            for (int i = 0; i < halves.Count; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = halves[i];
+            so.ApplyModifiedProperties();
+
+            // ----- instruction panel
+            var info = Place("InfoPanel", new Vector3(-1.5f, 1.35f, 2.5f), new Vector3(0, -33, 0), 0.001f, scene);
+            info.name = "Instructions Panel";
+            var infoPanel = info.GetComponent<InfoPanel>();
+            infoPanel.SetContent("Gate  |  Nagel 2003",
+                "<b>1</b>  Grab the wand (grip).\n" +
+                "<b>2</b>  Hold the trigger and aim the blue light at the channel.\n" +
+                "<b>3</b>  Light on: the gate opens, positive ions (+) flow in.\n" +
+                "<b>4</b>  Light off: the gate closes.");
+            infoPanel.SetFooter("Channelrhodopsin-2 (Nagel et al. 2003), simplified educational model");
+            infoPanel.Footer.fontSize = 22;
+
+            // ----- trace panel
+            var tr = Place("InfoPanel", new Vector3(0.15f, 0.95f, 2.7f), new Vector3(0, 6, 0), 0.0012f, scene);
+            tr.name = "Trace Panel";
+            var trPanel = tr.GetComponent<InfoPanel>();
+            trPanel.SetContent("Live current", "");
+            var plotRow = trPanel.AddRow(330f, "Plot");
+            var img = new GameObject("Trace Image", typeof(RectTransform), typeof(RawImage));
+            img.transform.SetParent(plotRow, false);
+            var irt = (RectTransform)img.transform;
+            irt.anchorMin = Vector2.zero; irt.anchorMax = Vector2.one; irt.offsetMin = irt.offsetMax = Vector2.zero;
+            img.GetComponent<RawImage>().raycastTarget = false;
+            AddLabel(plotRow, "Blue light", pal, new Vector2(0.01f, 0.84f), new Vector2(0.6f, 1f), pal.textPrimary);
+            AddLabel(plotRow, "Inward current of + ions (arbitrary units)", pal, new Vector2(0.01f, 0.02f), new Vector2(0.95f, 0.2f), pal.ion);
+            var trace = tr.AddComponent<GateTrace>();
+            SetRef(trace, "target", img.GetComponent<RawImage>());
+            SetRef(trace, "palette", pal);
+            SetRef(trace, "channel", channel);
+
+            // ----- experiment + Demo Mode
+            var exp = new GameObject("Gate Experiment").AddComponent<GateExperiment>();
+            SetRef(exp, "channel", channel);
+            SetRef(exp, "wand", wandGo.GetComponent<LightWand>());
+            SetRef(exp, "trace", trace);
+            SetRef(exp, "statusText", trPanel.Body);
+            var demo = exp.gameObject.AddComponent<GateDemoMode>();
+            SetRef(demo, "wand", wandGo.GetComponent<LightWand>());
+            SetRef(demo, "channel", channel);
+            SetRef(demo, "experiment", exp);
+            var rig = Object.FindAnyObjectByType<Unity.XR.CoreUtils.XROrigin>();
+            SetRef(demo, "cameraRig", rig != null ? rig.transform : null);
+
+            EditorSceneManager.SaveScene(scene);
+            string path = ScenesDir + "Gate.unity";
+            var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            if (!list.Exists(s => s.path == path)) list.Add(new EditorBuildSettingsScene(path, true));
+            EditorBuildSettings.scenes = list.ToArray();
+            Debug.Log("[Light Switch] Gate scene built.");
+        }
+
         // ------------------------------------------------------------------ small UI helpers
         static Button NewButton(RectTransform parent, string name, string text, Palette pal)
         {

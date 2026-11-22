@@ -75,3 +75,7 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 - **Bushra:** chose the neuron, the truncation, the myelin rule and the attribution approach; downloaded the SWC file herself.
 - **Not done by Claude Code:** the PubMed record could not be read (cookie page), so the region mismatch is open; the myelin sheath positions and the spine placement are design choices, not measurements.
 - **TODO (Bushra):** T-081, T-082, T-069, T-034, T-035.
+
+## Phase 5 (Gate)
+- **Claude Code:** wrote all Gate scripts, the builder, sounds and the particle setup; captured and checked screenshots; tested keys with injected input.
+- **Bushra:** approved the phase; still to do: hand play (T-088), headset check.

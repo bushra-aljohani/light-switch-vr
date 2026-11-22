@@ -298,3 +298,19 @@ A read-only helper read NeuroMorpho.Org's Terms of Use (https://neuromorpho.org/
 - Rig-moving close-ups did not work under the XR simulator; used a temporary camera instead.
 
 **Open:** T-081 (region mismatch vs PubMed), T-082 (Bushra looks at the neuron), T-069, T-034, T-035.
+
+
+## 2026-11-22 - Phase 4b follow-up: citation and region note
+
+T-081 resolved by Bushra: the paper reconstructed 36 IT neurons "nearby or in MOs", so the prelimbic layer 2-3 metadata is consistent with the article title. The full original citation (Lin, Kuang, Sun, Li, Lv & Zhang, 2018, Frontiers in Neuroanatomy 12:86) and both statements are now in ASSET_CREDITS.md. T-082, T-069, T-034, T-035 stay open.
+
+---
+
+## 2026-11-22 - Phase 5: scene "Gate" (Nagel 2003)
+
+**Built:** `ILightTarget` interface; wand targets it and has `Buzz()`; `GateChannel` (kinetics), `IonStream` (instanced particles), `GateTrace` (light band + inward current), `GateExperiment` (sound, haptics, counters), `GateDemoMode` (SPACE, SHIFT+SPACE, R, P, F1); procedural `Clunk` and `IonTick` sounds; `Ion` material (copy of Dust, orange); builder `Build > Gate Scene`; scene added to Build Settings.
+
+**Problems and solutions:** first capture had the trace panel overlapping the membrane and yellow ions (HDR too bright): patch moved up and back and scaled to 0.7, ion glow lowered. A recompile call reported failure once while the Editor was reloading; the build then ran fine.
+
+**Not done:** hand play, performance numbers, re-test of Neuron after the interface change (T-087 to T-089).
+- Phase 5 screenshots to take: phase5_gate_closed.png (light off), phase5_gate_open.png (done by Claude), phase5_gate_trace.png (close-up of the trace after one on/off)

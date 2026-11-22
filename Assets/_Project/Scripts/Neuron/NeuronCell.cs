@@ -9,7 +9,7 @@ namespace LightSwitch
     /// Light only carries meaning here: the soma glows while light hits it and flashes when a spike fires.
     /// Simplified educational model.
     /// </summary>
-    public class NeuronCell : MonoBehaviour
+    public class NeuronCell : MonoBehaviour, ILightTarget
     {
         const int MaxSpikes = 32;   // must match LS_MAX_SPIKES in Organic.shader
 

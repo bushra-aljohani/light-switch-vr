@@ -277,3 +277,18 @@ Format: **Decision**, reason, alternatives considered.
 - **Decision:** The global shader array now holds 32 spike ages and is named `_LS_SpikeAges`.
 - **Reason:** At 30 pulses per second with the longer axon about 27 spikes can be alive at once; Unity keeps a global array at its first size (24) until the Editor restarts, so a new name avoids the restart.
 - **Alternatives:** Restart the Editor after changing the size (easy to forget).
+
+## D-053 One wand, shared `ILightTarget` (Phase 5)
+- **Decision:** The wand now lights anything that implements `ILightTarget` (neuron, Gate channel, later algae). `LightWand.Buzz()` vibrates the hand that holds the wand.
+- **Reason:** Reuse the wand and its beam in every scene. The old haptics call used the wand object, which is not the controller once grabbed.
+- **Alternatives:** A separate wand per scene (duplicate code).
+
+## D-054 Gate channel kinetics are slowed and simplified (Phase 5)
+- **Decision:** Opening takes about 0.12 s, closing about 0.35 s, and under steady light the current peaks then settles to 70% (desensitisation). Real channelrhodopsin-2 is much faster.
+- **Reason:** So the learner can watch the halves move. The peak-then-settle shape matches the published ChR2 current qualitatively. Labelled "simplified educational model".
+- **Alternatives:** Real millisecond timing (not visible); instant on/off (loses the point).
+
+## D-055 Gate ions: GPU-instanced particles, no physics (Phase 5)
+- **Decision:** Outside ions drift in a box above the membrane; a stream of up to 60 ions/s runs down the pore and spreads out inside. Positive ions are orange-red (palette `ion`).
+- **Reason:** Cheap on Quest (2 particle systems, max 340 particles, one shared material).
+- **Alternatives:** Rigidbody ions (costly, not needed).

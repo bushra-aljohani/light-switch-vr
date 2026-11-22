@@ -7,6 +7,39 @@ namespace LightSwitch
     {
         const int SampleRate = 44100;
 
+        /// <summary>A soft "clunk" for a channel opening or closing: low thump plus a click. Mono, about 110 ms.</summary>
+        public static AudioClip Clunk(int seed = 3)
+        {
+            var rng = new System.Random(seed);
+            int n = (int)(SampleRate * 0.11f);
+            var data = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SampleRate;
+                float thump = Mathf.Sin(2f * Mathf.PI * (150f - 600f * t) * t) * Mathf.Exp(-t * 28f);
+                float click = (float)(rng.NextDouble() * 2.0 - 1.0) * Mathf.Exp(-t * 400f) * 0.5f;
+                data[i] = Mathf.Clamp((thump + click) * 0.8f, -1f, 1f);
+            }
+            var clip = AudioClip.Create("Clunk (procedural)", n, 1, SampleRate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        /// <summary>A tiny bright "tick" for one ion passing through the pore. Mono, about 30 ms.</summary>
+        public static AudioClip IonTick(int seed = 5)
+        {
+            int n = (int)(SampleRate * 0.03f);
+            var data = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SampleRate;
+                data[i] = Mathf.Sin(2f * Mathf.PI * 2300f * t) * Mathf.Exp(-t * 170f) * 0.35f;
+            }
+            var clip = AudioClip.Create("Ion tick (procedural)", n, 1, SampleRate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
         /// <summary>A short electrical "crackle": a few random clicks over a fast-fading noise burst. Mono, about 70 ms.</summary>
         public static AudioClip Crackle(int seed = 7)
         {

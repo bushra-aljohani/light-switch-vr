@@ -71,7 +71,7 @@ namespace LightSwitch
             if (trace != null) trace.RecordSpike();
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlayAt(crackle, neuron.SomaPosition, 0.8f, Random.Range(0.9f, 1.15f));
-            HapticsHelper.Pulse(wand, 0.35f, 0.05f);
+            wand.Buzz(0.35f, 0.05f);          // the hand that holds the wand
             RefreshStatus();
         }
 

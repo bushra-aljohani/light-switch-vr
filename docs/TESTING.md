@@ -166,5 +166,16 @@ Performance (Causal Lab, Editor): not measured separately yet. Content: 6 groups
 | T-078 | Neuron scene in Play mode: light on at 10 and 20 per second, console | Spikes counted, no errors, no array warning | 47 spikes at 10/s and 81 at 20/s in the test windows; 0 errors; the only warning is the eye-tracking one | Pass |
 | T-079 | The old spike mode still works (shader keeps UV u mode when the arrival-time switch is 0) | Compiles and unchanged | Shader compiles with 0 messages; the Neuron scene uses arrival mode, the old mode is unchanged code | Pass (compile); visual check of the old mode not repeated |
 | T-080 | Performance, Neuron scene, Editor Play mode, light on at 20 per second | 150 draw calls, 500k triangles | 56 draw calls, 38,627 triangles | Pass (Editor numbers) |
-| T-081 | Bushra checks the region claim against PubMed | Metadata and paper agree, or the mismatch is explained | PubMed could not be read; mismatch recorded in ASSET_CREDITS.md | **OPEN (Bushra)** |
+| T-081 | Bushra checks the region claim against PubMed | Metadata and paper agree, or the mismatch is explained | Bushra read the paper: it reconstructed 36 IT neurons "nearby or in MOs", so a prelimbic layer 2-3 location is consistent with the article title (PubMed itself could not be opened by Claude Code). Both statements recorded in ASSET_CREDITS.md | **Resolved (Bushra)** |
 | T-082 | Bushra looks at the neuron in the headset or simulator | Reads as a real pyramidal neuron; spines visible at 2-4 m | Not yet | **OPEN (Bushra)** |
+
+## Phase 5: Scene "Gate" (Nagel 2003)
+| ID | Steps | Expected | Actual | Result |
+|---|---|---|---|---|
+| T-083 | Play Gate, press SPACE (light on, wand aimed at channel) | Halves slide apart, ions stream in, current trace drops then settles | Open fraction 1.00, current 0.73 after 1.8 s; `phase5_gate_open.png` shows open halves, orange ions, trace drop | Pass (Editor, simulated input) |
+| T-084 | Press SPACE again | Channel closes, current 0 | open 0.00, current 0.00 after 1.5 s | Pass (Editor) |
+| T-085 | Press P | Autoplay runs, light switches on at about 3 s | Autoplay running, light on, channel open at 10.7 s | Pass (start only; full 60 s not watched) |
+| T-086 | Console after Gate build and play | No new errors | No new errors from Gate code; the 2 older XRI `KeyNotFoundException` entries (scene unload, known) remain in the buffer | Pass |
+| T-087 | Neuron scene still works after the `ILightTarget` change | Spikes as before | Compiles; not re-played this phase | **OPEN** |
+| T-088 | Hand play with real/simulated controllers: grab wand, trigger on channel; hear clunk and ion ticks; feel haptics | Works | Not yet | **OPEN (Bushra)** |
+| T-089 | Performance in Gate (draw calls, triangles, fps) | 150 draw calls, 500k tris | Not measured | **OPEN** |
