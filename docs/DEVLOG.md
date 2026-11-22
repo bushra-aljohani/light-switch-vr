@@ -34,3 +34,34 @@ Dated progress log. One entry per phase: what was built, files changed, problems
 - Documentation section added to `CLAUDE.md`; these `docs/` files are updated every phase.
 - Use the Unity plugin skills for all Unity work.
 - Blender MCP is now connected: use it for Phase 2 instead of the procedural fallback. Poly Haven and Poly Pizza are allowed (log each in `ASSET_CREDITS.md`). AI model generation services are not allowed.
+
+---
+
+## 2026-11-22 — Phase 1: Foundation
+
+**Goal:** Folders, palette, post-processing, dark environment, XR rig with teleport, info panel, audio manager, haptics helper.
+
+**What was built**
+- `Assets/_Project/` folders: Scenes, Scripts, Art/Models, Art/Materials, Audio, Data, Prefabs.
+- `Palette` ScriptableObject plus `Palette.asset` (navy void, cyan/blue hero light, orange-red ions, UI colours).
+- Scene `Foundation`: dark void, exponential fog, 300 floating dust particles (GPU-instanced, view-aligned quads), a global Volume (light bloom, neutral tonemapping), a dark floor disc with a glowing cyan rim (teleport area), soft blue directional light.
+- XR rig: the VR template's `Complete XR Origin Set Up Variant` prefab (linked instance). Set to teleport + snap turn only.
+- `InfoPanel`: world-space panel (1.2 m x 0.7 m, 1.75 m away, TextMeshPro 40-64 pt, footer "Simplified educational model"), saved as a prefab.
+- `AudioManager`: pool of 8 spatial AudioSources. `HapticsHelper`: vibrate one or all controllers.
+- XR Interaction Simulator imported and enabled for Editor Play mode.
+
+**Files changed**
+- New: `Assets/_Project/Scripts/Core/{Palette,AudioManager,HapticsHelper}.cs`, `Assets/_Project/Scripts/UI/InfoPanel.cs`, `Assets/_Project/Scenes/Foundation.unity`, `Assets/_Project/Prefabs/InfoPanel.prefab`, `Assets/_Project/Data/{Palette,FoundationVolume}.asset`, `Assets/_Project/Art/Materials/{Dust,FloorDark,GlowCyan}.mat`, `DustSoft.png`, `Assets/Samples/.../3.6.1/XR Interaction Simulator/` (package sample).
+- Changed: `Packages/manifest.json` (removed `com.unity.ai.assistant`), Build Settings (Foundation added first), interaction layer 31 named `Teleport`, XRI simulator settings.
+- Docs: `CLAUDE.md` (documentation section), all files in `docs/`, `.gitignore`.
+
+**Problems and solutions**
+- *Compile error blocked all scripts.* The unused `com.unity.ai.assistant` package (pre-release) failed an analyzer rule in its own code, so no project script could load. Bushra approved removing it; compile is clean now.
+- *Editor was open but the CLI saw no instance.* The Pipeline package loads when the Editor window gets focus. Clicking the Editor fixed it.
+- *Deprecated API warning* in `HapticsHelper` (`FindObjectsSortMode`). Switched to the overload without it.
+- *HDR is off* in the project's URP asset, so emissive colours above 1.0 will not bloom much yet. Bloom threshold set to 0.8 as a workaround. To be fixed by the Quest graphics setup (next step).
+- *Template rig has no XR Interaction Manager or EventSystem.* Added both to the scene.
+
+**Screenshots to take (Bushra)** — see end of phase report.
+
+**Still open in Phase 1:** Quest graphics/OpenXR setup (agreed to run after this commit so it can be rolled back).

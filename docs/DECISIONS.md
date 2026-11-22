@@ -23,3 +23,37 @@ Format: **Decision**, reason, alternatives considered.
 - **Decision:** Build scenes and assets by running C# in the open Editor (Unity CLI `script eval`), not by hand-editing `.unity` or `.prefab` files.
 - **Reason:** The Editor validates changes; hand-edited YAML can corrupt scenes. It also makes setup repeatable and saves Bushra's clicks.
 - **Alternatives:** Hand-edit scene YAML (rejected: fragile); ask Bushra to click everything (rejected: slow for a beginner).
+
+## D-005 Remove the unused `com.unity.ai.assistant` package (Phase 1)
+- **Decision:** Remove it using the Editor's package command.
+- **Reason:** It is a pre-release package we do not use. Its own code fails an analyzer rule (`UAC0020`), which blocks compilation of every project script. Approved by Bushra because it edits `Packages/manifest.json`.
+- **Alternatives:** Try a newer version (rejected: pre-release, may stay broken, costs usage). Work around it (rejected: no project script could compile).
+
+## D-006 Use the template's controller rig, not the hands rig (Phase 1)
+- **Decision:** Place `Complete XR Origin Set Up Variant` (controllers). The template scene itself uses the Hands variant.
+- **Reason:** The wand, dial and haptics need controllers. Quest 2 has no reliable hand tracking for this.
+- **Alternatives:** Hands variant (rejected for now; can be added later).
+
+## D-007 Teleport + snap turn only, by overrides (Phase 1)
+- **Decision:** On both controllers set `m_SmoothMotionEnabled = false` and `m_SmoothTurnEnabled = false`. Do not delete the other locomotion providers.
+- **Reason:** Comfort rule (no smooth motion). Overrides on the prefab instance can be reverted in the Inspector (Overrides > Revert).
+- **Alternatives:** Remove move/climb/jump components (rejected: not revertible, breaks the prefab link).
+
+## D-008 Use the XR Interaction Simulator, not the XR Device Simulator (Phase 1)
+- **Decision:** Import XRI's "XR Interaction Simulator" sample, enabled for Editor Play mode only.
+- **Reason:** CLAUDE.md says "XR Device Simulator", but XRI marks the Device Simulator as the older tool. The Interaction Simulator is the current one and does the same job (fake headset and controllers with keyboard and mouse).
+- **Alternatives:** Classic Device Simulator (rejected: legacy).
+
+## D-009 Scene built by running code in the Editor (Phase 1)
+- **Decision:** Scenes, materials, volume and prefabs were created by Editor scripts run through the Unity CLI. Runtime scripts (Palette, InfoPanel, AudioManager, HapticsHelper) are normal `.cs` files.
+- **Reason:** Editor validates every change; runtime scripts are part of the product and must live in the project.
+- **Alternatives:** Hand-edit scene YAML (rejected: fragile).
+
+## D-010 Dust as GPU-instanced view-aligned quads (Phase 1)
+- **Decision:** Particle renderer in Mesh mode with a 2-triangle quad, aligned to the view, with GPU instancing.
+- **Reason:** The default billboard mode does not use GPU instancing. Sphere meshes would cost about 230k triangles for 300 particles.
+- **Alternatives:** Billboards (no instancing), sphere meshes (too many triangles).
+
+## D-011 Keep `SampleScene` in Build Settings for now (Phase 1)
+- **Decision:** `Foundation` is scene 0; `SampleScene` stays until the hub scene exists (Phase 6), as agreed in D-003.
+- **Reason:** The Foundation scene is not the hub.
