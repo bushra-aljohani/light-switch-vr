@@ -159,3 +159,16 @@ Dated progress log. One entry per phase: what was built, files changed, problems
 **Screenshots (taken by Claude Code):** `phase3_neuron_idle.png`, `phase3_neuron_spikes.png`, `phase3_info_panel_fixed.png`, `phase3_models_polish.png`.
 
 **Not tested (needs Bushra):** grabbing the wand with the trigger, clicking the rate buttons with a ray, twisting the knob, hearing the crackle, feeling the vibration, headset comfort of the beam at 30 per second.
+
+
+---
+
+## 2026-11-22 — Phase 3 addendum: easy keyboard mode
+
+**Why:** Bushra could not work out how to try the scene with the simulator (grab with `G`, aim with the mouse, hold `T`). Too fiddly for a first try.
+
+**What:** `Neuron/DemoKeyboard.cs`, added to the `Neuron Experiment` object by the scene builder. Hold **Space**: the wand points at the neuron and shines light. **Shift+Space**: light but aimed away (control test). Keys **1-4**: 5, 10, 20, 30 per second. It does nothing while a hand holds the wand. A hint line was added to the instruction panel.
+
+**Verified:** by sending key presses through the Input System in Play mode: key 3 gave 20 per second; Space gave spikes and lit the neuron; Shift+Space gave misses and no light on the neuron; releasing Space switched the light off. Play mode was verified off afterwards.
+
+**Note:** Play mode was already on when this change started (probably Bushra trying the scene); it was stopped to rebuild the scene.

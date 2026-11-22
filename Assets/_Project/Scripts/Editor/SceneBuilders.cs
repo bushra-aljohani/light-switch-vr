@@ -78,7 +78,8 @@ namespace LightSwitch.EditorTools
                 "<b>1</b>  Grab the wand (grip).\n" +
                 "<b>2</b>  Hold the trigger and aim the blue light at the neuron.\n" +
                 "<b>3</b>  Turn the dial, or press a rate below.\n" +
-                "A pulse that hits the neuron = one spike.");
+                "A pulse that hits the neuron = one spike.\n" +
+                "<size=75%><color=#9ad>Keyboard: hold SPACE = light, keys 1-4 = rate, SHIFT+SPACE = aim away</color></size>");
             var buttonRow = infoPanel.AddRow(110f, "Rate Buttons");
             var hl = buttonRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             hl.spacing = 18f; hl.childControlWidth = true; hl.childControlHeight = true;
@@ -115,6 +116,12 @@ namespace LightSwitch.EditorTools
             SetRef(exp, "dial", dial);
             SetRef(exp, "trace", trace);
             SetRef(exp, "statusText", trPanel.Body);
+
+            // easy keyboard mode (hold Space = light on the neuron, 1-4 = rate)
+            var kb = exp.gameObject.AddComponent<DemoKeyboard>();
+            SetRef(kb, "wand", wandGo.GetComponent<LightWand>());
+            SetRef(kb, "neuron", neuronGo.GetComponent<NeuronCell>());
+            SetRef(kb, "dial", dial);
 
             EditorSceneManager.SaveScene(scene);
 

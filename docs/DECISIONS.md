@@ -160,3 +160,9 @@ Format: **Decision**, reason, alternatives considered.
 - **Decision:** `LightSwitchRig` overrides all controller materials with `ControllerGrey`; the scene light is neutral-cool, not saturated blue.
 - **Reason:** The template materials were already grey; the blue came from the light. Blue is reserved for active light.
 - **Alternatives:** Edit the template materials (not allowed).
+
+
+## D-032 Keyboard demo mode for the Neuron scene (Phase 3 addendum)
+- **Decision:** Hold Space = wand auto-aims at the neuron and shines light; Shift+Space = aim away; 1-4 = rate.
+- **Reason:** Simulator aiming with a mouse is hard for a first try, and the same mode makes the 90-second demo recording reliable.
+- **Alternatives:** Only the simulator controls (works, but fiddly); a separate test scene (duplicate work).

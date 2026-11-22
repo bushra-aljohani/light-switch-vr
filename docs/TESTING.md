@@ -97,3 +97,11 @@ Quest 72 fps is still untested (Quest setup postponed, D-012). The spike shader 
 - Instruction text is 4 lines at about 30 pt on a 1.2 m panel; readable in captures, to confirm in the headset.
 - In the Editor the simulated controllers sit low in the view and can hide the dial or wand; in a headset the hands move freely.
 - Wand and dial are at chest height about 1 m ahead, which is within reach without moving.
+
+
+| ID | Steps | Expected | Actual | Result |
+|---|---|---|---|---|
+| T-039 | Keyboard mode: press 3, hold Space | 20 per second, neuron lit, spikes | rate 20, spikes rising, missed 0, lit | Pass |
+| T-040 | Keyboard mode: hold Shift+Space | Light on, aimed away, misses only | spikes stopped, missed rose, not lit | Pass |
+| T-041 | Keyboard mode: release Space | Light off | `lightOn` false | Pass |
+| T-042 | Bushra tries keyboard mode in the Editor | Spikes appear when Space is held | Not yet tested by a person | **TODO (Bushra)** |
