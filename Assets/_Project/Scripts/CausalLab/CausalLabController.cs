@@ -163,6 +163,7 @@ namespace LightSwitch
         {
             StopAllCoroutines();
             Busy = false;
+            SetPlayAreaVisible(true);
             Model.Restart(seed ?? System.Environment.TickCount);
             circuit.ResetVisuals();
             circuit.Monitor.ResetMice();
@@ -187,7 +188,16 @@ namespace LightSwitch
             resultsPanel.Footer.fontSize = 22;
             var bg = resultsPanel.transform.Find("Background");
             if (bg != null) { var img = bg.GetComponent<Image>(); var c = img.color; c.a = 0.97f; img.color = c; }   // opaque: the circuit must not show through
+            // Results get a clear space: hide the circuit, the mouse boxes and the other panels while they are shown (Restart brings them back).
+            SetPlayAreaVisible(false);
             resultsPanel.gameObject.SetActive(true);
+        }
+
+        void SetPlayAreaVisible(bool visible)
+        {
+            circuit.gameObject.SetActive(visible);
+            controlPanel.gameObject.SetActive(visible);
+            partnerPanel.gameObject.SetActive(visible);
         }
 
         // ------------------------------------------------------------------ lab partner

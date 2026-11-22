@@ -179,3 +179,6 @@ Performance (Causal Lab, Editor): not measured separately yet. Content: 6 groups
 | T-087 | Neuron scene still works after the `ILightTarget` change | Spikes as before | Compiles; not re-played this phase | **OPEN** |
 | T-088 | Hand play with real/simulated controllers: grab wand, trigger on channel; hear clunk and ion ticks; feel haptics | Works | Not yet | **OPEN (Bushra)** |
 | T-089 | Performance in Gate (draw calls, triangles, fps) | 150 draw calls, 500k tris | Not measured | **OPEN** |
+
+| T-090 | Neuron scene, light off and on, fresh Play sessions | No floating shape over the trace panel | None seen in 3 sessions; screenshots retaken | Pass |
+| T-091 | Causal Lab: correct group + control + submit | Results panel alone in clear space | `phase4_lab_results.png`: only the results panel; Restart restores circuit and panels (checked by script) | Pass (Editor) |

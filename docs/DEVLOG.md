@@ -314,3 +314,10 @@ T-081 resolved by Bushra: the paper reconstructed 36 IT neurons "nearby or in MO
 
 **Not done:** hand play, performance numbers, re-test of Neuron after the interface change (T-087 to T-089).
 - Phase 5 screenshots to take: phase5_gate_closed.png (light off), phase5_gate_open.png (done by Claude), phase5_gate_trace.png (close-up of the trace after one on/off)
+
+---
+
+## 2026-11-22 - Phase 5 fixes from Bushra's screenshot review
+
+1. **Grey polygon over the Live trace panel (Neuron):** not an object in the scene. Both screenshots were taken while my capture setup had hidden the controllers for the close-up work; a leftover controller part at the camera drew the shape. Checked in three clean Play sessions (light off, light on, fresh start): no such shape, controllers visible. `phase4b_neuron_idle.png` and `phase4b_neuron_spikes.png` were retaken.
+2. **Causal Lab results overlapped the partner panel and the mouse boxes:** while results are shown the circuit, mouse boxes, control panel and partner panel are now hidden (`CausalLabController.SetPlayAreaVisible`); Restart brings them back. Retaken `phase4_lab_results.png` shows the results panel alone.
