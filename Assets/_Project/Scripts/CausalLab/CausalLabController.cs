@@ -39,7 +39,7 @@ namespace LightSwitch
         ClaimKind chosenClaim = ClaimKind.Both; bool claimChosen;
         bool chosenControl = true; bool controlChosen;
         RoleKind chosenRole = RoleKind.Memory; bool roleChosen;
-        string message = "Point at a group and press select.";
+        string message = "Click a group to choose it.";
         PartnerAnswer lastAnswer;
         AudioClip toneClip;
         bool claimOpen;
@@ -329,7 +329,7 @@ namespace LightSwitch
             string fb = string.IsNullOrEmpty(LastFeedback) ? "" : $"\n<color=#ffd24a>{LastFeedback}</color>";
             claimPanel.SetContent("Claim: " + sel,
                 $"Wrong <b>{Model.WrongClaims}</b> of {CausalLabModel.MaxWrongClaims}   Tests left <b>{Model.TestsLeft}</b>\n" +
-                "Pick a claim, a control answer and a role." + fb);
+                "Point with the mouse and click to choose.\nPick a claim, a control answer and a role." + fb);
             Mark(claimBtns, claimChosen ? (int)chosenClaim : -1);
             Mark(ctlBtns, controlChosen ? (chosenControl ? 0 : 1) : -1);
             Mark(roleBtns, roleChosen ? (int)chosenRole : -1);
@@ -356,7 +356,7 @@ namespace LightSwitch
             lastAnswer = null; LastAnswerText = null; LastFeedback = null;
             claimChosen = controlChosen = roleChosen = false;
             partnerPanel.SetContent(Partner.Name, PartnerIntro);
-            message = "New game: the letters are shuffled. Point at a group and press select.";
+            message = "New game: letters shuffled. Click a group.";
             Refresh();
         }
 

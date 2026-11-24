@@ -365,3 +365,19 @@ Screenshots (in `docs/screenshots/`): `phase5b_lab_stageA.png`, `phase5b_lab_sta
 **Open:** T-108, T-114 to T-116 (see TESTING.md), plus the earlier list.
 
 Screenshots (in `docs/screenshots/`): `phase5c_lab_wide.png`, `phase5c_lab_wide_small.png` (960x540), `phase5c_lab_circuit_view.png`, `phase5c_lab_controls_small.png`, `phase5c_lab_claim.png`, `phase5c_lab_claim_small.png`, `phase5c_lab_hands_visible.png` (default hands over the panels), `phase5c_ray_ribbon_cause.png`, `phase5c_neuron_wide.png`, `phase5c_neuron_view_small.png`, `phase5c_neuron_trace_small.png`, `phase5c_gate_wide.png`, `phase5c_gate_view_small.png`, `phase5c_gate_current_small.png`.
+
+## 2026-11-24 - Demo Mode key remap and claim form hint (from Bushra's hand test)
+
+**Problem (Bushra):** Q, W, S, E in Demo Mode clash with the simulator's movement keys, so pressing Q/W to predict moved the player. On the claim form it was not clear how to select with the simulator.
+
+**What I did**
+- Read the simulator's key bindings from its input actions file. It also uses Z X C V, R, Space, H, Y, 0, 9, brackets, Tab, Shift and the arrows, so my Z/X/C/V, R and Space clashed too, in all three scenes (D-067).
+- New keys: Lab `J`/`K` predict, `F` fire, `B`/`N`/`L` blue/amber/no light, `O` tone, `G` Stage B (groups `1`-`6`, `M`, `Enter`, `T` unchanged); Neuron and Gate `L` light, `K` light aimed away; `F4` reset or restart everywhere. The hint always lists `F1 hide hint   F2 camera view   F3 hide hands`.
+- Claim form: new line "Point with the mouse and click to choose." Group message now "Click a group to choose it."
+- Tested with injected key events (T-117, T-118): all keys work, the rig does not move.
+
+**T-116:** Bushra's note was cut off after "[Both / something else]"; I did not guess. Asked for the exact text.
+
+**Open:** T-116, T-121.
+
+Screenshot: `phase5d_lab_claim_hint.png`.

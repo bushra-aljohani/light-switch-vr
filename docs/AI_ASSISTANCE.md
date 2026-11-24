@@ -91,3 +91,8 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 - **Claude Code:** investigated the grey shape (read the simulator's fields, reproduced the ray ribbon, added F3 and the autoplay hiding), moved and resized the three scenes' content and panels, shortened texts, added camera views (F2), a screenshot size option, took and checked screenshots at 1920x1080 and 960x540, tested keys with injected input, re-ran the 26 model checks, wrote the docs.
 - **Bushra:** reported the problem with her own screenshot and set the rules (1.2-1.8 m arc, larger text, fewer words, closer Demo Mode framing, same rules for Neuron and Gate, investigate the shape).
 - **Not verified by Claude Code:** reading comfort in Bushra's own Game view, hand play with the new layout, headset layout; one unexplained autoplay claim (T-116); whether the earlier Neuron "polygon" was the same event.
+
+## Demo Mode key remap (2026-11-24)
+- **Claude Code:** read the simulator's bindings, remapped every Demo Mode key in three scenes, added the claim form hint, tested with injected keys, updated hints and docs.
+- **Bushra:** found the clash in her hand test and asked for the remap and the hint.
+- **Not verified by Claude Code:** the hand feel of the new keys (T-121); the T-116 manual result (message incomplete).

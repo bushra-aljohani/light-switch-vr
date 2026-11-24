@@ -169,7 +169,7 @@ Format: **Decision**, reason, alternatives considered.
 
 
 ## D-033 Demo Mode is a reusable base class, in every scene (Phase 3 addendum)
-- **Decision:** `Core/DemoMode.cs` is an abstract base. Each scene adds a small subclass with its own keys and its own 60-second timeline. Common to all: `P` autoplay, `F1` hide hint, on-screen hint, slow camera dolly, `R` reset. Replaces the earlier `DemoKeyboard` (D-032).
+- **Decision:** `Core/DemoMode.cs` is an abstract base. Each scene adds a small subclass with its own keys and its own 60-second timeline. Common to all: `P` autoplay, `F1` hide hint, on-screen hint, slow camera dolly, `R` reset (changed to `F4`, see D-067). Replaces the earlier `DemoKeyboard` (D-032).
 - **Reason:** Bushra's rule: the same pattern in every later scene; reliable recording of the demo video; easy first try without aiming a simulated controller.
 - **Alternatives:** One script per scene with copy-pasted code (drifts apart); the simulator only (hard to aim, not repeatable).
 
@@ -363,3 +363,13 @@ Format: **Decision**, reason, alternatives considered.
 - **Decision:** `F3` hides or shows the simulator's controller models, rays and reticles (ray objects are switched off because the interactors switch their line renderers back on every frame). Autoplay hides them while it runs and puts them back. In normal play they stay visible (they are how you click in the Editor). Only in Play mode.
 - **Reason:** The simulator is in point-and-click mode: the controllers turn to aim at the mouse pointer, so the grey controller body or the white ray is drawn at the pointer, very close to the camera (reproduced, `phase5c_ray_ribbon_cause.png`).
 - **Alternatives:** Switch off point-and-click (clicking in the Editor would stop working); shrink the controller models (would also shrink them in a headset); move the content (the pointer can be anywhere).
+
+## D-067 Demo Mode keys must not overlap the XR Interaction Simulator's keys
+- **Decision:** The simulator binds `W A S D` and `Q E` (move), `Z X C V` (axis constraints and menus), `R` (reset), `H`, `Y`, `0`, `9`, `[` `]`, Tab, Space, Shift, the arrow keys and the backquote (read from its input actions file). Demo Mode now uses only keys outside that list:
+  - All scenes: `P` autoplay, `F1` hide hint, `F2` camera view, `F3` hide hands, `F4` reset or restart.
+  - Neuron and Gate: `L` light on or off (aimed at the target), `K` light aimed away (press again for off), Neuron `1`-`4` pulse rate.
+  - Causal Lab: `1`-`6` group, `J` / `K` predict freeze / no freeze, `F` fire, `M` mouse, `B` / `N` / `L` blue / amber / no light, `O` tone, `G` go to Stage B, `Enter` claim form, `T` next partner question.
+  - The on-screen hint lists the keys and always ends with `F1 hide hint   F2 camera view   F3 hide hands`.
+- **Reason:** Bushra's hand test: Q, W, S, E moved the player instead of predicting. Space and R were also clashing (quick action, reset). The simulator's own keys cannot be rebound without editing the sample, which is off limits.
+- **Alternatives:** Pausing simulator movement while Demo Mode keys are active (the simulator would need changes and would stop moving the player at the wrong times); keeping the letters and telling the user not to move (bad usability).
+- **Rule for later scenes:** pick Demo Mode keys only from `B F G I J K L M N O P T U`, digits `1`-`8`, `Enter`, `F1`-`F12`.

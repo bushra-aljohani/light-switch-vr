@@ -8,8 +8,8 @@ namespace LightSwitch
 {
     /// <summary>
     /// Demo Mode for scene "Gate" (Editor / desktop only).
-    ///   SPACE = blue light on / off (wand auto-aimed at the channel)   SHIFT+SPACE = light on, aimed AWAY
-    ///   R = reset counters     P = 60-second autoplay for the demo video     F1 = hide / show the hint
+    ///   L = blue light on / off (wand auto-aimed at the channel)   K = light on, aimed AWAY (press again: off)
+    ///   F4 = reset counters (none of these keys is used by the XR Interaction Simulator)     P = 60-second autoplay for the demo video     F1 = hide / show the hint
     /// Does nothing while a hand holds the wand.
     /// </summary>
     public class GateDemoMode : DemoMode
@@ -32,7 +32,7 @@ namespace LightSwitch
         };
 
         protected override string HintText =>
-            "DEMO MODE   SPACE light on/off   SHIFT+SPACE aim away   R reset   P autoplay";
+            "DEMO MODE   L light on/off   K light aimed away   F4 reset   P autoplay";
 
         protected override void Awake()
         {
@@ -45,11 +45,11 @@ namespace LightSwitch
         protected override void OnKey(Keyboard kb)
         {
             if (wand == null) return;
-            if (kb.rKey.wasPressedThisFrame && experiment != null) experiment.ResetCounters();
+            if (kb.f4Key.wasPressedThisFrame && experiment != null) experiment.ResetCounters();
             if (Held) return;
-            if (kb.spaceKey.wasPressedThisFrame)
+            if (kb.lKey.wasPressedThisFrame || kb.kKey.wasPressedThisFrame)
             {
-                bool away = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
+                bool away = kb.kKey.wasPressedThisFrame;                    // L = on the channel, K = aimed away
                 if (lightKey && away == awayKey) lightKey = false;
                 else { lightKey = true; awayKey = away; }
             }

@@ -21,7 +21,8 @@ Working folder: `C:\Users\Bushr\CS732_Final` only. Another agent is working on L
 | T-069 | hand play in the Causal Lab (simulator/headset) | Bushra |
 | T-082 | look at the realistic neuron (spines and myelin readable at 2-4 m) | Bushra |
 | T-087 | Neuron scene still works after `ILightTarget` | Claude, step 2 |
-| T-102 | Causal Lab Demo Mode keys by hand | Bushra |
+| T-102 | Causal Lab Demo Mode keys by hand (new keys, D-067) | Bushra |
+| T-121 | hand test of the new keys and the claim form hint | Bushra |
 | T-103 | Causal Lab hand play with the new panels | Bushra |
 | T-104 | Causal Lab headset layout of the larger panels | Bushra |
 | T-105 | Partner answers for tone and amber tests, full read-through | Claude |
@@ -30,7 +31,7 @@ Working folder: `C:\Users\Bushr\CS732_Final` only. Another agent is working on L
 | T-108 | read the three scenes in your own Game view (wide and F2 views) | Bushra |
 | T-114 | hand play with the new arc layout (buttons, wand, claim form) | Bushra |
 | T-115 | headset layout of the arcs | Bushra |
-| T-116 | autoplay claim recorded as the script chose (one unexplained run) | Claude, watch |
+| T-116 | claim result after selecting "Both" with the mouse: exact text needed (her note was cut off) | Bushra |
 | T-089 | Gate performance numbers | Claude, step 2 |
 
 ## Other open items

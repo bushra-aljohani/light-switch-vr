@@ -7,9 +7,10 @@ namespace LightSwitch
 {
     /// <summary>
     /// Demo Mode for scene "Causal Lab" (Editor / desktop only).
-    ///   1-6 = choose Group A-F     Q / W = predict freeze / no freeze     SPACE = fire     M = switch mouse (learned / control)
-    ///   Z / X / C = blue / amber / no light     V = tone on/off     S = start Stage B     ENTER = open the claim form
-    ///   T = ask the next partner question     R = restart (letters shuffled)     P = 60-second autoplay     F1 = hide / show the hint
+    ///   1-6 = choose Group A-F     J / K = predict freeze / no freeze     F = fire     M = switch mouse (learned / control)
+    ///   B / N / L = blue / amber / no light     O = tone on/off     G = go to Stage B     ENTER = open the claim form
+    ///   T = ask the next partner question     F4 = restart (letters shuffled)     P = 60-second autoplay     F1 = hide / show the hint
+    /// None of these keys is used by the XR Interaction Simulator (it uses W A S D Q E, Z X C V, R, Space, ...).
     /// Autoplay: blue test, control, Stage B (tone alone, amber during the tone), a partner question and a correct claim.
     /// </summary>
     public class CausalLabDemoMode : DemoMode
@@ -31,24 +32,24 @@ namespace LightSwitch
         };
 
         protected override string HintText =>
-            "DEMO MODE   1-6 group   Q/W predict   SPACE fire   M mouse   Z/X/C blue/amber/none   V tone   S stage B   ENTER claim   T question   R restart   P autoplay";
+            "DEMO MODE   1-6 group   J/K predict   F fire   M mouse   B/N/L blue/amber/none   O tone   G stage B   ENTER claim   T question   F4 restart   P autoplay";
 
         protected override void OnKey(Keyboard kb)
         {
             if (lab == null) return;
             for (int i = 0; i < DigitKeys.Length; i++)
                 if (kb[DigitKeys[i]].wasPressedThisFrame) lab.SelectGroup(lab.Model.IdOfLetter(Letters[i]));
-            if (kb.qKey.wasPressedThisFrame) lab.SetPrediction(true);
-            if (kb.wKey.wasPressedThisFrame) lab.SetPrediction(false);
-            if (kb.spaceKey.wasPressedThisFrame) lab.FireNow();
+            if (kb.jKey.wasPressedThisFrame) lab.SetPrediction(true);
+            if (kb.kKey.wasPressedThisFrame) lab.SetPrediction(false);
+            if (kb.fKey.wasPressedThisFrame) lab.FireNow();
             if (kb.mKey.wasPressedThisFrame) lab.ToggleMouse();
-            if (kb.zKey.wasPressedThisFrame) lab.SetLight(LightMode.Blue);
-            if (kb.xKey.wasPressedThisFrame) lab.SetLight(LightMode.Amber);
-            if (kb.cKey.wasPressedThisFrame) lab.SetLight(LightMode.None);
-            if (kb.vKey.wasPressedThisFrame) lab.ToggleTone();
-            if (kb.sKey.wasPressedThisFrame) lab.EnterStageB();
+            if (kb.bKey.wasPressedThisFrame) lab.SetLight(LightMode.Blue);
+            if (kb.nKey.wasPressedThisFrame) lab.SetLight(LightMode.Amber);
+            if (kb.lKey.wasPressedThisFrame) lab.SetLight(LightMode.None);
+            if (kb.oKey.wasPressedThisFrame) lab.ToggleTone();
+            if (kb.gKey.wasPressedThisFrame) lab.EnterStageB();
             if (kb.enterKey.wasPressedThisFrame) lab.OpenClaim();
-            if (kb.rKey.wasPressedThisFrame) lab.Restart();
+            if (kb.f4Key.wasPressedThisFrame) lab.Restart();
             if (kb.tKey.wasPressedThisFrame)
             {
                 var qs = lab.Partner.PresetQuestions;

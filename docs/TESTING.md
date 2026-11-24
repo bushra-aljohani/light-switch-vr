@@ -198,7 +198,7 @@ Performance (Causal Lab, Editor): not measured separately yet. Content: 6 groups
 | T-099 | Log file | tests, claim, predictions; no personal data | Present; no user name, no path, no clock time | Pass |
 | T-100 | Play the lab in the Editor: Stage A test, control, unlock Stage B, tone alone, amber, claim feedback, success, walkthrough | Panels readable, nothing overlaps, amber glow, mouse does not freeze under amber | `phase5b_lab_*.png`; amber test showed alert, no freeze and the "signal stopped" message | Pass (script-driven) |
 | T-101 | Demo Mode: P autoplay | Runs blue, control, Stage B, tone alone, amber, one question, correct claim, then resets | Ran: 4 tests, Stage B at about 21 s, claim at about 40 s, Success, reset at 60 s | Pass |
-| T-102 | Demo Mode keys (1-6, Q/W, SPACE, M, Z/X/C, V, S, ENTER, T, R, F1) by hand | Work | Not tested by a person | **OPEN (Bushra)** |
+| T-102 | Demo Mode keys (since D-067: 1-6, J/K, F, M, B/N/L, O, G, Enter, T, F4, F1) by hand | Work, and none moves the player | Injected key events: all worked, rig did not move (T-117). By a person: not yet | **OPEN (Bushra)** |
 | T-103 | Hand play with the new panels (control, claim), simulator or headset | Buttons reachable, text readable at 1.75 m | Not yet | **OPEN (Bushra)** |
 | T-104 | Headset layout of the larger control and claim panels | Fits at eye level beside the circuit | Not checked | **OPEN** |
 | T-105 | Partner answers for tone and amber tests (q_freeze, q_amber, q_tone) | Grounded, no answer given away | Implemented; read in the scene only for the amber test message, answers not exhaustively checked | **OPEN** |
@@ -219,3 +219,14 @@ Screenshots by Claude Code at 1920x1080 and at 960x540 (small Game view); no per
 | T-114 | Hand play with the new arc layout in the simulator (click buttons, grab the wand, claim form) | Everything reachable, hands do not hide the buttons you need | Not yet; with the default hands, the right controller can cover the top of the control panel (`phase5c_lab_hands_visible.png`); F3 hides it | **OPEN (Bushra)** |
 | T-115 | Headset layout of the arcs (Lab uses a separate headset layout; Neuron and Gate use the desktop layout) | Panels readable at 1.5 m, nothing behind the player's reach | Not checked | **OPEN** |
 | T-116 | Autoplay claim robustness | Claim recorded as the script chose it | One run recorded "Necessary" instead of "Both" (unexplained); later runs Success; autoplay now submits explicit values | **OPEN (watch)** |
+
+### Key remap (2026-11-24, D-067)
+| ID | Test | Expected | Actual | Result |
+|---|---|---|---|---|
+| T-117 | Causal Lab keys through the Input System in Play mode: J, K, M, 1, B, F (twice, learned and control mouse), G, O, N, L, Enter | Each key does its action; the rig position does not change | Prediction set, mouse switched, group chosen, two tests spent, Stage B opened, tone on, amber and no light selected, claim form opened; rig stayed at (0, 0.02, 0) | Pass (injected keys) |
+| T-118 | Neuron and Gate: L, K, K | L: light on, aimed at the target; K: aimed away (wand forward y 1.00); K again: off | As expected in both scenes | Pass (injected keys) |
+| T-119 | No Demo Mode key overlaps the simulator's key list (read from `XR Interaction Simulator Controls.inputactions`) | No overlap | Checked by listing every key used in `Scripts/` against that file | Pass |
+| T-120 | Claim form shows "Point with the mouse and click to choose." | Visible, readable | `phase5d_lab_claim_hint.png` | Pass (screenshot) |
+| T-121 | Hand test of the new keys and the claim form hint | Natural to use | Not yet | **OPEN (Bushra)** |
+
+T-116 (manual check by Bushra): she selected "Both" with the mouse and reported that the result showed "[Both / something else]". The message was cut off, so what exactly appeared is not recorded. **OPEN: please send the exact text and, if you can, `LightSwitchLogs/lab_*.json` (it lists the claim, role, rule and time).** Note: earlier tests T-044 to T-049, T-064, T-083, T-084 used the old keys (SPACE, R); the behaviour is unchanged, only the keys.

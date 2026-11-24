@@ -5,6 +5,8 @@
 // Pattern for every scene: make a small subclass (see Neuron/NeuronDemoMode.cs), put it on one object in the scene,
 // and add the scene's own keys in OnKey() and its timeline in Autoplay().
 //   P  = start / stop the 60-second autoplay      F1 = hide / show the key hint
+//   Keys must not clash with the XR Interaction Simulator (it uses W A S D Q E, Z X C V, H, R, Y, 0, 9, [ ], Tab, Space, Shift, arrows, `).
+//   Safe keys: B F G J K L M N O P T U I, digits 1-8, Enter, F1-F12. F4 = reset / restart in every scene.
 //   F2 = next camera view (wide / close views, see Views)      F3 = hide / show the simulator's controllers (autoplay hides them)
 #if UNITY_EDITOR || UNITY_STANDALONE
 using System.Collections;
@@ -226,7 +228,7 @@ namespace LightSwitch
             var textGo = new GameObject("Text", typeof(RectTransform));
             textGo.transform.SetParent(panel.transform, false);
             var t = textGo.AddComponent<TextMeshProUGUI>();
-            t.text = HintText + "   F2 camera view   F3 hide hands";
+            t.text = HintText + "   F1 hide hint   F2 camera view   F3 hide hands";
             t.fontSize = 22;
             t.color = new Color(0.75f, 0.92f, 1f);
             t.alignment = TextAlignmentOptions.Left;
