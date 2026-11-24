@@ -8,6 +8,7 @@ Working folder: `C:\Users\Bushr\CS732_Final` only. Another agent is working on L
 
 ## Agreed order
 1. **Causal Lab upgrade: necessity vs sufficiency** (built 2026-11-24, awaiting Bushra's review; tests T-102 to T-106 open). Two stages (A: blue + control mouse; B: tone + amber silencing light), predictions, claim form, rule-based diagnosis, anonymous local log, kg.json update, Demo Mode, tests, docs.
+1b. **Readability pass** (done 2026-11-24, awaiting Bushra's review): arc layout at 1.5-2.3 m, bigger text, F2 camera views, F3 hide hands, grey shape explained (D-064 to D-066). Open: T-108, T-114, T-115, T-116. Evidence for T-087 and T-112 exists (script-driven), see TESTING.md.
 2. **T-087 and T-089**: re-play the Neuron scene after the `ILightTarget` change; measure draw calls, triangles and fps in the Gate scene.
 3. **Phase 7: Algae (Hegemann)**: algae swim toward the wand's light.
 4. **Phase 6 as a training programme**: hub with sessions 1 Algae, 2 Gate, 3 Neuron, 4 Causal Lab; progress board; one prediction question before each experiment; 2 multiple-choice questions after; final summary. **Show Bushra the question list before wiring.** Then polish and the 90-second recording path.
@@ -26,6 +27,10 @@ Working folder: `C:\Users\Bushr\CS732_Final` only. Another agent is working on L
 | T-105 | Partner answers for tone and amber tests, full read-through | Claude |
 | T-106 | Ethics approval and consent before any real-student use of the log | Bushra |
 | T-088 | hand play in the Gate (clunk, ion ticks, haptics) | Bushra |
+| T-108 | read the three scenes in your own Game view (wide and F2 views) | Bushra |
+| T-114 | hand play with the new arc layout (buttons, wand, claim form) | Bushra |
+| T-115 | headset layout of the arcs | Bushra |
+| T-116 | autoplay claim recorded as the script chose (one unexplained run) | Claude, watch |
 | T-089 | Gate performance numbers | Claude, step 2 |
 
 ## Other open items

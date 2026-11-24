@@ -67,7 +67,7 @@ namespace LightSwitch
                 if (e.type == "projects_to" && nodes.ContainsKey(e.from) && nodes.ContainsKey(e.to)) BuildEdge(e, false);
                 else if (e.type == "causes" && nodes.ContainsKey(e.from) && Ports.ContainsKey(e.from)) BuildEdge(e, true);
             }
-            monitor.Build(new Vector2(2.5f, -0.05f), 1.8f, 0.55f, 0.5f, 0.5f);
+            monitor.Build(new Vector2(2.5f, -0.05f), 1.8f, 0.6f, 0.5f, 0.8f);
             RefreshLabels();
         }
 
@@ -104,8 +104,8 @@ namespace LightSwitch
             labelGo.transform.SetParent(go.transform, false);
             labelGo.transform.localPosition = new Vector3(0f, 0f, -0.2f);
             var t = labelGo.AddComponent<TextMeshPro>();
-            t.fontSize = 1.5f; t.alignment = TextAlignmentOptions.Center; t.fontStyle = FontStyles.Bold; t.color = Color.white;
-            t.rectTransform.sizeDelta = new Vector2(0.4f, 0.3f);
+            t.fontSize = 3.0f; t.alignment = TextAlignmentOptions.Center; t.fontStyle = FontStyles.Bold; t.color = Color.white;
+            t.rectTransform.sizeDelta = new Vector2(0.6f, 0.5f);
 
             var node = go.AddComponent<GroupNode>();
             node.Init(id, cells.ToArray(), t);

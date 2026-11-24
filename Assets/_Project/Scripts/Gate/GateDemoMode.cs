@@ -22,8 +22,17 @@ namespace LightSwitch
         Quaternion wandHome;
         bool lightKey, awayKey;
 
+        // F2 cycles these views; autoplay starts in "Channel" and looks at the live current while the gate is open.
+        protected override CamView[] Views => new[]
+        {
+            new CamView("Wide", 0f, 0f, 0f),
+            new CamView("Channel", 6f, -6f, 44f),
+            new CamView("Instructions", -28f, 8f, 32f),
+            new CamView("Current", 28f, 8f, 32f),
+        };
+
         protected override string HintText =>
-            "DEMO MODE   SPACE light on/off   SHIFT+SPACE aim away   R reset   P 60 s autoplay   F1 hide";
+            "DEMO MODE   SPACE light on/off   SHIFT+SPACE aim away   R reset   P autoplay";
 
         protected override void Awake()
         {
@@ -64,7 +73,9 @@ namespace LightSwitch
             lightKey = false;
             experiment?.ResetCounters();
             yield return Wait(3f);
-            ApplyLight(true, false); yield return Wait(14f);     // 3-17 s: open, current peaks then settles
+            ApplyLight(true, false); yield return Wait(8f);      // 3-17 s: open, current peaks then settles
+            SetView(3); yield return Wait(6f);                   // look at the live current
+            SetView(1);
             ApplyLight(false, false); yield return Wait(9f);     // 17-26 s: closes, current returns to zero
             ApplyLight(true, false); yield return Wait(9f);      // 26-35 s: opens again
             ApplyLight(true, true); yield return Wait(10f);      // 35-45 s: aimed away: nothing happens

@@ -98,6 +98,8 @@ A pulse that misses the neuron only increases the "Missed pulses" counter and ad
 ## Demo Mode (all scenes, Phase 3 addendum)
 `Core/DemoMode.cs` (abstract, desktop only) + one subclass per scene, placed on a scene object by the scene builder. Common keys: `P` 60-second autoplay (with a slow camera move), `F1` hide the hint, `R` reset. The scene subclass adds its own keys (Neuron: SPACE light, SHIFT+SPACE aim away, 1-4 rate). Compiled out of Android builds. Later scenes must add their own subclass (see CLAUDE.md).
 
+Camera views and hands (2026-11-24): each Demo Mode subclass overrides `Views` (named yaw / pitch / field of view). `F2` cycles them (`SetView`), `F3` hides or shows the simulator's controllers and rays (`SetControllersHidden`), autoplay starts in view 1, hides the controllers and restores everything when it ends. Both are Play-mode only. Layout rule for scenes: one arc, see D-064 (`InfoPanel.SetFontSizes`, `SceneBuilders.Arc`, `PanelScale`).
+
 ## Scene "Causal Lab" and the lab partner (Phase 4)
 Built by `Tools > Light Switch > Build > Causal Lab Scene`.
 

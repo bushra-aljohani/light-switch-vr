@@ -52,6 +52,14 @@ namespace LightSwitch
             return row;
         }
 
+        /// <summary>Set the text sizes (canvas units). Body text still shrinks to fit down to bodyMin. Bigger sizes = fewer words per panel.</summary>
+        public void SetFontSizes(float titleMax, float bodyMax, float bodyMin, float footer = 24f)
+        {
+            if (titleText != null) { titleText.fontSizeMax = titleMax; titleText.fontSizeMin = Mathf.Min(titleText.fontSizeMin, titleMax); }
+            if (bodyText != null) { bodyText.fontSizeMax = bodyMax; bodyText.fontSizeMin = Mathf.Min(bodyMin, bodyMax); }
+            if (footerText != null) footerText.fontSize = footer;
+        }
+
         public void SetFooter(string footer)
         {
             if (footerText != null) footerText.text = footer;

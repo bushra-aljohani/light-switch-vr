@@ -180,7 +180,7 @@ Performance (Causal Lab, Editor): not measured separately yet. Content: 6 groups
 | T-088 | Hand play with real/simulated controllers: grab wand, trigger on channel; hear clunk and ion ticks; feel haptics | Works | Not yet | **OPEN (Bushra)** |
 | T-089 | Performance in Gate (draw calls, triangles, fps) | 150 draw calls, 500k tris | Not measured | **OPEN** |
 
-| T-090 | Neuron scene, light off and on, fresh Play sessions | No floating grey shape over the trace panel | Not reproduced in 3 sessions of the Neuron scene; the Neuron screenshots were retaken with no shape. The same kind of grey ribbon was seen once in the Causal Lab in the first Play session after the Editor was started (it disappeared in later frames). Cause not identified: most likely the controller ray lines drawn with the default material in the first frames; `ScreenshotTool` now refuses to capture in the first 90 frames | Pass for the screenshots; **cause OPEN**, please tell me if you ever see it in a normal run |
+| T-090 | Neuron scene, light off and on, fresh Play sessions | No floating grey shape over the trace panel | Not reproduced in 3 sessions of the Neuron scene. **Cause of the grey shape found (2026-11-24, see D-066):** the simulated controller body and its white ray follow the mouse pointer (point-and-click mode) and are drawn very close to the camera; reproduced in the Causal Lab during autoplay (`phase5c_ray_ribbon_cause.png`). Fixed for recording and testing by F3 and by autoplay hiding the hands | Pass (cause found; whether the Neuron shape was the same event is not proven) |
 | T-091 | Causal Lab: correct group + control + submit | Results panel alone in clear space | `phase4_lab_results.png`: only the results panel; Restart restores circuit and panels (checked by script) | Pass (Editor) |
 
 
@@ -203,3 +203,19 @@ Performance (Causal Lab, Editor): not measured separately yet. Content: 6 groups
 | T-104 | Headset layout of the larger control and claim panels | Fits at eye level beside the circuit | Not checked | **OPEN** |
 | T-105 | Partner answers for tone and amber tests (q_freeze, q_amber, q_tone) | Grounded, no answer given away | Implemented; read in the scene only for the amber test message, answers not exhaustively checked | **OPEN** |
 | T-106 | Ethics: any use of the log with real students | Approval and consent first | Documented, not applicable yet | **OPEN (Bushra)** |
+
+### Readability pass (2026-11-24): Causal Lab, Neuron, Gate
+Screenshots by Claude Code at 1920x1080 and at 960x540 (small Game view); no person has read them yet.
+
+| ID | Test | Expected | Actual | Result |
+|---|---|---|---|---|
+| T-107 | Causal Lab wide view, hands hidden, 1920x1080 and 960x540 | Circuit, mouse boxes, control and partner panels all inside the view, no overlap with the circuit, text readable | All inside the view; panels start below the circuit; control text and buttons readable at 1920x1080, small at 960x540 in the wide view (`phase5c_lab_wide*.png`) | Pass (screenshot check); wide view at 960x540 is small, use F2 |
+| T-108 | Bushra reads the three scenes in her own Game view (wide view and F2 views) | Readable without squinting | Not yet | **OPEN (Bushra)** |
+| T-109 | Keys F2 (cycle views), F3 (hands), P (stop and restore), tested with injected key events in the Gate scene | F2 cycles Wide, Channel, Instructions, Current, Wide; F3 toggles the hands; P restores view 0, fov 60 and the hands | As expected | Pass |
+| T-110 | Close views at 960x540 (Lab Controls and Claim, Neuron Trace, Gate Current) | Panel text readable | Readable (`phase5c_lab_controls_small.png`, `phase5c_lab_claim_small.png`, `phase5c_neuron_trace_small.png`, `phase5c_gate_current_small.png`) | Pass (screenshot check) |
+| T-111 | Neuron autoplay after the move to 2.2 m (light on the neuron, 10/s then 20/s, trace view) | Beam on the neuron, spikes counted, trace shows spikes | Spikes 62 at 7 s, 109 at 12 s, 319 at 25 s; missed pulses 0; trace shows spikes (script-driven). The first run with the wand at 1.14 m showed "missing the neuron" (see DEVLOG); fixed by moving the wand | Pass (script-driven). Can close T-087 once Bushra agrees |
+| T-112 | Gate autoplay after the move (light on, current view) | Gate opens, ions stream, current trace and panel readable | Opened, ions flowing, "Open for" counting, current panel readable | Pass (script-driven) |
+| T-113 | 26 Causal Lab model checks re-run after the UI changes | All pass | 26 of 26 | Pass |
+| T-114 | Hand play with the new arc layout in the simulator (click buttons, grab the wand, claim form) | Everything reachable, hands do not hide the buttons you need | Not yet; with the default hands, the right controller can cover the top of the control panel (`phase5c_lab_hands_visible.png`); F3 hides it | **OPEN (Bushra)** |
+| T-115 | Headset layout of the arcs (Lab uses a separate headset layout; Neuron and Gate use the desktop layout) | Panels readable at 1.5 m, nothing behind the player's reach | Not checked | **OPEN** |
+| T-116 | Autoplay claim robustness | Claim recorded as the script chose it | One run recorded "Necessary" instead of "Both" (unexplained); later runs Success; autoplay now submits explicit values | **OPEN (watch)** |

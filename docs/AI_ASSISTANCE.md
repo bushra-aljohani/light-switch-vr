@@ -85,3 +85,9 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 - **Claude Code:** proposed the circuit rules, claim options, every diagnosis rule and its text for Bushra's approval; then wrote the model, diagnosis, log, UI, partner changes, kg.json update, Demo Mode, 26 automated checks and the docs.
 - **Bushra:** decided the two-stage design, the context-specific wording ("necessary for freezing to the tone"), the "Neither" option, 3 attempts with a walkthrough, budget 8, confirmed the four papers, and set the ethics condition for the log.
 - **Not verified by Claude Code:** DOIs and page ranges of the four papers (written from memory); real hand play; headset layout.
+
+
+## Readability pass and the grey shape (2026-11-24)
+- **Claude Code:** investigated the grey shape (read the simulator's fields, reproduced the ray ribbon, added F3 and the autoplay hiding), moved and resized the three scenes' content and panels, shortened texts, added camera views (F2), a screenshot size option, took and checked screenshots at 1920x1080 and 960x540, tested keys with injected input, re-ran the 26 model checks, wrote the docs.
+- **Bushra:** reported the problem with her own screenshot and set the rules (1.2-1.8 m arc, larger text, fewer words, closer Demo Mode framing, same rules for Neuron and Gate, investigate the shape).
+- **Not verified by Claude Code:** reading comfort in Bushra's own Game view, hand play with the new layout, headset layout; one unexplained autoplay claim (T-116); whether the earlier Neuron "polygon" was the same event.

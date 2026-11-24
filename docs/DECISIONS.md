@@ -348,3 +348,18 @@ Format: **Decision**, reason, alternatives considered.
 ## D-063 Two Unity Editors on this PC
 - **Decision:** While another agent works on Lab 8 in its own Editor, this project's Editor is opened separately and every CLI call sets `UNITY_PROJECT_PATH` to `C:\Users\Bushr\CS732_Final`. Nothing is sent to the other Editor.
 - **Reason:** The CLI auto-detects "the" Editor; with one Lab 8 Editor open it sent early commands there (read-only status checks and one recompile, no changes). Noticed from a foreign error message, corrected immediately.
+
+## D-064 One viewing arc, 1.5-1.9 m, big text, few words (readability rule for every scene)
+- **Decision:** Content sits on one arc in front of the player: the hero object (circuit, neuron, membrane patch) in the middle at 1.9-2.3 m, panels at +-27 deg and 1.5 m, panel scale 0.00066 (0.79 m wide), body text 46-50 canvas units, buttons 44-60, one short instruction line per stage, no sentence longer than needed. In a headset the Lab uses a slightly larger scale and eye-level height.
+- **Reason:** Bushra's screenshot: the circuit was 3.6 m away and panel text was small (roughly 10-15 px high at 1920x1080). With a 60 deg vertical (91 deg horizontal) field of view, three zones fit only if each panel is under about 0.8 m wide at 1.5 m.
+- **Alternatives:** Bigger panels (they run off screen); fewer panels (the partner and the controls are both needed); changing the field of view only (does nothing for VR).
+
+## D-065 Demo Mode camera views (F2) and autoplay framing
+- **Decision:** `DemoMode.Views` lists named views (yaw, pitch, field of view). `F2` cycles them; view 0 is always the normal wide view and releases the rig again. Autoplay starts in the first close view and switches views at the right moments. The rig is turned about the head, not the floor.
+- **Reason:** A close view makes panel text readable in a normal-size Game view and in the recorded video; the wide view stays the honest default.
+- **Alternatives:** Moving the rig closer (teleports the learner); one fixed zoom (cannot frame both the circuit and a panel).
+
+## D-066 The grey shape is the simulated controller and its ray; F3 and autoplay hide them
+- **Decision:** `F3` hides or shows the simulator's controller models, rays and reticles (ray objects are switched off because the interactors switch their line renderers back on every frame). Autoplay hides them while it runs and puts them back. In normal play they stay visible (they are how you click in the Editor). Only in Play mode.
+- **Reason:** The simulator is in point-and-click mode: the controllers turn to aim at the mouse pointer, so the grey controller body or the white ray is drawn at the pointer, very close to the camera (reproduced, `phase5c_ray_ribbon_cause.png`).
+- **Alternatives:** Switch off point-and-click (clicking in the Editor would stop working); shrink the controller models (would also shrink them in a headset); move the content (the pointer can be anywhere).

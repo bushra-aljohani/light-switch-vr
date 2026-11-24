@@ -26,6 +26,21 @@ namespace LightSwitch.EditorTools
             return go;
         }
 
+        /// <summary>A point on the viewing arc in front of the player: yaw (degrees, right is positive), distance (m), height (m).</summary>
+        static Vector3 Arc(float yawDeg, float dist, float y)
+        {
+            float r = yawDeg * Mathf.Deg2Rad;
+            return new Vector3(Mathf.Sin(r) * dist, y, Mathf.Cos(r) * dist);
+        }
+
+        static void SetPanelHeight(GameObject panel, float height)
+        {
+            ((RectTransform)panel.transform).sizeDelta = new Vector2(InfoPanel.CanvasWidth, height);
+        }
+
+        // Readability rule (all scenes): everything within about 1.2-1.9 m on one arc, big text, few words.
+        const float PanelScale = 0.00066f;      // 1200 canvas units = 0.79 m wide
+
         static Scene StartFromFoundation(string newSceneName)
         {
             // Unloading a scene with world-space panels in Edit mode makes XRI log harmless KeyNotFoundExceptions; switch the raycasters off first.
@@ -68,22 +83,23 @@ namespace LightSwitch.EditorTools
             var pal = Pal;
             var scene = StartFromFoundation("Neuron");
 
-            var neuronGo = Place("Neuron", new Vector3(1.7f, 2.3f, 4.0f), new Vector3(0, 0, -18), 0.38f, scene);
-            var wandGo = Place("LightWand", new Vector3(0.5f, 1.15f, 0.85f), Vector3.zero, 1f, scene);
+            // the neuron hangs in the middle of the arc about 2.3 m away (scaled down from 4.7 m so it keeps the same size on screen)
+            var neuronGo = Place("Neuron", new Vector3(0.5f, 1.85f, 2.2f), new Vector3(0, 0, -18), 0.22f, scene);
+            var wandGo = Place("LightWand", new Vector3(0.1f, 1.32f, 0.8f), Vector3.zero, 1f, scene);
             var dialGo = Place("PulseDial", new Vector3(0.12f, 0.95f, 0.85f), new Vector3(-50, 0, 0), 0.75f, scene);
 
             // ----- instruction panel: text, then a row of four rate buttons
-            var info = Place("InfoPanel", new Vector3(-1.5f, 1.35f, 2.5f), new Vector3(0, -33, 0), 0.001f, scene);
+            var info = Place("InfoPanel", Arc(-28f, 1.5f, 1.0f), new Vector3(0, -28, 0), PanelScale, scene);
             info.name = "Instructions Panel";
+            SetPanelHeight(info, 640f);
             var infoPanel = info.GetComponent<InfoPanel>();
+            infoPanel.SetFontSizes(60f, 50f, 34f, 22f);
             infoPanel.SetContent("Neuron  |  Deisseroth 2005",
                 "<b>1</b>  Grab the wand (grip).\n" +
-                "<b>2</b>  Hold the trigger and aim the blue light at the neuron.\n" +
-                "<b>3</b>  Turn the dial, or press a rate below.\n" +
-                "A pulse that hits the neuron = one spike.");
+                "<b>2</b>  Hold the trigger, aim at the neuron.\n" +
+                "<b>3</b>  Pick a pulse rate below.");
             infoPanel.SetFooter("Neuron shape: NeuroMorpho.Org NMO_113909 (RRID:SCR_002145), simplified model");
-            infoPanel.Footer.fontSize = 22;
-            var buttonRow = infoPanel.AddRow(110f, "Rate Buttons");
+            var buttonRow = infoPanel.AddRow(120f, "Rate Buttons");
             var hl = buttonRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             hl.spacing = 18f; hl.childControlWidth = true; hl.childControlHeight = true;
             hl.childForceExpandWidth = true; hl.childForceExpandHeight = true;
@@ -91,23 +107,25 @@ namespace LightSwitch.EditorTools
             int[] rates = { 5, 10, 20, 30 };
             for (int i = 0; i < rates.Length; i++)
             {
-                var btn = NewButton(buttonRow, $"Rate {rates[i]}", $"{rates[i]} /s", pal);
+                var btn = NewButton(buttonRow, $"Rate {rates[i]}", $"{rates[i]} /s", pal, 56);
                 UnityEventTools.AddIntPersistentListener(btn.onClick, dial.SetIndex, i);
             }
 
             // ----- live trace panel: status text, then the plot
-            var tr = Place("InfoPanel", new Vector3(0.15f, 1.0f, 2.7f), new Vector3(0, 6, 0), 0.0012f, scene);
+            var tr = Place("InfoPanel", Arc(28f, 1.5f, 1.0f), new Vector3(0, 28, 0), PanelScale, scene);
             tr.name = "Trace Panel";
+            SetPanelHeight(tr, 800f);
             var trPanel = tr.GetComponent<InfoPanel>();
+            trPanel.SetFontSizes(60f, 48f, 32f, 24f);
             trPanel.SetContent("Live trace", "");
-            var plotRow = trPanel.AddRow(330f, "Plot");
+            var plotRow = trPanel.AddRow(360f, "Plot");
             var img = new GameObject("Trace Image", typeof(RectTransform), typeof(RawImage));
             img.transform.SetParent(plotRow, false);
             var irt = (RectTransform)img.transform;
             irt.anchorMin = Vector2.zero; irt.anchorMax = Vector2.one; irt.offsetMin = irt.offsetMax = Vector2.zero;
             img.GetComponent<RawImage>().raycastTarget = false;
-            AddLabel(plotRow, "Blue light pulses", pal, new Vector2(0.01f, 0.80f), new Vector2(0.6f, 1f), pal.blueLight);
-            AddLabel(plotRow, "Membrane voltage (stylised)", pal, new Vector2(0.01f, 0.52f), new Vector2(0.7f, 0.72f), pal.cyan);
+            AddLabel(plotRow, "Blue light pulses", pal, new Vector2(0.01f, 0.82f), new Vector2(0.7f, 1f), pal.blueLight, 38f);
+            AddLabel(plotRow, "Membrane voltage (stylised)", pal, new Vector2(0.01f, 0.50f), new Vector2(0.95f, 0.70f), pal.cyan, 38f);
             var trace = tr.AddComponent<NeuronTrace>();
             SetRef(trace, "target", img.GetComponent<RawImage>());
             SetRef(trace, "palette", pal);
@@ -148,8 +166,9 @@ namespace LightSwitch.EditorTools
             var root = new GameObject("Causal Lab");
             var board = new GameObject("Circuit Board").transform;
             board.SetParent(root.transform, false);
-            board.position = new Vector3(-0.5f, 2.1f, 3.6f);
-            board.localScale = Vector3.one * 0.65f;
+            // circuit and mouse boxes in the middle of the viewing arc, about 1.9 m away (the content is centred 0.55 m right of the board origin)
+            board.position = new Vector3(-0.18f, 1.73f, 1.9f);
+            board.localScale = Vector3.one * 0.33f;
 
             var monitor = board.gameObject.AddComponent<MouseMonitor>();
             SetRef(monitor, "mousePrefab", AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "Mouse.prefab"));
@@ -165,11 +184,11 @@ namespace LightSwitch.EditorTools
             // caption on the board: this is a teaching model
             var cap = new GameObject("Teaching Model Caption");
             cap.transform.SetParent(board, false);
-            cap.transform.localPosition = new Vector3(0.65f, 1.5f, 0f);
+            cap.transform.localPosition = new Vector3(0.55f, 1.62f, 0f);
             var capText = cap.AddComponent<TextMeshPro>();
-            capText.text = "This circuit is a simplified teaching model, inspired by real research; it is not a map of a real brain.";
-            capText.fontSize = 0.7f; capText.fontStyle = FontStyles.Italic; capText.alignment = TextAlignmentOptions.Center;
-            capText.color = pal.textMuted; capText.rectTransform.sizeDelta = new Vector2(5.5f, 0.3f);
+            capText.text = "Simplified teaching model, not a map of a real brain";
+            capText.fontSize = 1.7f; capText.fontStyle = FontStyles.Italic; capText.alignment = TextAlignmentOptions.Center;
+            capText.color = pal.textMuted; capText.rectTransform.sizeDelta = new Vector2(6f, 0.4f);
 
             var lab = root.AddComponent<CausalLabController>();
             SetRef(lab, "kgJson", AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/kg.json"));
@@ -214,9 +233,10 @@ namespace LightSwitch.EditorTools
             var pal = Pal;
             var scene = StartFromFoundation("Gate");
 
-            var patchGo = Place("ChannelPatch", new Vector3(1.0f, 2.2f, 4.6f), new Vector3(-28, 0, 0), 0.7f, scene);
+            // the membrane patch sits in the middle of the arc about 2.3 m away (scaled down from 4.7 m)
+            var patchGo = Place("ChannelPatch", new Vector3(0.4f, 1.75f, 2.2f), new Vector3(-28, 0, 0), 0.36f, scene);
             patchGo.name = "Membrane Patch";
-            var wandGo = Place("LightWand", new Vector3(0.5f, 1.15f, 0.85f), Vector3.zero, 1f, scene);
+            var wandGo = Place("LightWand", new Vector3(0.1f, 1.32f, 0.8f), Vector3.zero, 1f, scene);
 
             // light target: a box around the channel (the membrane itself does not block the beam)
             var channelT = patchGo.transform.Find("Channel");
@@ -249,30 +269,33 @@ namespace LightSwitch.EditorTools
             so.ApplyModifiedProperties();
 
             // ----- instruction panel
-            var info = Place("InfoPanel", new Vector3(-1.5f, 1.35f, 2.5f), new Vector3(0, -33, 0), 0.001f, scene);
+            var info = Place("InfoPanel", Arc(-28f, 1.5f, 1.0f), new Vector3(0, -28, 0), PanelScale, scene);
             info.name = "Instructions Panel";
+            SetPanelHeight(info, 560f);
             var infoPanel = info.GetComponent<InfoPanel>();
+            infoPanel.SetFontSizes(60f, 48f, 32f, 22f);
             infoPanel.SetContent("Gate  |  Nagel 2003",
                 "<b>1</b>  Grab the wand (grip).\n" +
-                "<b>2</b>  Hold the trigger and aim the blue light at the channel.\n" +
-                "<b>3</b>  Light on: the gate opens, positive ions (+) flow in.\n" +
+                "<b>2</b>  Hold the trigger, aim at the channel.\n" +
+                "<b>3</b>  Light on: the gate opens, ions (+) flow in.\n" +
                 "<b>4</b>  Light off: the gate closes.");
             infoPanel.SetFooter("Channelrhodopsin-2 (Nagel et al. 2003), simplified educational model");
-            infoPanel.Footer.fontSize = 22;
 
             // ----- trace panel
-            var tr = Place("InfoPanel", new Vector3(0.15f, 0.95f, 2.7f), new Vector3(0, 6, 0), 0.0012f, scene);
+            var tr = Place("InfoPanel", Arc(28f, 1.5f, 1.0f), new Vector3(0, 28, 0), PanelScale, scene);
             tr.name = "Trace Panel";
+            SetPanelHeight(tr, 800f);
             var trPanel = tr.GetComponent<InfoPanel>();
+            trPanel.SetFontSizes(60f, 48f, 32f, 24f);
             trPanel.SetContent("Live current", "");
-            var plotRow = trPanel.AddRow(330f, "Plot");
+            var plotRow = trPanel.AddRow(360f, "Plot");
             var img = new GameObject("Trace Image", typeof(RectTransform), typeof(RawImage));
             img.transform.SetParent(plotRow, false);
             var irt = (RectTransform)img.transform;
             irt.anchorMin = Vector2.zero; irt.anchorMax = Vector2.one; irt.offsetMin = irt.offsetMax = Vector2.zero;
             img.GetComponent<RawImage>().raycastTarget = false;
-            AddLabel(plotRow, "Blue light", pal, new Vector2(0.01f, 0.84f), new Vector2(0.6f, 1f), pal.textPrimary);
-            AddLabel(plotRow, "Inward current of + ions (arbitrary units)", pal, new Vector2(0.01f, 0.02f), new Vector2(0.95f, 0.2f), pal.ion);
+            AddLabel(plotRow, "Blue light", pal, new Vector2(0.01f, 0.84f), new Vector2(0.6f, 1f), pal.textPrimary, 38f);
+            AddLabel(plotRow, "Inward current of + ions (a.u.)", pal, new Vector2(0.01f, 0.0f), new Vector2(0.99f, 0.18f), pal.ion, 36f);
             var trace = tr.AddComponent<GateTrace>();
             SetRef(trace, "target", img.GetComponent<RawImage>());
             SetRef(trace, "palette", pal);
@@ -300,7 +323,7 @@ namespace LightSwitch.EditorTools
         }
 
         // ------------------------------------------------------------------ small UI helpers
-        static Button NewButton(RectTransform parent, string name, string text, Palette pal)
+        static Button NewButton(RectTransform parent, string name, string text, Palette pal, float fontSize = 40f)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(parent, false);
@@ -315,19 +338,19 @@ namespace LightSwitch.EditorTools
             var lrt = (RectTransform)label.transform;
             lrt.anchorMin = Vector2.zero; lrt.anchorMax = Vector2.one; lrt.offsetMin = lrt.offsetMax = Vector2.zero;
             var t = label.AddComponent<TextMeshProUGUI>();
-            t.text = text; t.fontSize = 40; t.fontStyle = FontStyles.Bold; t.alignment = TextAlignmentOptions.Center; t.color = pal.textPrimary;
+            t.text = text; t.fontSize = fontSize; t.fontStyle = FontStyles.Bold; t.alignment = TextAlignmentOptions.Center; t.color = pal.textPrimary;
             t.raycastTarget = false;
             return btn;
         }
 
-        static void AddLabel(RectTransform parent, string text, Palette pal, Vector2 aMin, Vector2 aMax, Color color)
+        static void AddLabel(RectTransform parent, string text, Palette pal, Vector2 aMin, Vector2 aMax, Color color, float fontSize = 28f)
         {
             var go = new GameObject("Label " + text, typeof(RectTransform));
             go.transform.SetParent(parent, false);
             var rt = (RectTransform)go.transform;
             rt.anchorMin = aMin; rt.anchorMax = aMax; rt.offsetMin = rt.offsetMax = Vector2.zero;
             var t = go.AddComponent<TextMeshProUGUI>();
-            t.text = text; t.fontSize = 28; t.alignment = TextAlignmentOptions.TopLeft; t.color = color; t.raycastTarget = false;
+            t.text = text; t.fontSize = fontSize; t.alignment = TextAlignmentOptions.TopLeft; t.color = color; t.raycastTarget = false;
         }
     }
 }

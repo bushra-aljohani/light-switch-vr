@@ -45,15 +45,15 @@ namespace LightSwitch.EditorTools
             }
         }
 
-        /// <summary>Render a camera (default: the main camera) at 1920x1080 and save it. Returns false and a reason on failure.</summary>
-        public static bool Capture(string path, out string message, Camera camera = null)
+        /// <summary>Render a camera (default: the main camera) at 1920x1080 (or the size given: use 960x540 to check a small Game view) and save it. Returns false and a reason on failure.</summary>
+        public static bool Capture(string path, out string message, Camera camera = null, int width = Width, int height = Height)
         {
             var cam = camera != null ? camera : FindCamera();
             // The first frames of Play mode can show start-up artefacts (default ray lines before the rig has updated): wait a moment.
             if (Application.isPlaying && Time.frameCount < 90) { message = "Play mode just started: wait a few seconds, then capture again."; return false; }
             if (cam == null) { message = "No enabled camera found in the open scene."; return false; }
 
-            var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             var previousActive = RenderTexture.active;
             Texture2D tex = null;
             try
@@ -67,12 +67,12 @@ namespace LightSwitch.EditorTools
                 RenderPipeline.SubmitRenderRequest(cam, request);
 
                 RenderTexture.active = rt;
-                tex = new Texture2D(Width, Height, TextureFormat.RGB24, false);
-                tex.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+                tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                 tex.Apply();
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllBytes(path, tex.EncodeToPNG());
-                message = $"camera '{cam.name}', {Width}x{Height}";
+                message = $"camera '{cam.name}', {width}x{height}";
                 return true;
             }
             finally

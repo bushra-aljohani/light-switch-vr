@@ -24,8 +24,17 @@ namespace LightSwitch
         Quaternion wandHome;
         bool lightKey, awayKey;
 
+        // F2 cycles these views; autoplay starts in "Neuron" and looks at the trace while the neuron fires.
+        protected override CamView[] Views => new[]
+        {
+            new CamView("Wide", 0f, 0f, 0f),
+            new CamView("Neuron", 4f, -7f, 52f),
+            new CamView("Instructions", -28f, 8f, 32f),
+            new CamView("Trace", 28f, 8f, 32f),
+        };
+
         protected override string HintText =>
-            "DEMO MODE   SPACE light on/off   SHIFT+SPACE aim away   1-4 rate (5/10/20/30)   R reset   P 60 s autoplay   F1 hide";
+            "DEMO MODE   SPACE light on/off   SHIFT+SPACE aim away   1-4 rate (5/10/20/30)   R reset   P autoplay"; 
 
         protected override void Awake()
         {
@@ -77,7 +86,9 @@ namespace LightSwitch
             yield return Wait(2f);
 
             ApplyLight(true, false);                // 2-17 s: light on the neuron at 10 per second
-            yield return Wait(15f);
+            yield return Wait(10f);
+            SetView(3); yield return Wait(5f);      // look at the live trace for a few seconds
+            SetView(1);
 
             dial.SetIndex(2);                       // 17-30 s: 20 per second
             yield return Wait(13f);

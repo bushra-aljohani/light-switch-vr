@@ -28,9 +28,9 @@ namespace LightSwitch
             block = new MaterialPropertyBlock();
             float yTop = center.y + (boxHeight + gap) * 0.5f, yBottom = center.y - (boxHeight + gap) * 0.5f;
             Learned = MakeBox("Learned mouse box", new Vector3(center.x, yTop, 0f), boxWidth, boxHeight, boxDepth,
-                              "Mouse that learned fear", out learnedGlass, out learnedResult);
+                              "Learned fear", out learnedGlass, out learnedResult);
             Control = MakeBox("Control mouse box", new Vector3(center.x, yBottom, 0f), boxWidth, boxHeight, boxDepth,
-                              "Control mouse (never learned fear)", out controlGlass, out controlResult);
+                              "Control mouse", out controlGlass, out controlResult);
             SetActiveMouse(false);
         }
 
@@ -58,12 +58,12 @@ namespace LightSwitch
             var m = Instantiate(mousePrefab, mouseRoot.transform);
             m.name = "Model"; m.transform.localScale = Vector3.one * mouseScale;
             var actor = mouseRoot.AddComponent<MouseActor>();
-            var actionLabel = MakeText("Action", box, new Vector3(0, h * 0.5f - 0.08f, -d * 0.5f - 0.01f), 0.55f, new Color(0.7f, 1f, 1f));
+            var actionLabel = MakeText("Action", box, new Vector3(0, h * 0.5f - 0.12f, -d * 0.5f - 0.01f), 1.8f, new Color(0.7f, 1f, 1f));
             actor.Init(actionLabel);
 
-            MakeText("Title", box, new Vector3(0, h * 0.5f + 0.09f, -d * 0.5f - 0.01f), 0.42f, new Color(0.8f, 0.92f, 1f)).text = title;
-            result = MakeText("Result", box, new Vector3(0, -h * 0.5f - 0.1f, -d * 0.5f - 0.01f), 0.4f, new Color(0.65f, 0.8f, 0.9f));
-            result.text = "no test yet";
+            MakeText("Title", box, new Vector3(0, h * 0.5f + 0.14f, -d * 0.5f - 0.01f), 2.0f, new Color(0.8f, 0.92f, 1f)).text = title;
+            result = MakeText("Result", box, new Vector3(0, -h * 0.5f - 0.24f, -d * 0.5f - 0.01f), 2.0f, new Color(0.65f, 0.8f, 0.9f));
+            result.text = "not tested";
             return actor;
         }
 
@@ -73,7 +73,7 @@ namespace LightSwitch
             go.transform.SetParent(parent, false); go.transform.localPosition = localPos;
             var t = go.AddComponent<TextMeshPro>();
             t.fontSize = size; t.alignment = TextAlignmentOptions.Center; t.color = color; t.fontStyle = FontStyles.Bold;
-            t.rectTransform.sizeDelta = new Vector2(1.7f, 0.2f);
+            t.rectTransform.sizeDelta = new Vector2(2.6f, 0.3f);
             t.textWrappingMode = TextWrappingModes.NoWrap;
             return t;
         }
@@ -103,7 +103,7 @@ namespace LightSwitch
             else if (r.behaviours.Contains("beh_approach")) { a = MouseAction.Approach; text = "approached"; }
             else if (r.behaviours.Contains("beh_alert")) { a = MouseAction.Alert; text = "was alert"; }
             if (a != MouseAction.Idle) actor.Do(a, seconds);
-            string what = r.groupId == null ? "Tone" : model.LabelOf(r.groupId) + (r.light == LightMode.Amber ? " amber" : " blue") + (r.tone ? " + tone" : "");
+            string what = r.groupId == null ? "Tone" : model.Letter(r.groupId) + (r.light == LightMode.Amber ? " amber" : " blue") + (r.tone ? " + tone" : "");
             result.text = $"{what}: {text}";
         }
 
@@ -111,8 +111,8 @@ namespace LightSwitch
         {
             if (Learned != null) Learned.ResetPose();
             if (Control != null) Control.ResetPose();
-            if (learnedResult != null) learnedResult.text = "no test yet";
-            if (controlResult != null) controlResult.text = "no test yet";
+            if (learnedResult != null) learnedResult.text = "not tested";
+            if (controlResult != null) controlResult.text = "not tested";
         }
     }
 }

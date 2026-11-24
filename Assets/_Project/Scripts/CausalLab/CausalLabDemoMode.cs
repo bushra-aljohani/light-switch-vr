@@ -20,8 +20,18 @@ namespace LightSwitch
         static readonly Key[] DigitKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6 };
         static readonly string[] Letters = { "A", "B", "C", "D", "E", "F" };
 
+        // F2 cycles these views. Close views make the text readable in a small Game view; autoplay starts in "Circuit".
+        protected override CamView[] Views => new[]
+        {
+            new CamView("Wide", 0f, 0f, 0f),
+            new CamView("Circuit", 0f, -9f, 46f),
+            new CamView("Controls", 27f, 12f, 32f),
+            new CamView("Partner", -27f, 12f, 32f),
+            new CamView("Results", 0f, -2f, 46f),
+        };
+
         protected override string HintText =>
-            "DEMO MODE   1-6 group   Q/W predict   SPACE fire   M mouse   Z/X/C blue/amber/none   V tone   S stage B   ENTER claim   T question   R restart   P 60 s autoplay   F1 hide";
+            "DEMO MODE   1-6 group   Q/W predict   SPACE fire   M mouse   Z/X/C blue/amber/none   V tone   S stage B   ENTER claim   T question   R restart   P autoplay";
 
         protected override void OnKey(Keyboard kb)
         {
@@ -79,14 +89,17 @@ namespace LightSwitch
             lab.EnterStageB(); yield return Wait(1f);
             yield return Run(null, LightMode.None, true, false, true);              // tone alone: learned mouse freezes
             yield return Run("grp_memory", LightMode.Amber, true, false, false);    // amber during the tone: freezing stops
+            SetView(3); yield return Wait(1f);                                      // look at the partner
             lab.AskPreset("q_amber"); yield return Wait(5f);
 
             lab.SelectGroup("grp_memory");
+            SetView(2); yield return Wait(1f);                                      // look at the claim form
             lab.OpenClaim(); yield return Wait(1.2f);
             lab.ChooseClaim(ClaimKind.Both); yield return Wait(0.6f);
             lab.ChooseControl(true); yield return Wait(0.6f);
             lab.ChooseRole(RoleKind.Memory); yield return Wait(0.8f);
-            lab.SubmitChosenClaim();                              // correct, with the control run
+            lab.SubmitChosenClaim(ClaimKind.Both, true, RoleKind.Memory);   // correct, with the control run (explicit, so nothing can change it)
+            SetView(4);
             yield return Wait(AutoplaySeconds - AutoplayTime);
         }
 

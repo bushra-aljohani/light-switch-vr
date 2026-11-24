@@ -5,6 +5,7 @@
 // Pattern for every scene: make a small subclass (see Neuron/NeuronDemoMode.cs), put it on one object in the scene,
 // and add the scene's own keys in OnKey() and its timeline in Autoplay().
 //   P  = start / stop the 60-second autoplay      F1 = hide / show the key hint
+//   F2 = next camera view (wide / close views, see Views)      F3 = hide / show the simulator's controllers (autoplay hides them)
 #if UNITY_EDITOR || UNITY_STANDALONE
 using System.Collections;
 using TMPro;
@@ -34,10 +35,32 @@ namespace LightSwitch
         public float AutoplayTime { get; private set; }
         public bool IsAutoplaying => autoplay != null;
 
-        Coroutine autoplay, mover;
+        // ---- camera views (desktop only). F2 cycles through them. View 0 is always the normal wide view.
+        public struct CamView
+        {
+            public string name; public float yaw, pitch, fov;     // yaw right / pitch down in degrees; fov 0 = keep the normal field of view
+            public CamView(string name, float yaw, float pitch, float fov) { this.name = name; this.yaw = yaw; this.pitch = pitch; this.fov = fov; }
+        }
+
+        /// <summary>Camera views for this scene. The first must be the wide view (0, 0, 0). Close views make panel text readable in a small Game view.</summary>
+        protected virtual CamView[] Views => new[] { new CamView("Wide", 0f, 0f, 0f), new CamView("Close", 0f, 0f, 40f) };
+        public int ViewIndex { get; private set; }
+        public string ViewName => Views[Mathf.Clamp(ViewIndex, 0, Views.Length - 1)].name;
+
+        Coroutine autoplay;
         GameObject hintRoot;
         bool hintVisible = true;
-        Vector3 rigPos; Quaternion rigRot;
+
+        // camera control state: the base pose is the rig as it was when a close view (or autoplay) took over
+        bool haveBase;
+        Vector3 basePos, baseCamWorld, baseCamLocal; Quaternion baseRot; float baseFov;
+        float curYaw, curPitch, curFov, vYaw, vPitch, vFov, tgtYaw, tgtPitch, tgtFov;
+
+        // simulated controllers (hidden while recording, F3 toggles)
+        readonly System.Collections.Generic.List<Renderer> hiddenRenderers = new System.Collections.Generic.List<Renderer>();
+        readonly System.Collections.Generic.List<Behaviour> hiddenBehaviours = new System.Collections.Generic.List<Behaviour>();
+        readonly System.Collections.Generic.List<GameObject> hiddenObjects = new System.Collections.Generic.List<GameObject>();
+        public bool ControllersHidden { get; private set; }
 
         protected virtual void Awake()
         {
@@ -55,25 +78,27 @@ namespace LightSwitch
             var kb = Keyboard.current;
             if (kb == null) return;
             if (kb.f1Key.wasPressedThisFrame) { hintVisible = !hintVisible; RefreshHint(); }
+            if (kb.f2Key.wasPressedThisFrame && autoplay == null) SetView((ViewIndex + 1) % Views.Length);
+            if (kb.f3Key.wasPressedThisFrame && autoplay == null) SetControllersHidden(!ControllersHidden);
             if (kb.pKey.wasPressedThisFrame) { if (autoplay != null) StopAutoplay(); else StartAutoplay(); }
             if (autoplay == null) OnKey(kb);
         }
 
         void StartAutoplay()
         {
-            if (cameraRig != null) { rigPos = cameraRig.position; rigRot = cameraRig.rotation; }
             AutoplayTime = 0f;
             RefreshHint();
+            SetControllersHidden(true);                       // the recording shows the scene, not the simulated hands
+            SetView(Views.Length > 1 ? 1 : 0, true);          // recordings start in the first close view
             autoplay = StartCoroutine(RunAutoplay());
-            if (cameraRig != null) mover = StartCoroutine(MoveCamera());
         }
 
         void StopAutoplay()
         {
             if (autoplay != null) StopCoroutine(autoplay);
-            if (mover != null) StopCoroutine(mover);
-            autoplay = null; mover = null;
-            if (cameraRig != null) cameraRig.SetPositionAndRotation(rigPos, rigRot);
+            autoplay = null;
+            SetControllersHidden(false);
+            SetView(0, true);
             OnAutoplayEnd();
             AutoplayTime = 0f;
             RefreshHint();
@@ -85,18 +110,87 @@ namespace LightSwitch
             StopAutoplay();
         }
 
-        /// <summary>A slow, gentle dolly: forward and a little to the right, with a slight turn, easing in and out.</summary>
-        IEnumerator MoveCamera()
+        // ------------------------------------------------------------------ camera views
+        /// <summary>Move the desktop camera to a view (smoothly, or at once). Safe to call from Autoplay.</summary>
+        public void SetView(int index, bool immediate = false)
         {
-            Vector3 delta = rigRot * new Vector3(0.30f, 0f, 0.45f);
-            float yaw = -6f;
-            float t = 0f;
-            while (t < AutoplaySeconds)
+            if (!Application.isPlaying) return;               // never move the rig or hide objects in Edit mode (it would change the scene)
+            var views = Views;
+            ViewIndex = Mathf.Clamp(index, 0, views.Length - 1);
+            var cam = Camera.main;
+            if (cameraRig == null || cam == null) return;
+            if (!haveBase)
             {
-                t += Time.deltaTime;
-                float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / AutoplaySeconds));
-                cameraRig.SetPositionAndRotation(rigPos + delta * k, rigRot * Quaternion.Euler(0f, yaw * k, 0f));
-                yield return null;
+                haveBase = true;
+                basePos = cameraRig.position; baseRot = cameraRig.rotation;
+                baseCamWorld = cam.transform.position;
+                baseCamLocal = Quaternion.Inverse(baseRot) * (baseCamWorld - basePos);
+                baseFov = cam.fieldOfView;
+                curYaw = curPitch = 0f; curFov = baseFov;
+            }
+            var v = views[ViewIndex];
+            tgtYaw = v.yaw; tgtPitch = v.pitch; tgtFov = v.fov > 0f ? v.fov : baseFov;
+            if (immediate) { curYaw = tgtYaw; curPitch = tgtPitch; curFov = tgtFov; vYaw = vPitch = vFov = 0f; }
+            ApplyView();
+        }
+
+        void LateUpdate()
+        {
+            if (!haveBase) return;
+            const float t = 0.35f;
+            curYaw = Mathf.SmoothDampAngle(curYaw, tgtYaw, ref vYaw, t);
+            curPitch = Mathf.SmoothDampAngle(curPitch, tgtPitch, ref vPitch, t);
+            curFov = Mathf.SmoothDamp(curFov, tgtFov, ref vFov, t);
+            ApplyView();
+        }
+
+        void ApplyView()
+        {
+            var cam = Camera.main;
+            if (!haveBase || cameraRig == null || cam == null) return;
+            // very slow drift while recording, so the shot is never completely still
+            float k = autoplay != null ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(AutoplayTime / AutoplaySeconds)) : 0f;
+            var rot = baseRot * Quaternion.Euler(curPitch, curYaw - 3f * k, 0f);
+            var pos = baseCamWorld - rot * baseCamLocal + baseRot * new Vector3(0.10f, 0f, 0.15f) * k;   // turn about the head, not the floor
+            cameraRig.SetPositionAndRotation(pos, rot);
+            cam.fieldOfView = curFov;
+            bool wide = ViewIndex == 0 && autoplay == null;
+            if (wide && Mathf.Abs(curYaw) < 0.05f && Mathf.Abs(curPitch) < 0.05f && Mathf.Abs(curFov - baseFov) < 0.05f)
+            {
+                cameraRig.SetPositionAndRotation(basePos, baseRot);      // back to normal: let go of the rig so teleporting works again
+                cam.fieldOfView = baseFov;
+                haveBase = false;
+            }
+        }
+
+        // ------------------------------------------------------------------ simulated controllers
+        /// <summary>
+        /// Hide or show the simulator's controller models, rays and reticles. They sit about 0.3 m from the camera and can cover
+        /// the scene (a big grey shape in a screenshot). Interaction still works while hidden.
+        /// </summary>
+        public void SetControllersHidden(bool hide)
+        {
+            if (!Application.isPlaying || hide == ControllersHidden) return;
+            ControllersHidden = hide;
+            if (hide)
+            {
+                foreach (var n in new[] { "Left Controller", "Right Controller" })
+                {
+                    var go = GameObject.Find(n);
+                    if (go == null) continue;
+                    // the rays are LineRenderers that the interactors switch back on every frame, so their objects are switched off instead
+                    foreach (var lr in go.GetComponentsInChildren<LineRenderer>(false)) { hiddenObjects.Add(lr.gameObject); lr.gameObject.SetActive(false); }
+                    foreach (var r in go.GetComponentsInChildren<Renderer>(false)) if (r.enabled) { r.enabled = false; hiddenRenderers.Add(r); }
+                    foreach (var b in go.GetComponentsInChildren<Behaviour>(false))
+                        if (b.enabled && (b.GetType().Name.Contains("LineVisual") || b.GetType().Name.Contains("Reticle"))) { b.enabled = false; hiddenBehaviours.Add(b); }
+                }
+            }
+            else
+            {
+                foreach (var r in hiddenRenderers) if (r != null) r.enabled = true;
+                foreach (var b in hiddenBehaviours) if (b != null) b.enabled = true;
+                foreach (var o in hiddenObjects) if (o != null) o.SetActive(true);
+                hiddenRenderers.Clear(); hiddenBehaviours.Clear(); hiddenObjects.Clear();
             }
         }
 
@@ -127,12 +221,12 @@ namespace LightSwitch
             prt.anchorMin = prt.anchorMax = new Vector2(0f, 0f);
             prt.pivot = new Vector2(0f, 0f);
             prt.anchoredPosition = new Vector2(16f, 16f);
-            prt.sizeDelta = new Vector2(980f, 64f);
+            prt.sizeDelta = new Vector2(1500f, 76f);
 
             var textGo = new GameObject("Text", typeof(RectTransform));
             textGo.transform.SetParent(panel.transform, false);
             var t = textGo.AddComponent<TextMeshProUGUI>();
-            t.text = HintText;
+            t.text = HintText + "   F2 camera view   F3 hide hands";
             t.fontSize = 22;
             t.color = new Color(0.75f, 0.92f, 1f);
             t.alignment = TextAlignmentOptions.Left;
