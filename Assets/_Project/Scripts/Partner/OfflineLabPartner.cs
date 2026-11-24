@@ -64,6 +64,8 @@ namespace LightSwitch
                 case "q_chr2": return Chr2();
                 case "q_where": return Where(s);
                 case "q_2005": return Experiment2005();
+                case "q_amber": return StageBHelp(s, "q_amber");
+                case "q_tone": return StageBHelp(s, "q_tone");
                 default: return new PartnerAnswer { text = "I do not know that question.", grounded = false };
             }
         }
@@ -98,6 +100,7 @@ namespace LightSwitch
         {
             var a = new PartnerAnswer();
             if (!s.HasTest) { a.text = T("q_freeze", "no_test"); return a; }
+            if (s.Light != LightMode.Blue || s.Tone) return FreezeStageB(s);
             var path = kg.ShortestPath(s.LitGroupId, "beh_freezing", s.MouseLearnedFear, false, "projects_to", "causes");
             string text;
             if (s.Froze && path != null)
@@ -120,6 +123,33 @@ namespace LightSwitch
                 else text = T("q_freeze", "no_route");
             }
             a.text = text.Replace("{lit}", s.LitLabel).Replace("{path}", a.pathText ?? "").Replace("{behaviour}", BehaviourText(s)).Trim();
+            return a;
+        }
+
+        PartnerAnswer StageBHelp(ExperimentState s, string qid)
+        {
+            var a = new PartnerAnswer { text = s.Stage == LabStage.A ? T(qid, "locked") : T(qid, "base") };
+            a.usedFacts.Add(kg.Node(qid == "q_amber" ? "amber_light" : "stim_tone").summary);
+            return a;
+        }
+
+        // tests that use the tone or the amber light: explain from what the test showed (the edges that were travelled)
+        PartnerAnswer FreezeStageB(ExperimentState s)
+        {
+            var a = new PartnerAnswer();
+            var r = s.Last;
+            string key;
+            if (r.light == LightMode.Amber) key = (r.blockedEdges.Count > 0 || r.toneBlocked) ? "amber_blocked" : "amber_nothing";
+            else if (r.light == LightMode.Blue) key = "mixed";
+            else key = r.Froze ? "tone_froze" : "tone_control";
+            a.nodeIds.AddRange(r.litGroups);
+            a.edges.AddRange(r.strongEdges); a.edges.AddRange(r.blockedEdges); a.edges.AddRange(r.outputEdges);
+            var names = new List<string>();
+            foreach (var g in r.litGroups) names.Add(model.LabelOf(g));
+            foreach (var b in r.behaviours) names.Add(kg.Label(b));
+            a.pathText = (r.groupId != null ? s.LitLabel + " -> " : "Tone -> ") + string.Join(" -> ", names);
+            a.usedFacts.Add("signal spread in the latest test");
+            a.text = T("q_freeze", key).Replace("{lit}", s.LitLabel).Replace("{path}", a.pathText).Replace("{behaviour}", BehaviourText(s)).Trim();
             return a;
         }
 

@@ -7,6 +7,24 @@ namespace LightSwitch
     {
         const int SampleRate = 44100;
 
+        /// <summary>A soft warning tone: two gentle beeps (660 Hz then 880 Hz), about 1.6 s, with smooth fades. Mono.</summary>
+        public static AudioClip WarningTone()
+        {
+            int n = (int)(SampleRate * 1.6f);
+            var data = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SampleRate;
+                float f = t < 0.8f ? 660f : 880f;
+                float local = t < 0.8f ? t : t - 0.8f;
+                float env = Mathf.Clamp01(local / 0.05f) * Mathf.Clamp01((0.8f - local) / 0.15f);
+                data[i] = Mathf.Sin(2f * Mathf.PI * f * t) * env * 0.35f;
+            }
+            var clip = AudioClip.Create("Warning tone (procedural)", n, 1, SampleRate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
         /// <summary>A soft "clunk" for a channel opening or closing: low thump plus a click. Mono, about 110 ms.</summary>
         public static AudioClip Clunk(int seed = 3)
         {

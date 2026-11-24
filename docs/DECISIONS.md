@@ -292,3 +292,59 @@ Format: **Decision**, reason, alternatives considered.
 - **Decision:** Outside ions drift in a box above the membrane; a stream of up to 60 ions/s runs down the pore and spreads out inside. Positive ions are orange-red (palette `ion`).
 - **Reason:** Cheap on Quest (2 particle systems, max 340 particles, one shared material).
 - **Alternatives:** Rigidbody ions (costly, not needed).
+
+
+## D-056 Causal Lab in two stages (necessity vs sufficiency)
+- **Decision:** Stage A (sufficiency): blue light on a group, learned mouse and control mouse only. Stage B (necessity) unlocks after one blue test and its control on the same group: adds the warning tone and the amber silencing light. One short instruction line per stage.
+- **Reason:** Cognitive load: one idea at a time. Stage B needs the idea of a control first.
+- **Alternatives:** Everything at once (too many controls for a beginner).
+
+## D-057 Claim form and rule-based diagnosis (exact feedback text)
+- **Decision:** At the end the learner picks a group, a claim (sufficient for freezing / necessary for freezing to the tone / both / neither / cannot conclude yet), whether a control was needed, and the group's role (holds the fear memory / passes the signal on / not involved). Feedback is deterministic and is a question, never the answer. The first matching rule is shown. Source: `ReasoningDiagnosis.cs`.
+- **Evidence that counts:** sufficiency = blue light, learned mouse, no tone; control = same with the control mouse; necessity = amber on the group during the tone (learned mouse) compared with the tone alone.
+- **Rules (in order) and exact text:**
+  - R8 cannot conclude although blue, control, amber and tone-alone were all run (counts as wrong): "You have run activation, silencing and the control on these cells. Is there anything left that these results cannot tell you?"
+  - R9 cannot conclude with evidence missing (never counts): "Good to hold back. Which test is still missing before you could say more?"
+  - R1 claims sufficiency or memory without a blue test in the control mouse (nudge): "You have not compared this with the mouse that never learned fear. What could that comparison show that this test cannot?"
+  - R1b "no control needed" (counts): "You said no control was needed. If the control mouse froze too, what would that tell you about where the freezing comes from?"
+  - R2 claims necessity without an amber test (nudge): "Switching these cells on shows what they can do. Does it show they are needed for freezing to the tone? What could you do to find out?"
+  - R2b amber test but no tone-alone baseline (nudge): "You silenced these cells, but did the mouse freeze to the tone with no light at all? What do you need to compare the amber test against?"
+  - R3 claims sufficiency without a blue test on the learned mouse (nudge): "Silencing these cells stopped the freezing to the tone. Does stopping a behaviour show these cells can start it on their own? What would you try?"
+  - R13 claims "necessary" only, without a blue test (nudge): "You say these cells are needed but not enough on their own. Which test shows whether switching them on is enough?"
+  - R12 claims "neither" without both kinds of test (nudge): "To say neither, what two kinds of test would you need on these cells?"
+  - R5 calls the sound group the memory (counts): "Silencing these cells stopped the freezing to the tone. It also stops the mouse hearing the tone. How could you separate 'needed to hear' from 'needed to remember'?"
+  - R4 calls the freezing relay the memory (counts): "These cells made the control mouse freeze too, and it never learned fear. Can a memory that was never learned explain that? What else could these cells be doing?"
+  - R6 calls another group the memory (counts): "Look at what lighting and silencing these cells changed. Did either change freezing? What does that say about their role?"
+  - R7 under-claim, the other test already showed an effect (counts): "Your other test also showed an effect on freezing. What does that add to what you can say about these cells?"
+  - R14 claim right, role wrong (counts), three texts: memory missed: "Compare the two mice: which one froze when these cells were lit, and what does that suggest about where the fear came from?"; "not involved" for cells that matter: "Silencing these cells changed the freezing to the tone. Can cells be 'not involved' if taking them away changes the behaviour?"; others: "What changed when these cells were lit or silenced? If nothing changed, what does that suggest about their role?"
+  - R11 claim true but incomplete (nudge): "What you claim is supported so far. Is there another kind of test that could add to it?"
+  - R10 fallback (counts): "Compare your claim with your own results for these cells: what did blue do, and what did amber do?"
+  - Correct: memory group (solves the lab): "Correct. These cells are sufficient to make a mouse that learned fear freeze (the control mouse did not), and they are necessary for freezing to the tone. This says nothing about other kinds of freezing." Other groups with a correct claim, role and control get a "Correct for these cells ... Keep investigating." message and the lab continues.
+- **"Nudge" rules** (missing evidence) only count as a wrong claim when no tests are left, so the learner can go and run the missing test.
+- **Alternatives:** An LLM judge (not deterministic, needs a key); a single score (no scaffold).
+
+## D-058 Precision: necessity is context-specific
+- **Decision:** The claim is worded "necessary for freezing to the tone" everywhere (buttons, feedback, partner answers, kg text). The memory group is never described as necessary for all freezing.
+- **Reason:** Silencing a group during a tone says nothing about other kinds of freezing (Bushra's rule).
+
+## D-059 Tone and amber rules in the circuit
+- **Decision:** The tone drives the sound group. The edge sound to memory carries a new flag `recall: tone`: strong only when the tone is on and the mouse learned fear, weak otherwise. Amber: the lit group cannot fire, so a signal that reaches it stops there (drawn as a stopped pulse). Amber with no tone changes nothing.
+- **Result (checked by simulation):** tone alone freezes the learned mouse only; amber on memory or relay blocks the freezing; amber on sound blocks it too (the mouse cannot hear); amber on place, reward, walk changes nothing. The relay freezes both mice when lit but is not the memory.
+- **Ground truth** (sufficient, necessary, role) is computed by simulating these rules, not from a table, so feedback always matches what the learner could see.
+- **Alternatives:** A hand-written truth table (can drift from the rules).
+
+## D-060 Three wrong claims, then a guided walkthrough; budget 8
+- **Decision:** After the third wrong claim the lab ends with a walkthrough of the evidence for that group only: what blue showed, what the control showed, what the tone alone showed, what amber showed, marking which tests the learner ran. Also a cap of 6 claims in total. Budget is 8 tests (blue, amber, tone-only and control tests all count); a prediction is required before each test.
+- **Reason:** Bushra's choice. 5 tests were too few for two stages.
+
+## D-061 Reasoning log: local, anonymous
+- **Decision:** One JSON file per run in `persistentDataPath/LightSwitchLogs/` with predictions, tests, partner questions, claims and diagnoses. A random session id, the shuffle seed and seconds since start; no name, device name or clock time. Nothing is sent anywhere.
+- **Ethics:** Any use of these logs with real students needs ethics approval and consent first.
+- **Alternatives:** Cloud logging (needs consent, a server and secrets: not now).
+
+## D-062 Sources and `verify` in kg.json
+- **Decision:** New nodes and edges carry a `source` field. The four papers (Liu 2012, Zhang 2007, Chow 2010, Tovote 2016) are confirmed by Bushra, `verify` is false. `sufficient_for` and `necessary_for` edges are kept out of `GroundingFacts` because they would give the answer away to the partner.
+
+## D-063 Two Unity Editors on this PC
+- **Decision:** While another agent works on Lab 8 in its own Editor, this project's Editor is opened separately and every CLI call sets `UNITY_PROJECT_PATH` to `C:\Users\Bushr\CS732_Final`. Nothing is sent to the other Editor.
+- **Reason:** The CLI auto-detects "the" Editor; with one Lab 8 Editor open it sent early commands there (read-only status checks and one recompile, no changes). Noticed from a foreign error message, corrected immediately.

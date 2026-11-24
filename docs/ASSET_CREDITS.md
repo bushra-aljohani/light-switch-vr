@@ -51,3 +51,12 @@ The NeuroMorpho info page shows: Primary Brain Region neocortex, Secondary prefr
 - Diameters are designed, not measured: dendrite radius tapers with the size of the sub-tree (about 10x exaggerated); axon and collateral radii are fixed values; the soma (1.7 um in the file) is an enlarged ellipsoid (about 16 x 25 um) with a nucleus inside.
 - Added structures that are NOT in the data: myelin sheaths and nodes of Ranvier (intermittent, on the main axon only), dendritic spines (150 placed at random on thin distal dendrites), nucleus, boutons.
 - Point positions are simplified (Ramer-Douglas-Peucker, 1 to 1.25 um tolerance) and the whole cell is rotated so the kept axon runs along +X, then tilted; scale is 1 Blender unit = 50 um.
+
+
+## Sources for the necessity and sufficiency upgrade (knowledge graph `kg.json`)
+Confirmed by Bushra as the correct papers. Page ranges and DOIs were written by Claude Code from memory: spot-check them before the final report.
+1. Liu X, Ramirez S, Pang PT, et al. Optogenetic stimulation of a hippocampal engram activates fear memory recall. Nature 484:381-385 (2012). doi:10.1038/nature11028 (sufficiency: reactivating memory cells makes mice freeze)
+2. Zhang F, Wang LP, Brauner M, et al. Multimodal fast optical interrogation of neural circuitry. Nature 446:633-639 (2007). doi:10.1038/nature05744 (light-driven silencing, halorhodopsin)
+3. Chow BY, Han X, Dobry AS, et al. High-performance genetically targetable optical neural silencing by light-driven proton pumps. Nature 463:98-102 (2010). doi:10.1038/nature08652 (light-driven silencing, Arch)
+4. Tovote P, Esposito MS, Botta P, et al. Midbrain circuits for defensive behaviour. Nature 534:206-212 (2016). doi:10.1038/nature17996 (freezing command pathway: the relay group)
+The circuit, the tone and the amber silencing light are a simplified teaching model inspired by these papers, not a reproduction of any of them. "Silencing light (simplified)": light-driven inhibitors exist in real optogenetics. New code and the procedural warning tone: procedurally generated, no third-party assets.

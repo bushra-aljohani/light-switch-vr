@@ -25,6 +25,7 @@ namespace LightSwitch
             {
                 string a = m.LabelOf(e.from), b = m.LabelOf(e.to);
                 bool groupLink = kg.Node(e.from)?.type == "cell_group" || kg.Node(e.to)?.type == "cell_group";
+                if (e.type == "sufficient_for" || e.type == "necessary_for") continue;      // ground truth for the diagnosis only: would give the answer away
                 if (e.type == "expressed_in" && kg.Node(e.to)?.type == "cell_group") continue;   // "all groups carry ChR2" already said
                 if (!groupLink) { facts.Add($"{a} {e.type.Replace('_', ' ')} {b}."); continue; }
 

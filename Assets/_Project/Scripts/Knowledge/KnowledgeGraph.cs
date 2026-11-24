@@ -18,8 +18,8 @@ namespace LightSwitch
     [Serializable]
     public class KgEdge
     {
-        public string from, to, type, note, when;
-        public bool weak;
+        public string from, to, type, note, when, recall, source;
+        public bool weak, verify;
     }
 
     [Serializable]

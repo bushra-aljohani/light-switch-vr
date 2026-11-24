@@ -319,5 +319,25 @@ T-081 resolved by Bushra: the paper reconstructed 36 IT neurons "nearby or in MO
 
 ## 2026-11-22 - Phase 5 fixes from Bushra's screenshot review
 
-1. **Grey polygon over the Live trace panel (Neuron):** not an object in the scene. Both screenshots were taken while my capture setup had hidden the controllers for the close-up work; a leftover controller part at the camera drew the shape. Checked in three clean Play sessions (light off, light on, fresh start): no such shape, controllers visible. `phase4b_neuron_idle.png` and `phase4b_neuron_spikes.png` were retaken.
+1. **Grey polygon over the Live trace panel (Neuron):** not an object I could find in the scene. In three clean Play sessions of the Neuron scene it did not appear, and the screenshots were retaken without it. **Correction (2026-11-24):** I first said it came from my capture setup hiding the controllers; that explanation was not proven and a similar grey ribbon appeared later in the Causal Lab in the first Play session after the Editor started, then vanished. Cause not identified (probably the ray lines before the rig has updated). `ScreenshotTool` now waits for 90 frames.
 2. **Causal Lab results overlapped the partner panel and the mouse boxes:** while results are shown the circuit, mouse boxes, control panel and partner panel are now hidden (`CausalLabController.SetPlayAreaVisible`); Restart brings them back. Retaken `phase4_lab_results.png` shows the results panel alone.
+
+
+---
+
+## 2026-11-24 - Causal Lab upgrade: necessity vs sufficiency
+
+**Approved by Bushra** (checkpoint answered): two stages, "necessary for freezing to the tone", "Neither" option, 3 wrong claims then a guided walkthrough, budget 8, four sources with verify false, anonymous local log with an ethics note.
+
+**Built:** `docs/NEXT_STEPS.md`; kg.json v2 (tone, amber light, sufficiency and necessity concepts, `recall` flag, `silences` / `sufficient_for` / `necessary_for` / `drives` edges, sources); `CausalLabModel` (stages, light modes, tone, prediction, claim, pure `Simulate`); `ReasoningDiagnosis` (rules and walkthrough); `ReasoningLog`; new control panel (predict, light, tone, stage, claim) and claim panel; amber glow and stopped pulses in `CircuitView`; procedural warning tone; partner answers for tone and amber tests plus two preset questions; Demo Mode keys and a 60 s autoplay; `Palette.silenceAmber` and `tone`.
+
+**Problems and solutions**
+- The first Unity commands of this session went to another agent's Editor (Lab 8), because the CLI auto-detects the Editor. Only read-only checks and one recompile ran there. I opened this project's own Editor and set `UNITY_PROJECT_PATH` for every call (D-063).
+- A script edit during Play mode stopped Play and one run of screenshots was taken in Edit mode; discarded and repeated. Rule: never edit scripts while Play mode is on.
+- `GroundingFacts` would have exposed the `sufficient_for` and `necessary_for` edges to the partner (answer leak): those edge types are now skipped.
+- Panels: the control panel needed three rows and a taller canvas (900); disabled buttons were almost invisible (disabled tint changed); the results panel moved up and left, clear of the simulated controllers.
+- Test harness setups failed at first because Stage B (correctly) stays locked until a blue test and its control exist; the setups now run that pair first.
+
+**Open:** T-102 to T-106 (see TESTING.md), plus T-034, T-035, T-069, T-082, T-087, T-088, T-089.
+
+Screenshots (in `docs/screenshots/`): `phase5b_lab_stageA.png`, `phase5b_lab_stageB_unlocked.png`, `phase5b_lab_controlpanel.png`, `phase5b_lab_amber_midrun.png`, `phase5b_lab_amber_result.png`, `phase5b_lab_claim_feedback.png`, `phase5b_lab_success.png`, `phase5b_lab_walkthrough.png`. Bushra: please take one yourself of the Stage B screen with the tone on, in the simulator, as `phase5b_lab_tone_user.png`.

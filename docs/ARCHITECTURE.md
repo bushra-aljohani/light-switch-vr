@@ -153,3 +153,18 @@ flowchart LR
     Demo[GateDemoMode] --> Wand
 ```
 `GateChannel` (on the `ChannelPatch` prefab instance) slides the two halves and exposes `Current`. A trigger box named "Light Target" lets the wand find it. Scripts in `Assets/_Project/Scripts/Gate/`; builder: Tools > Light Switch > Build > Gate Scene.
+
+
+## Causal Lab: necessity and sufficiency
+```mermaid
+flowchart LR
+    KG[kg.json: nodes, edges, flags when / weak / recall, sources] --> Model[CausalLabModel: Simulate, Fire, stages, evidence]
+    Model --> View[CircuitView: blue, amber, tone, stopped pulses]
+    Model --> Mon[MouseMonitor: freeze / alert]
+    Model --> Diag[ReasoningDiagnosis: rules R1-R14, walkthrough]
+    Model --> Log[ReasoningLog: local anonymous JSON]
+    Ctl[CausalLabController: control, claim, results, partner panels] --> Model
+    Ctl --> Partner[OfflineLabPartner via ILabPartner]
+    Demo[CausalLabDemoMode] --> Ctl
+```
+`Simulate(group, light, tone, learned)` is pure: the same function runs the tests and computes the ground truth for the diagnosis and the walkthrough.

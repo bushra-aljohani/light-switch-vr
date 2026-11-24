@@ -7,10 +7,10 @@ namespace LightSwitch
 {
     /// <summary>
     /// Demo Mode for scene "Causal Lab" (Editor / desktop only).
-    ///   1-6 = choose Group A-F      SPACE = fire blue light      M = switch mouse (learned / control)
-    ///   ENTER = "this is the group" T = ask the next partner question    R = restart (letters shuffled)
-    ///   P = 60-second autoplay      F1 = hide / show the hint
-    /// Autoplay solves the puzzle the right way: test, ask, control, ask, compare, answer.
+    ///   1-6 = choose Group A-F     Q / W = predict freeze / no freeze     SPACE = fire     M = switch mouse (learned / control)
+    ///   Z / X / C = blue / amber / no light     V = tone on/off     S = start Stage B     ENTER = open the claim form
+    ///   T = ask the next partner question     R = restart (letters shuffled)     P = 60-second autoplay     F1 = hide / show the hint
+    /// Autoplay: blue test, control, Stage B (tone alone, amber during the tone), a partner question and a correct claim.
     /// </summary>
     public class CausalLabDemoMode : DemoMode
     {
@@ -21,16 +21,23 @@ namespace LightSwitch
         static readonly string[] Letters = { "A", "B", "C", "D", "E", "F" };
 
         protected override string HintText =>
-            "DEMO MODE   1-6 choose group A-F   SPACE fire light   M switch mouse   ENTER this is the group   T ask next question   R restart   P 60 s autoplay   F1 hide";
+            "DEMO MODE   1-6 group   Q/W predict   SPACE fire   M mouse   Z/X/C blue/amber/none   V tone   S stage B   ENTER claim   T question   R restart   P 60 s autoplay   F1 hide";
 
         protected override void OnKey(Keyboard kb)
         {
             if (lab == null) return;
             for (int i = 0; i < DigitKeys.Length; i++)
                 if (kb[DigitKeys[i]].wasPressedThisFrame) lab.SelectGroup(lab.Model.IdOfLetter(Letters[i]));
+            if (kb.qKey.wasPressedThisFrame) lab.SetPrediction(true);
+            if (kb.wKey.wasPressedThisFrame) lab.SetPrediction(false);
             if (kb.spaceKey.wasPressedThisFrame) lab.FireNow();
             if (kb.mKey.wasPressedThisFrame) lab.ToggleMouse();
-            if (kb.enterKey.wasPressedThisFrame) lab.SubmitSelected();
+            if (kb.zKey.wasPressedThisFrame) lab.SetLight(LightMode.Blue);
+            if (kb.xKey.wasPressedThisFrame) lab.SetLight(LightMode.Amber);
+            if (kb.cKey.wasPressedThisFrame) lab.SetLight(LightMode.None);
+            if (kb.vKey.wasPressedThisFrame) lab.ToggleTone();
+            if (kb.sKey.wasPressedThisFrame) lab.EnterStageB();
+            if (kb.enterKey.wasPressedThisFrame) lab.OpenClaim();
             if (kb.rKey.wasPressedThisFrame) lab.Restart();
             if (kb.tKey.wasPressedThisFrame)
             {
@@ -47,29 +54,39 @@ namespace LightSwitch
             while (lab.Busy && AutoplayTime < end) yield return Wait(0.1f);
         }
 
-        // 60 seconds: test the memory group, ask why it froze, run the control, ask why we need it,
-        // test the freezing relay for comparison, then give the right answer.
+        IEnumerator Run(string group, LightMode light, bool tone, bool control, bool predictFreeze)
+        {
+            lab.SetControlMouse(control);
+            lab.SetLight(light);
+            if (lab.Model.ToneOn != tone) lab.ToggleTone();
+            if (group != null) lab.SelectGroup(group);
+            lab.SetPrediction(predictFreeze);
+            yield return Wait(0.8f);
+            lab.FireNow();
+            yield return WaitIdle();
+        }
+
+        // 60 seconds: Stage A (blue on the memory group, then the control), Stage B (tone alone, amber on the memory group during the
+        // tone), one partner question, then the correct claim for that group.
         protected override IEnumerator Autoplay()
         {
             if (lab == null) yield break;
             lab.Restart(12345);                                   // same letters every recording
-            yield return Wait(2f);
+            yield return Wait(1.5f);
 
-            lab.SelectGroup("grp_memory"); yield return Wait(1f);
-            lab.FireNow(); yield return WaitIdle();               // learned mouse freezes
-            lab.AskPreset("q_freeze"); yield return Wait(6f);
+            yield return Run("grp_memory", LightMode.Blue, false, false, true);     // learned mouse freezes
+            yield return Run("grp_memory", LightMode.Blue, false, true, false);     // control mouse: no freezing
+            lab.EnterStageB(); yield return Wait(1f);
+            yield return Run(null, LightMode.None, true, false, true);              // tone alone: learned mouse freezes
+            yield return Run("grp_memory", LightMode.Amber, true, false, false);    // amber during the tone: freezing stops
+            lab.AskPreset("q_amber"); yield return Wait(5f);
 
-            lab.SetControlMouse(true); yield return Wait(1f);
-            lab.FireNow(); yield return WaitIdle();               // control mouse: nothing (route closed)
-            yield return Wait(1f);
-            lab.AskPreset("q_control"); yield return Wait(6f);
-
-            lab.SelectGroup("grp_freeze"); yield return Wait(1f);
-            lab.FireNow(); yield return WaitIdle();               // relay freezes the control mouse too
-            yield return Wait(1f);
-
-            lab.SelectGroup("grp_memory"); yield return Wait(1f);
-            lab.SubmitSelected();                                 // correct, and the control was run
+            lab.SelectGroup("grp_memory");
+            lab.OpenClaim(); yield return Wait(1.2f);
+            lab.ChooseClaim(ClaimKind.Both); yield return Wait(0.6f);
+            lab.ChooseControl(true); yield return Wait(0.6f);
+            lab.ChooseRole(RoleKind.Memory); yield return Wait(0.8f);
+            lab.SubmitChosenClaim();                              // correct, with the control run
             yield return Wait(AutoplaySeconds - AutoplayTime);
         }
 

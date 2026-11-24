@@ -180,5 +180,26 @@ Performance (Causal Lab, Editor): not measured separately yet. Content: 6 groups
 | T-088 | Hand play with real/simulated controllers: grab wand, trigger on channel; hear clunk and ion ticks; feel haptics | Works | Not yet | **OPEN (Bushra)** |
 | T-089 | Performance in Gate (draw calls, triangles, fps) | 150 draw calls, 500k tris | Not measured | **OPEN** |
 
-| T-090 | Neuron scene, light off and on, fresh Play sessions | No floating shape over the trace panel | None seen in 3 sessions; screenshots retaken | Pass |
+| T-090 | Neuron scene, light off and on, fresh Play sessions | No floating grey shape over the trace panel | Not reproduced in 3 sessions of the Neuron scene; the Neuron screenshots were retaken with no shape. The same kind of grey ribbon was seen once in the Causal Lab in the first Play session after the Editor was started (it disappeared in later frames). Cause not identified: most likely the controller ray lines drawn with the default material in the first frames; `ScreenshotTool` now refuses to capture in the first 90 frames | Pass for the screenshots; **cause OPEN**, please tell me if you ever see it in a normal run |
 | T-091 | Causal Lab: correct group + control + submit | Results panel alone in clear space | `phase4_lab_results.png`: only the results panel; Restart restores circuit and panels (checked by script) | Pass (Editor) |
+
+
+## Causal Lab upgrade: necessity vs sufficiency (Editor, automated by script)
+26 model checks, all passed (run through `unity command script eval` on the Editor, no Play mode needed): stage gating, prediction required and reset, budget 8, every diagnosis rule, correct claims for the memory, relay, sound and place groups, three wrong claims then the walkthrough, and the log file.
+| ID | Steps | Expected | Actual | Result |
+|---|---|---|---|---|
+| T-092 | Simulate every group: blue (learned and control), tone alone, amber with the tone (learned and control), amber without the tone | Table in D-059 | Matches: memory F/-, relay F/F, sound alert only, place -, tone alone Fa/-a; amber on memory, relay and sound blocks the freezing; amber on place, reward, walk does not | Pass |
+| T-093 | Stage A locks amber and tone; Stage B needs a blue test and its control | Locked until the pair exists | True, True, True, True | Pass |
+| T-094 | Fire without a prediction | Refused; prediction reset after each test | Refused; reset | Pass |
+| T-095 | Budget | 8 tests, then final decision only | 8, then FinalDecision | Pass |
+| T-096 | Diagnosis rules R1, R1b, R2, R2b, R3, R4, R5, R6, R7, R8, R9, R11, R12, R13, R14 | Rule id and counting as in D-057 | All as expected | Pass |
+| T-097 | Correct claims: memory (solves the lab), relay and sound and place (lab continues) | OK | OK; only the memory group ends the lab | Pass |
+| T-098 | Three wrong claims | Failure with walkthrough of the group's evidence | Failure; walkthrough lists blue, control, tone alone, amber | Pass |
+| T-099 | Log file | tests, claim, predictions; no personal data | Present; no user name, no path, no clock time | Pass |
+| T-100 | Play the lab in the Editor: Stage A test, control, unlock Stage B, tone alone, amber, claim feedback, success, walkthrough | Panels readable, nothing overlaps, amber glow, mouse does not freeze under amber | `phase5b_lab_*.png`; amber test showed alert, no freeze and the "signal stopped" message | Pass (script-driven) |
+| T-101 | Demo Mode: P autoplay | Runs blue, control, Stage B, tone alone, amber, one question, correct claim, then resets | Ran: 4 tests, Stage B at about 21 s, claim at about 40 s, Success, reset at 60 s | Pass |
+| T-102 | Demo Mode keys (1-6, Q/W, SPACE, M, Z/X/C, V, S, ENTER, T, R, F1) by hand | Work | Not tested by a person | **OPEN (Bushra)** |
+| T-103 | Hand play with the new panels (control, claim), simulator or headset | Buttons reachable, text readable at 1.75 m | Not yet | **OPEN (Bushra)** |
+| T-104 | Headset layout of the larger control and claim panels | Fits at eye level beside the circuit | Not checked | **OPEN** |
+| T-105 | Partner answers for tone and amber tests (q_freeze, q_amber, q_tone) | Grounded, no answer given away | Implemented; read in the scene only for the amber test message, answers not exhaustively checked | **OPEN** |
+| T-106 | Ethics: any use of the log with real students | Approval and consent first | Documented, not applicable yet | **OPEN (Bushra)** |

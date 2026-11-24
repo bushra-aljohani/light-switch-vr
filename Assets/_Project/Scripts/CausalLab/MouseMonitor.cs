@@ -103,7 +103,8 @@ namespace LightSwitch
             else if (r.behaviours.Contains("beh_approach")) { a = MouseAction.Approach; text = "approached"; }
             else if (r.behaviours.Contains("beh_alert")) { a = MouseAction.Alert; text = "was alert"; }
             if (a != MouseAction.Idle) actor.Do(a, seconds);
-            result.text = $"{model.LabelOf(r.groupId)}: {text}";
+            string what = r.groupId == null ? "Tone" : model.LabelOf(r.groupId) + (r.light == LightMode.Amber ? " amber" : " blue") + (r.tone ? " + tone" : "");
+            result.text = $"{what}: {text}";
         }
 
         public void ResetMice()

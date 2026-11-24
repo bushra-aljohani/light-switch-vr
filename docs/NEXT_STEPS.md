@@ -1,0 +1,33 @@
+# Next steps (status 2026-11-24)
+
+Working folder: `C:\Users\Bushr\CS732_Final` only. Another agent is working on Lab 8 (separate folder; do not touch).
+
+## Where we are
+- Phases 0-5 done and committed (foundation, Neuron with real morphology NMO_113909, Causal Lab with offline lab partner, Gate). Last commit before this work: `4f8c8a4`.
+- Phase 6 (hub) and Phase 7 (Algae) not started.
+
+## Agreed order
+1. **Causal Lab upgrade: necessity vs sufficiency** (built 2026-11-24, awaiting Bushra's review; tests T-102 to T-106 open). Two stages (A: blue + control mouse; B: tone + amber silencing light), predictions, claim form, rule-based diagnosis, anonymous local log, kg.json update, Demo Mode, tests, docs.
+2. **T-087 and T-089**: re-play the Neuron scene after the `ILightTarget` change; measure draw calls, triangles and fps in the Gate scene.
+3. **Phase 7: Algae (Hegemann)**: algae swim toward the wand's light.
+4. **Phase 6 as a training programme**: hub with sessions 1 Algae, 2 Gate, 3 Neuron, 4 Causal Lab; progress board; one prediction question before each experiment; 2 multiple-choice questions after; final summary. **Show Bushra the question list before wiring.** Then polish and the 90-second recording path.
+
+## Open tests (not passed, need Bushra or a later step)
+| ID | What | Owner |
+|---|---|---|
+| T-034 | open since Phase 3 (see TESTING.md) | Bushra |
+| T-035 | open since Phase 3 (see TESTING.md) | Bushra |
+| T-069 | hand play in the Causal Lab (simulator/headset) | Bushra |
+| T-082 | look at the realistic neuron (spines and myelin readable at 2-4 m) | Bushra |
+| T-087 | Neuron scene still works after `ILightTarget` | Claude, step 2 |
+| T-102 | Causal Lab Demo Mode keys by hand | Bushra |
+| T-103 | Causal Lab hand play with the new panels | Bushra |
+| T-104 | Causal Lab headset layout of the larger panels | Bushra |
+| T-105 | Partner answers for tone and amber tests, full read-through | Claude |
+| T-106 | Ethics approval and consent before any real-student use of the log | Bushra |
+| T-088 | hand play in the Gate (clunk, ion ticks, haptics) | Bushra |
+| T-089 | Gate performance numbers | Claude, step 2 |
+
+## Other open items
+- T-050 Android build check, T-051 autoplay by a person, T-070 headset layout, Quest graphics setup (D-012), SampleScene still in Build Settings until the hub exists.
+- Research use: the reasoning log is local and anonymous, but **any use with real students needs ethics approval and consent first.**

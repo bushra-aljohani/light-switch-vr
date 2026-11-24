@@ -1,9 +1,10 @@
 {
-  "version": 1,
+  "version": 2,
   "title": "Light Switch knowledge graph (DRAFT for review)",
   "edge_flags": {
     "when": "edge only passes the signal if the condition holds for the mouse used (learned_fear)",
-    "weak": "the signal is drawn travelling along the edge but fades at the end; behaviour paths (BFS) skip weak edges"
+    "weak": "the signal is drawn travelling along the edge but fades at the end; behaviour paths (BFS) skip weak edges",
+    "recall": "edge is strong only when the tone is on AND the mouse learned fear (tone-evoked memory recall); otherwise it is weak"
   },
   "note": "Simplified educational model. Offline lab partner: answers come from walking this graph (BFS) plus the sentence templates in qa_presets.json. Citations confirmed by Bushra; the 2026 Nobel statement is confirmed by the official press release of 5 October 2026.",
   "edge_types": [
@@ -11,7 +12,11 @@
     "expressed_in",
     "activates",
     "projects_to",
-    "causes"
+    "causes",
+    "silences",
+    "sufficient_for",
+    "necessary_for",
+    "drives"
   ],
   "nodes": [
     {
@@ -190,6 +195,38 @@
       "type": "behaviour",
       "label": "Approaching",
       "summary": "The mouse turns and walks toward the light."
+    },
+    {
+      "id": "stim_tone",
+      "type": "stimulus",
+      "label": "Warning tone",
+      "summary": "A sound that the mouse that learned fear links to the scare. It drives the sound-sensing cells; in the mouse that learned fear it also recalls the fear memory.",
+      "source": "Liu X, Ramirez S, Pang PT, et al. Optogenetic stimulation of a hippocampal engram activates fear memory recall. Nature 484:381-385 (2012). doi:10.1038/nature11028",
+      "verify": false
+    },
+    {
+      "id": "amber_light",
+      "type": "concept",
+      "label": "Silencing light (simplified)",
+      "summary": "An amber light that switches the lit cells off for as long as it shines, so they cannot fire. Real optogenetics has light-driven inhibitors (pumps such as halorhodopsin and Arch). Simplified educational model.",
+      "source": "Zhang F, Wang LP, Brauner M, et al. Multimodal fast optical interrogation of neural circuitry. Nature 446:633-639 (2007). doi:10.1038/nature05744 ; Chow BY, Han X, Dobry AS, et al. High-performance genetically targetable optical neural silencing by light-driven proton pumps. Nature 463:98-102 (2010). doi:10.1038/nature08652",
+      "verify": false
+    },
+    {
+      "id": "concept_sufficiency",
+      "type": "concept",
+      "label": "Sufficient",
+      "summary": "Switching these cells on is enough to produce the behaviour. It is shown by activation (blue light), compared with a control.",
+      "source": "Liu X, Ramirez S, Pang PT, et al. Optogenetic stimulation of a hippocampal engram activates fear memory recall. Nature 484:381-385 (2012). doi:10.1038/nature11028",
+      "verify": false
+    },
+    {
+      "id": "concept_necessity",
+      "type": "concept",
+      "label": "Necessary for freezing to the tone",
+      "summary": "Without these cells working, freezing to the tone does not happen. It is shown by silencing (amber light) while the tone plays. It says nothing about other kinds of freezing.",
+      "source": "Chow BY, Han X, Dobry AS, et al. High-performance genetically targetable optical neural silencing by light-driven proton pumps. Nature 463:98-102 (2010). doi:10.1038/nature08652",
+      "verify": false
     }
   ],
   "edges": [
@@ -279,7 +316,8 @@
       "to": "grp_memory",
       "type": "projects_to",
       "weak": true,
-      "note": "one input alone is too weak to fire Group C: the signal travels but fades"
+      "note": "one input from blue light alone is too weak to fire Group C (weak); with the tone on, in a mouse that learned fear, the recalled memory makes it fire (recall)",
+      "recall": "tone"
     },
     {
       "from": "grp_place",
@@ -319,7 +357,110 @@
       "from": "grp_reward",
       "to": "beh_approach",
       "type": "causes"
+    },
+    {
+      "from": "stim_tone",
+      "to": "grp_sound",
+      "type": "drives",
+      "note": "the tone drives the sound-sensing cells (the tone excites the sound-sensing cells)",
+      "source": "Liu X, Ramirez S, Pang PT, et al. Optogenetic stimulation of a hippocampal engram activates fear memory recall. Nature 484:381-385 (2012). doi:10.1038/nature11028",
+      "verify": false
+    },
+    {
+      "from": "amber_light",
+      "to": "grp_sound",
+      "type": "silences",
+      "note": "cells that carry the light-driven silencer stop firing while lit",
+      "source": "Zhang F, Wang LP, Brauner M, et al. Multimodal fast optical interrogation of neural circuitry. Nature 446:633-639 (2007). doi:10.1038/nature05744 ; Chow BY, Han X, Dobry AS, et al. High-performance genetically targetable optical neural silencing by light-driven proton pumps. Nature 463:98-102 (2010). doi:10.1038/nature08652",
+      "verify": false
+    },
+    {
+      "from": "amber_light",
+      "to": "grp_place",
+      "type": "silences",
+      "note": "cells that carry the light-driven silencer stop firing while lit",
+      "source": "Zhang F, Wang LP, Brauner M, et al. Multimodal fast optical interrogation of neural circuitry. Nature 446:633-639 (2007). doi:10.1038/nature05744 ; Chow BY, Han X, Dobry AS, et al. High-performance genetically targetable optical neural silencing by light-driven proton pumps. Nature 463:98-102 (2010). doi:10.1038/nature08652",
+      "verify": false
+    },
+    {
+      "from": "amber_light",
+      "to": "grp_memory",
+      "type": "silences",
+      "note": "cells that carry the light-driven silencer stop firing while lit",
+      "source": "Zhang F, Wang LP, Brauner M, et al. Multimodal fast optical interrogation of neural circuitry. Nature 446:633-639 (2007). doi:10.1038/nature05744 ; Chow BY, Han X, Dobry AS, et al. High-performance genetically targetable optical neural silencing by light-driven proton pumps. Nature 463:98-102 (2010). doi:10.1038/nature08652",
+      "verify": false
+    },
+    {
+      "from": "amber_light",
+      "to": "grp_freeze",
+      "type": "silences",
+      "note": "cells that carry the light-driven silencer stop firing while lit",
+      "source": "Zhang F, Wang LP, Brauner M, et al. Multimodal fast optical interrogation of neural circuitry. Nature 446:633-639 (2007). doi:10.1038/nature05744 ; Chow BY, Han X, Dobry AS, et al. High-performance genetically targetable optical neural silencing by light-driven proton pumps. Nature 463:98-102 (2010). doi:10.1038/nature08652",
+      "verify": false
+    },
+    {
+      "from": "amber_light",
+      "to": "grp_reward",
+      "type": "silences",
+      "note": "cells that carry the light-driven silencer stop firing while lit",
+      "source": "Zhang F, Wang LP, Brauner M, et al. Multimodal fast optical interrogation of neural circuitry. Nature 446:633-639 (2007). doi:10.1038/nature05744 ; Chow BY, Han X, Dobry AS, et al. High-performance genetically targetable optical neural silencing by light-driven proton pumps. Nature 463:98-102 (2010). doi:10.1038/nature08652",
+      "verify": false
+    },
+    {
+      "from": "amber_light",
+      "to": "grp_walk",
+      "type": "silences",
+      "note": "cells that carry the light-driven silencer stop firing while lit",
+      "source": "Zhang F, Wang LP, Brauner M, et al. Multimodal fast optical interrogation of neural circuitry. Nature 446:633-639 (2007). doi:10.1038/nature05744 ; Chow BY, Han X, Dobry AS, et al. High-performance genetically targetable optical neural silencing by light-driven proton pumps. Nature 463:98-102 (2010). doi:10.1038/nature08652",
+      "verify": false
+    },
+    {
+      "from": "grp_memory",
+      "to": "beh_freezing",
+      "type": "sufficient_for",
+      "when": "learned_fear",
+      "note": "lit alone (blue), it makes a mouse that learned fear freeze; the control mouse does not",
+      "source": "Liu X, Ramirez S, Pang PT, et al. Optogenetic stimulation of a hippocampal engram activates fear memory recall. Nature 484:381-385 (2012). doi:10.1038/nature11028",
+      "verify": false
+    },
+    {
+      "from": "grp_freeze",
+      "to": "beh_freezing",
+      "type": "sufficient_for",
+      "note": "lit alone (blue), it makes both mice freeze",
+      "source": "Tovote P, Esposito MS, Botta P, et al. Midbrain circuits for defensive behaviour. Nature 534:206-212 (2016). doi:10.1038/nature17996",
+      "verify": false
+    },
+    {
+      "from": "grp_memory",
+      "to": "beh_freezing",
+      "type": "necessary_for",
+      "note": "necessary for freezing to the tone in the mouse that learned fear (context-specific)",
+      "source": "Liu X, Ramirez S, Pang PT, et al. Optogenetic stimulation of a hippocampal engram activates fear memory recall. Nature 484:381-385 (2012). doi:10.1038/nature11028 ; Chow BY, Han X, Dobry AS, et al. High-performance genetically targetable optical neural silencing by light-driven proton pumps. Nature 463:98-102 (2010). doi:10.1038/nature08652",
+      "verify": false
+    },
+    {
+      "from": "grp_freeze",
+      "to": "beh_freezing",
+      "type": "necessary_for",
+      "note": "necessary for freezing to the tone, but it also freezes the control mouse when lit, so it is a relay, not the memory",
+      "source": "Tovote P, Esposito MS, Botta P, et al. Midbrain circuits for defensive behaviour. Nature 534:206-212 (2016). doi:10.1038/nature17996 ; Chow BY, Han X, Dobry AS, et al. High-performance genetically targetable optical neural silencing by light-driven proton pumps. Nature 463:98-102 (2010). doi:10.1038/nature08652",
+      "verify": false
+    },
+    {
+      "from": "grp_sound",
+      "to": "beh_freezing",
+      "type": "necessary_for",
+      "note": "necessary for freezing to the tone because the mouse must hear the tone",
+      "source": "Chow BY, Han X, Dobry AS, et al. High-performance genetically targetable optical neural silencing by light-driven proton pumps. Nature 463:98-102 (2010). doi:10.1038/nature08652",
+      "verify": false
     }
   ],
-  "teaching_model_note": "This circuit is a simplified teaching model, inspired by real research; it is not a map of a real brain."
+  "teaching_model_note": "This circuit is a simplified teaching model, inspired by real research; it is not a map of a real brain.",
+  "sources": {
+    "liu_2012": "Liu X, Ramirez S, Pang PT, et al. Optogenetic stimulation of a hippocampal engram activates fear memory recall. Nature 484:381-385 (2012). doi:10.1038/nature11028",
+    "zhang_2007": "Zhang F, Wang LP, Brauner M, et al. Multimodal fast optical interrogation of neural circuitry. Nature 446:633-639 (2007). doi:10.1038/nature05744",
+    "chow_2010": "Chow BY, Han X, Dobry AS, et al. High-performance genetically targetable optical neural silencing by light-driven proton pumps. Nature 463:98-102 (2010). doi:10.1038/nature08652",
+    "tovote_2016": "Tovote P, Esposito MS, Botta P, et al. Midbrain circuits for defensive behaviour. Nature 534:206-212 (2016). doi:10.1038/nature17996"
+  }
 }

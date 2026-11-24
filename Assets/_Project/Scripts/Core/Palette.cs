@@ -21,6 +21,8 @@ namespace LightSwitch
         public Color blueLight = new Color(0.25f, 0.55f, 1f);           // the wand's blue pulse
 
         [Header("Chemistry / signals")]
+        public Color silenceAmber = new Color(1f, 0.82f, 0.25f);        // silencing light: much lighter than blue, different from the ion orange
+        public Color tone = new Color(0.85f, 0.8f, 1f);                 // warning tone (soft lilac)
         public Color ion = new Color(1f, 0.45f, 0.15f);                 // warm orange-red, positive ions (+)
         public Color signal = new Color(0.6f, 1f, 0.95f);               // spike travelling along an axon
 

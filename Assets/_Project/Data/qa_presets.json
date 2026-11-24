@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "title": "Light Switch lab partner: preset questions and sentence templates",
   "spoiler_policy": "Never reveal the answer. Answers explain what a test showed and why; groups are named only by their current letter (A to F, shuffled at each restart). After 3 tests without any control run, every answer ends with the method hint only.",
   "method_hint": "Have you tried the control mouse?",
@@ -22,11 +22,46 @@
       "id": "q_freeze",
       "text": "Why did the mouse freeze?",
       "answers": [
-        { "key": "no_test", "text": "You have not fired the light yet. Pick a group, fire it, then ask me again." },
-        { "key": "froze_direct", "text": "The mouse froze because you lit {lit}. {lit} triggers the freezing behaviour (in a real brain this passes through several areas): {path}. {control_tail}" },
-        { "key": "froze_chain", "text": "The mouse froze because you lit {lit}. The signal travelled {path}, and the last group in that chain triggers freezing." },
-        { "key": "blocked_control", "text": "The control mouse did not freeze. The route {path_if_learned} only passes the signal on when a fear was learned, and this mouse never learned fear. The light alone is not enough." },
-        { "key": "no_route", "text": "The mouse did not freeze. No route leads from {lit} to freezing. It made the mouse show: {behaviour}." }
+        {
+          "key": "no_test",
+          "text": "You have not fired the light yet. Pick a group, fire it, then ask me again."
+        },
+        {
+          "key": "froze_direct",
+          "text": "The mouse froze because you lit {lit}. {lit} triggers the freezing behaviour (in a real brain this passes through several areas): {path}. {control_tail}"
+        },
+        {
+          "key": "froze_chain",
+          "text": "The mouse froze because you lit {lit}. The signal travelled {path}, and the last group in that chain triggers freezing."
+        },
+        {
+          "key": "blocked_control",
+          "text": "The control mouse did not freeze. The route {path_if_learned} only passes the signal on when a fear was learned, and this mouse never learned fear. The light alone is not enough."
+        },
+        {
+          "key": "no_route",
+          "text": "The mouse did not freeze. No route leads from {lit} to freezing. It made the mouse show: {behaviour}."
+        },
+        {
+          "key": "tone_froze",
+          "text": "The mouse froze to the tone. The tone excites the sound-sensing cells, and in a mouse that learned fear the signal recalls the memory and travels on: {path}."
+        },
+        {
+          "key": "tone_control",
+          "text": "The control mouse heard the tone but did not freeze. It never learned fear, so the tone has no memory to recall. It showed: {behaviour}."
+        },
+        {
+          "key": "amber_blocked",
+          "text": "The amber light kept {lit} silent. The signal reached it but could not go on, so the freezing to the tone did not happen: {path}."
+        },
+        {
+          "key": "amber_nothing",
+          "text": "The amber light on {lit} changed nothing: the mouse showed {behaviour}. Either the tone was off (there was nothing to stop), or these cells are not on the route the tone's signal takes."
+        },
+        {
+          "key": "mixed",
+          "text": "You used blue light and the tone together on {lit}. Both can drive the cells, so this test cannot tell you which one caused the result: {path}."
+        }
       ],
       "control_tail": {
         "done": "You also tried it on the control mouse, so you can compare the two results.",
@@ -37,41 +72,102 @@
       "id": "q_control",
       "text": "Why do we need the control mouse?",
       "answers": [
-        { "key": "base", "text": "The control mouse never learned fear. If the same light freezes both mice, the light and the cells after it cause the freezing by themselves. If only the mouse that learned fear freezes, the freezing depends on the memory. Without the control you cannot tell these apart." },
-        { "key": "control_done", "text": "In your control test of {lit}, the control mouse {control_result}." },
-        { "key": "control_missing", "text": "You have not run the control for {lit} yet." }
+        {
+          "key": "base",
+          "text": "The control mouse never learned fear. If the same light freezes both mice, the light and the cells after it cause the freezing by themselves. If only the mouse that learned fear freezes, the freezing depends on the memory. Without the control you cannot tell these apart."
+        },
+        {
+          "key": "control_done",
+          "text": "In your control test of {lit}, the control mouse {control_result}."
+        },
+        {
+          "key": "control_missing",
+          "text": "You have not run the control for {lit} yet."
+        }
       ]
     },
     {
       "id": "q_light",
       "text": "What does the blue light actually do?",
       "answers": [
-        { "key": "base", "text": "Blue light activates ChR2. ChR2 is a channel in the cell membrane. When blue light opens it, positive ions flow into the cell and the cell fires a nerve signal, a spike. Path: {path}." }
+        {
+          "key": "base",
+          "text": "Blue light activates ChR2. ChR2 is a channel in the cell membrane. When blue light opens it, positive ions flow into the cell and the cell fires a nerve signal, a spike. Path: {path}."
+        }
       ]
     },
     {
       "id": "q_chr2",
       "text": "Where does ChR2 come from?",
       "answers": [
-        { "key": "base", "text": "ChR2 comes from {organism}, a green alga, where it helps the alga sense light. {discoverers} showed that it is a channel opened by light. In this experiment it was added to the mouse's nerve cells." }
+        {
+          "key": "base",
+          "text": "ChR2 comes from {organism}, a green alga, where it helps the alga sense light. {discoverers} showed that it is a channel opened by light. In this experiment it was added to the mouse's nerve cells."
+        }
       ]
     },
     {
       "id": "q_where",
       "text": "Where does the signal go from the group I lit?",
       "answers": [
-        { "key": "no_test", "text": "You have not fired the light yet. Pick a group, fire it, then ask me again." },
-        { "key": "reach", "text": "From {lit} the signal can reach: {reach}." },
-        { "key": "reach_none", "text": "From {lit} the signal goes nowhere else in this circuit." },
-        { "key": "closed_route", "text": "With the control mouse, one route is closed: it only passes the signal when a fear was learned." },
-        { "key": "weak_route", "text": "The signal from {lit} also reaches {weak_reach}, but it is too weak on its own to make that group fire." }
+        {
+          "key": "no_test",
+          "text": "You have not fired the light yet. Pick a group, fire it, then ask me again."
+        },
+        {
+          "key": "reach",
+          "text": "From {lit} the signal can reach: {reach}."
+        },
+        {
+          "key": "reach_none",
+          "text": "From {lit} the signal goes nowhere else in this circuit."
+        },
+        {
+          "key": "closed_route",
+          "text": "With the control mouse, one route is closed: it only passes the signal when a fear was learned."
+        },
+        {
+          "key": "weak_route",
+          "text": "The signal from {lit} also reaches {weak_reach}, but it is too weak on its own to make that group fire."
+        }
       ]
     },
     {
       "id": "q_2005",
       "text": "What did Deisseroth show in 2005?",
       "answers": [
-        { "key": "base", "text": "{scientist}'s team put ChR2 into mammalian nerve cells. Each short blue-light pulse made one spike, even at 20 to 30 pulses per second. You saw the same in Scene 1." }
+        {
+          "key": "base",
+          "text": "{scientist}'s team put ChR2 into mammalian nerve cells. Each short blue-light pulse made one spike, even at 20 to 30 pulses per second. You saw the same in Scene 1."
+        }
+      ]
+    },
+    {
+      "id": "q_amber",
+      "text": "What does the amber light show?",
+      "answers": [
+        {
+          "key": "locked",
+          "text": "The amber silencing light comes with Stage B. First run one blue test and its control, then press Start Stage B."
+        },
+        {
+          "key": "base",
+          "text": "The amber light is a simplified silencing light: while it shines on a group, those cells cannot fire. If freezing to the tone stops, those cells were needed for freezing to the tone. If nothing changes, they were not needed for that. Compare it with the tone alone. (Real optogenetics has light-driven inhibitors.)"
+        }
+      ]
+    },
+    {
+      "id": "q_tone",
+      "text": "What does the tone do?",
+      "answers": [
+        {
+          "key": "locked",
+          "text": "The warning tone comes with Stage B. First run one blue test and its control, then press Start Stage B."
+        },
+        {
+          "key": "base",
+          "text": "The warning tone excites the sound-sensing cells. A mouse that learned fear links the tone to the scare, so its fear memory is recalled and it freezes. The control mouse hears the tone too but has no memory to recall. The tone alone is the baseline for the amber test."
+        }
       ]
     }
   ]

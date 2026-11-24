@@ -196,12 +196,25 @@ namespace LightSwitch
         public IEnumerator PlayRun(TestResult r, Action onBehaviour)
         {
             ClearHighlight();
-            nodes[r.groupId].Glow(palette.blueLight * 2.5f, 1f);          // blue light on the chosen group
+            // the light on the chosen group: blue = switch on, amber = keep silent (softer, steady glow, never a strobe)
+            if (r.light == LightMode.Blue && r.groupId != null) nodes[r.groupId].Glow(palette.blueLight * 2.5f, 1f);
+            if (r.light == LightMode.Amber && r.groupId != null) nodes[r.groupId].Glow(palette.silenceAmber * 1.1f, 1f);
+            if (r.tone) foreach (var e in model.Kg.Out(CausalLabModel.ToneNode, "drives"))
+                if (nodes.TryGetValue(e.to, out var toneNode) && !(r.light == LightMode.Amber && r.groupId == e.to)) toneNode.Glow(palette.tone * 1.1f, 1f);
             yield return new WaitForSeconds(0.9f);
 
-            var depth = new Dictionary<string, int> { { r.groupId, 0 } };
-            foreach (var e in r.strongEdges)
-                if (depth.ContainsKey(e.from) && !depth.ContainsKey(e.to)) depth[e.to] = depth[e.from] + 1;
+            // depth = steps from a starting group (groups that nothing strong leads into)
+            var depth = new Dictionary<string, int>();
+            foreach (var g in r.litGroups) depth[g] = -1;
+            foreach (var e in r.strongEdges) if (depth.ContainsKey(e.to)) depth[e.to] = -2;     // reached from another group
+            var queue = new Queue<string>();
+            foreach (var g in new List<string>(depth.Keys)) if (depth[g] == -1) { depth[g] = 0; queue.Enqueue(g); }
+            while (queue.Count > 0)
+            {
+                string cur = queue.Dequeue();
+                foreach (var e in r.strongEdges)
+                    if (e.from == cur && depth.TryGetValue(e.to, out int dt) && dt == -2) { depth[e.to] = depth[cur] + 1; queue.Enqueue(e.to); }
+            }
             int maxDepth = 0; foreach (var d in depth.Values) maxDepth = Mathf.Max(maxDepth, d);
 
             for (int d = 0; d <= maxDepth; d++)
@@ -209,6 +222,7 @@ namespace LightSwitch
                 foreach (var e in r.strongEdges) if (depth.TryGetValue(e.from, out int df) && df == d) StartCoroutine(Pulse(e, 0.9f, 1f, PulseKind.Full));
                 foreach (var e in r.weakEdges) if (depth.TryGetValue(e.from, out int df) && df == d) StartCoroutine(Pulse(e, 0.9f, 0.75f, PulseKind.Fade));
                 foreach (var e in r.closedEdges) if (depth.TryGetValue(e.from, out int df) && df == d) StartCoroutine(Pulse(e, 0.9f, 0.45f, PulseKind.Stop));
+                foreach (var e in r.blockedEdges) if (depth.TryGetValue(e.from, out int df) && df == d) StartCoroutine(Pulse(e, 0.9f, 0.9f, PulseKind.Stop));
                 yield return new WaitForSeconds(0.95f);
                 foreach (var e in r.strongEdges)
                     if (depth.TryGetValue(e.from, out int df) && df == d) nodes[e.to].Glow(palette.cyan * 1.6f, 1f);

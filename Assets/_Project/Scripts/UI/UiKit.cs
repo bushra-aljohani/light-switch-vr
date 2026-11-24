@@ -16,7 +16,7 @@ namespace LightSwitch
             var btn = go.GetComponent<Button>();
             var c = btn.colors;
             c.highlightedColor = new Color(0.5f, 0.9f, 1f); c.pressedColor = new Color(0.3f, 0.6f, 0.9f);
-            c.disabledColor = new Color(0.25f, 0.3f, 0.35f, 0.7f);
+            c.disabledColor = new Color(0.55f, 0.6f, 0.65f, 1f);
             btn.colors = c;
             if (onClick != null) btn.onClick.AddListener(onClick);
 

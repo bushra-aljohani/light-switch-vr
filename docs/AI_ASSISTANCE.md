@@ -79,3 +79,9 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 ## Phase 5 (Gate)
 - **Claude Code:** wrote all Gate scripts, the builder, sounds and the particle setup; captured and checked screenshots; tested keys with injected input.
 - **Bushra:** approved the phase; still to do: hand play (T-088), headset check.
+
+
+## Causal Lab upgrade: necessity vs sufficiency
+- **Claude Code:** proposed the circuit rules, claim options, every diagnosis rule and its text for Bushra's approval; then wrote the model, diagnosis, log, UI, partner changes, kg.json update, Demo Mode, 26 automated checks and the docs.
+- **Bushra:** decided the two-stage design, the context-specific wording ("necessary for freezing to the tone"), the "Neither" option, 3 attempts with a walkthrough, budget 8, confirmed the four papers, and set the ethics condition for the log.
+- **Not verified by Claude Code:** DOIs and page ranges of the four papers (written from memory); real hand play; headset layout.

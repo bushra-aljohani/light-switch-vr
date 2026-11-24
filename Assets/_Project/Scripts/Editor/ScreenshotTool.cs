@@ -49,6 +49,8 @@ namespace LightSwitch.EditorTools
         public static bool Capture(string path, out string message, Camera camera = null)
         {
             var cam = camera != null ? camera : FindCamera();
+            // The first frames of Play mode can show start-up artefacts (default ray lines before the rig has updated): wait a moment.
+            if (Application.isPlaying && Time.frameCount < 90) { message = "Play mode just started: wait a few seconds, then capture again."; return false; }
             if (cam == null) { message = "No enabled camera found in the open scene."; return false; }
 
             var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
