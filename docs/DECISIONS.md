@@ -373,3 +373,9 @@ Format: **Decision**, reason, alternatives considered.
 - **Reason:** Bushra's hand test: Q, W, S, E moved the player instead of predicting. Space and R were also clashing (quick action, reset). The simulator's own keys cannot be rebound without editing the sample, which is off limits.
 - **Alternatives:** Pausing simulator movement while Demo Mode keys are active (the simulator would need changes and would stop moving the player at the wrong times); keeping the letters and telling the user not to move (bad usability).
 - **Rule for later scenes:** pick Demo Mode keys only from `B F G I J K L M N O P T U`, digits `1`-`8`, `Enter`, `F1`-`F12`.
+
+## D-068 Algae: steering toward the light, no light target (Phase 7)
+- **Decision:** `AlgaeSwarm` reads the wand's `IsLightOn`, tip and forward directly. Algae inside a 22-degree cone swim toward the tip and hover 0.5 m from it. No colliders and no `ILightTarget`, so the beam is not blocked and the wand code did not change.
+- **Reason:** the wand is made for single targets; the swarm needs a cone test for each cell. Simple and cheap on Quest. 18 algae keep draw calls near 85 (24 gave up to 134, too close to 150).
+- **Alternatives:** an `ILightTarget` per alga (24 spherecasts hits, more code); particles (cannot turn toward a light); merging the 4 meshes of the prefab (later, if more algae are wanted).
+- **Honesty note:** speeds and cone are made up for clarity. Real algae sense light with an eyespot where channelrhodopsins sit; labelled "simplified educational model" in the panel.

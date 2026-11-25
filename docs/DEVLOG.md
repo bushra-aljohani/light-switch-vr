@@ -381,3 +381,15 @@ Screenshots (in `docs/screenshots/`): `phase5c_lab_wide.png`, `phase5c_lab_wide_
 **Open:** T-116, T-121.
 
 Screenshot: `phase5d_lab_claim_hint.png`.
+
+## 2026-11-25 - Gate performance, Phase 7 Algae (Hegemann)
+
+**What I did**
+- T-089: measured the Gate in Play mode (`UnityStats`): max 44 draw calls, 22k triangles, 6-9 ms per frame (PC Editor). T-087 closed by Bushra on the evidence of T-111.
+- Phase 7: new scene "Algae". 18 algae (existing `Algae.prefab`) swim at random in a box 2.2 m in front of the player. While the wand's light is on, algae inside a 22-degree cone around the beam turn and swim toward the wand tip, then hover facing it. Light off: they wander again. Status panel: "Algae in the beam: n of 18".
+- New files: `Scripts/Algae/AlgaeSwarm.cs`, `Scripts/Algae/AlgaeDemoMode.cs`, builder `Build > Algae Scene` in `SceneBuilders.cs`, scene `Scenes/Algae.unity` (added to Build Settings).
+- Demo Mode keys: `L` light, `K` light aimed away, `F4` scatter, `P` 60-second autoplay (random swimming, light left, sweep right, off, aimed away, on).
+
+**Problems:** the first version had 24 algae and 105-134 draw calls (4 meshes each, close to the 150 budget); cut to 18 (about 85). Algae first left the beam once they reached the wand tip; now they hover at 0.5 m.
+
+**Open:** T-122 to T-125 (see TESTING.md). Screenshot: `phase7_algae_light_on.png`.

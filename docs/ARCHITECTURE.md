@@ -9,7 +9,9 @@ Updated each phase. Current state: **Phase 4 built (Causal Lab + offline partner
 | ModelPreview | `Assets/_Project/Scenes/ModelPreview.unity` | Built. Foundation environment plus the four hero models. Not in Build Settings. |
 | Neuron | `Assets/_Project/Scenes/Neuron.unity` | Built (Phase 3). Wand, dial, spikes along the axon, live trace. |
 | CausalLab | `Assets/_Project/Scenes/CausalLab.unity` | Built (Phase 4). Six groups, behaviour monitor, 5 tests, control, results, offline partner. |
-| Gate, Algae, Hub | — | Planned (Phases 5-7). |
+| Gate | Phase 5 | Done. |
+| Algae | Phase 7 | Built, see below. |
+| Hub | — | Planned (Phase 6). |
 
 ## Main scripts (`Assets/_Project/Scripts/`)
 | Script | Role |
@@ -170,3 +172,14 @@ flowchart LR
     Demo[CausalLabDemoMode] --> Ctl
 ```
 `Simulate(group, light, tone, learned)` is pure: the same function runs the tests and computes the ground truth for the diagnosis and the walkthrough.
+
+## Scene "Algae" (Phase 7)
+```mermaid
+graph LR
+    Wand[LightWand] -- IsLightOn, Tip, forward --> Swarm[AlgaeSwarm]
+    Swarm -- spawns 18 --> Prefab[Algae.prefab]
+    Swarm -- count in beam --> Status[Status Panel]
+    Demo[AlgaeDemoMode] --> Wand
+    Demo --> Swarm
+```
+`AlgaeSwarm` moves each alga: random wandering inside a box, or swimming toward the wand tip if it is inside the beam cone. Scripts in `Assets/_Project/Scripts/Algae/`; builder: Tools > Light Switch > Build > Algae Scene.

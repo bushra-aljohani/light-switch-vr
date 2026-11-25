@@ -96,3 +96,8 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 - **Claude Code:** read the simulator's bindings, remapped every Demo Mode key in three scenes, added the claim form hint, tested with injected keys, updated hints and docs.
 - **Bushra:** found the clash in her hand test and asked for the remap and the hint.
 - **Not verified by Claude Code:** the hand feel of the new keys (T-121); the T-116 manual result (message incomplete).
+
+## Gate numbers and Phase 7 Algae (2026-11-25)
+- **Claude Code:** measured the Gate (T-089), wrote `AlgaeSwarm`, `AlgaeDemoMode` and the scene builder, built the scene, tested it with script-driven autoplay, took a screenshot, cut the swarm from 24 to 18 for draw calls, updated docs.
+- **Bushra:** agreed to close T-087, pointed Claude Code to the Unity CLI and the right project.
+- **Not verified by Claude Code:** hand play and look in the headset (T-125); Quest fps.

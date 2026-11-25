@@ -322,6 +322,58 @@ namespace LightSwitch.EditorTools
             Debug.Log("[Light Switch] Gate scene built.");
         }
 
+        [MenuItem("Tools/Light Switch/Build/Algae Scene")]
+        public static void BuildAlgaeScene()
+        {
+            if (Application.isPlaying) { Debug.LogError("[Light Switch] Stop Play mode before building."); return; }
+            var pal = Pal;
+            var scene = StartFromFoundation("Algae");
+
+            var wandGo = Place("LightWand", new Vector3(0.1f, 1.32f, 0.8f), Vector3.zero, 1f, scene);
+
+            var swarmGo = new GameObject("Algae Swarm");
+            swarmGo.transform.position = new Vector3(0f, 1.65f, 2.2f);
+            var swarm = swarmGo.AddComponent<AlgaeSwarm>();
+            SetRef(swarm, "algaePrefab", AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "Algae.prefab"));
+            SetRef(swarm, "wand", wandGo.GetComponent<LightWand>());
+
+            // ----- instruction panel
+            var info = Place("InfoPanel", Arc(-28f, 1.5f, 1.0f), new Vector3(0, -28, 0), PanelScale, scene);
+            info.name = "Instructions Panel";
+            SetPanelHeight(info, 560f);
+            var infoPanel = info.GetComponent<InfoPanel>();
+            infoPanel.SetFontSizes(60f, 48f, 32f, 22f);
+            infoPanel.SetContent("Algae  |  Hegemann",
+                "<b>1</b>  Grab the wand (grip).\n" +
+                "<b>2</b>  Hold the trigger, aim at the algae.\n" +
+                "<b>3</b>  Algae in the beam swim toward the light.\n" +
+                "<b>4</b>  Light off: they drift apart.");
+            infoPanel.SetFooter("Algae sense light with an eyespot (Hegemann), simplified educational model");
+
+            // ----- status panel
+            var st = Place("InfoPanel", Arc(28f, 1.5f, 1.0f), new Vector3(0, 28, 0), PanelScale, scene);
+            st.name = "Status Panel";
+            SetPanelHeight(st, 560f);
+            var stPanel = st.GetComponent<InfoPanel>();
+            stPanel.SetFontSizes(60f, 48f, 32f, 24f);
+            stPanel.SetContent("Phototaxis", "");
+            SetRef(swarm, "statusText", stPanel.Body);
+
+            var demoGo = new GameObject("Algae Demo Mode");
+            var demo = demoGo.AddComponent<AlgaeDemoMode>();
+            SetRef(demo, "wand", wandGo.GetComponent<LightWand>());
+            SetRef(demo, "swarm", swarm);
+            var rig = Object.FindAnyObjectByType<Unity.XR.CoreUtils.XROrigin>();
+            SetRef(demo, "cameraRig", rig != null ? rig.transform : null);
+
+            EditorSceneManager.SaveScene(scene);
+            string path = ScenesDir + "Algae.unity";
+            var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            if (!list.Exists(s => s.path == path)) list.Add(new EditorBuildSettingsScene(path, true));
+            EditorBuildSettings.scenes = list.ToArray();
+            Debug.Log("[Light Switch] Algae scene built.");
+        }
+
         // ------------------------------------------------------------------ small UI helpers
         static Button NewButton(RectTransform parent, string name, string text, Palette pal, float fontSize = 40f)
         {

@@ -176,9 +176,9 @@ Performance (Causal Lab, Editor): not measured separately yet. Content: 6 groups
 | T-084 | Press SPACE again | Channel closes, current 0 | open 0.00, current 0.00 after 1.5 s | Pass (Editor) |
 | T-085 | Press P | Autoplay runs, light switches on at about 3 s | Autoplay running, light on, channel open at 10.7 s | Pass (start only; full 60 s not watched) |
 | T-086 | Console after Gate build and play | No new errors | No new errors from Gate code; the 2 older XRI `KeyNotFoundException` entries (scene unload, known) remain in the buffer | Pass |
-| T-087 | Neuron scene still works after the `ILightTarget` change | Spikes as before | Compiles; not re-played this phase | **OPEN** |
+| T-087 | Neuron scene still works after the `ILightTarget` change | Spikes as before | Compiles; not re-played this phase. Closed 2026-11-25 on Bushra's say-so, based on T-111 (script-driven Neuron autoplay: spikes, 0 missed pulses) | Pass (closed by Bushra, evidence T-111) |
 | T-088 | Hand play with real/simulated controllers: grab wand, trigger on channel; hear clunk and ion ticks; feel haptics | Works | Not yet | **OPEN (Bushra)** |
-| T-089 | Performance in Gate (draw calls, triangles, fps) | 150 draw calls, 500k tris | Not measured | **OPEN** |
+| T-089 | Performance in Gate (draw calls, triangles, fps) | 150 draw calls, 500k tris | 2026-11-25, Editor on PC, Gate autoplay, `UnityStats`: idle first frame 44 draw calls / 22.3k tris / 26 set-pass; autoplay (light on, ions streaming) 22-24 draw calls / 5.9-6.3k tris; frame time 6-9 ms (Editor, PC, not Quest). Stats may include the Scene view in the first sample. Quest fps still unmeasured (T-050/T-070) | Pass for draw calls and triangles (PC Editor); Quest fps open |
 
 | T-090 | Neuron scene, light off and on, fresh Play sessions | No floating grey shape over the trace panel | Not reproduced in 3 sessions of the Neuron scene. **Cause of the grey shape found (2026-11-24, see D-066):** the simulated controller body and its white ray follow the mouse pointer (point-and-click mode) and are drawn very close to the camera; reproduced in the Causal Lab during autoplay (`phase5c_ray_ribbon_cause.png`). Fixed for recording and testing by F3 and by autoplay hiding the hands | Pass (cause found; whether the Neuron shape was the same event is not proven) |
 | T-091 | Causal Lab: correct group + control + submit | Results panel alone in clear space | `phase4_lab_results.png`: only the results panel; Restart restores circuit and panels (checked by script) | Pass (Editor) |
@@ -230,3 +230,8 @@ Screenshots by Claude Code at 1920x1080 and at 960x540 (small Game view); no per
 | T-121 | Hand test of the new keys and the claim form hint | Natural to use | Not yet | **OPEN (Bushra)** |
 
 T-116 (manual check by Bushra): she selected "Both" with the mouse and reported that the result showed "[Both / something else]". The message was cut off, so what exactly appeared is not recorded. **OPEN: please send the exact text and, if you can, `LightSwitchLogs/lab_*.json` (it lists the claim, role, rule and time).** Note: earlier tests T-044 to T-049, T-064, T-083, T-084 used the old keys (SPACE, R); the behaviour is unchanged, only the keys.
+
+| T-122 | Algae scene builds with no console errors | No errors | Built from the menu, 0 new errors | Pass |
+| T-123 | Algae autoplay: light on, algae in the beam swim toward the wand | "Algae in the beam" rises above 0 while light is on | 5-8 of 24 in the beam during light phases, 0 when off or aimed away (script-driven; sampling was uneven because the Editor was unfocused) | Pass (script-driven) |
+| T-124 | Algae performance | 150 draw calls, 500k tris | 24 algae: 105-134 draw calls, 35-49k tris. After the cut to 18: 85 draw calls, 24.8k tris, 6-9 ms (PC Editor) | Pass (PC Editor); Quest fps open |
+| T-125 | Hand play in the Algae scene (grab wand, aim, watch algae follow; read the panels) | Natural, readable | Not yet | **OPEN (Bushra)** |
