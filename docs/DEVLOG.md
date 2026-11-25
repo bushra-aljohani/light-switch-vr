@@ -393,3 +393,7 @@ Screenshot: `phase5d_lab_claim_hint.png`.
 **Problems:** the first version had 24 algae and 105-134 draw calls (4 meshes each, close to the 150 budget); cut to 18 (about 85). Algae first left the beam once they reached the wand tip; now they hover at 0.5 m.
 
 **Open:** T-122 to T-125 (see TESTING.md). Screenshot: `phase7_algae_light_on.png`.
+
+## 2026-11-26 - Presentation screenshots (Causal Lab)
+Hands hidden (F3), hint hidden (F1), seed 12345. Files in `docs/screenshots/`: `pres_lab_stageA.png` (blue on F, learned mouse froze, control mouse did not), `pres_lab_stageB.png` (amber + tone, "was alert", "Amber stopped the signal"), `pres_lab_claim.png` (claim form with the yellow guiding question, Controls view), `pres_lab_success.png` (success text in full, Results view). Stage B shot: the control mouse caption still says "F blue: nothing happened" (its last test). The success shot shows Wrong 1 because the claim shot needed one incomplete claim first.
+
