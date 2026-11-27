@@ -7,7 +7,7 @@ namespace LightSwitch
 {
     /// <summary>
     /// Demo Mode for scene "Causal Lab" (Editor / desktop only).
-    ///   1-6 = choose Group A-F     J / K = predict freeze / no freeze     F = fire     M = switch mouse (learned / control)
+    ///   1-4 = choose Group A-D     J / K = predict freeze / no freeze     F = fire     M = switch mouse (learned / control)
     ///   B / N / L = blue / amber / no light     O = tone on/off     G = go to Stage B     ENTER = open the claim form
     ///   T = ask the next partner question     F4 = restart (letters shuffled)     P = 60-second autoplay     F1 = hide / show the hint
     /// None of these keys is used by the XR Interaction Simulator (it uses W A S D Q E, Z X C V, R, Space, ...).
@@ -18,8 +18,8 @@ namespace LightSwitch
         [SerializeField] CausalLabController lab;
 
         int questionIndex;
-        static readonly Key[] DigitKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6 };
-        static readonly string[] Letters = { "A", "B", "C", "D", "E", "F" };
+        static readonly Key[] DigitKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4 };
+        static readonly string[] Letters = { "A", "B", "C", "D" };
 
         // F2 cycles these views. Close views make the text readable in a small Game view; autoplay starts in "Circuit".
         protected override CamView[] Views => new[]
@@ -32,16 +32,24 @@ namespace LightSwitch
         };
 
         protected override string HintText =>
-            "DEMO MODE   1-6 group   J/K predict   F fire   M mouse   B/N/L blue/amber/none   O tone   G stage B   ENTER claim   T question   F4 restart   P autoplay";
+            "DEMO MODE   1-4 group   J/K predict   F fire   M mouse   B/N/L blue/amber/none   O tone   G stage B   U wand   ENTER claim   T question   F4 restart   P autoplay";
 
         protected override void OnKey(Keyboard kb)
         {
             if (lab == null) return;
+            if (lab.StartVisible)
+            {
+                if (kb.enterKey.wasPressedThisFrame || kb.fKey.wasPressedThisFrame || kb.jKey.wasPressedThisFrame || kb.kKey.wasPressedThisFrame
+                    || kb.digit1Key.wasPressedThisFrame || kb.digit2Key.wasPressedThisFrame || kb.digit3Key.wasPressedThisFrame || kb.digit4Key.wasPressedThisFrame)
+                    lab.BeginLab();
+                else return;
+            }
             for (int i = 0; i < DigitKeys.Length; i++)
                 if (kb[DigitKeys[i]].wasPressedThisFrame) lab.SelectGroup(lab.Model.IdOfLetter(Letters[i]));
             if (kb.jKey.wasPressedThisFrame) lab.SetPrediction(true);
             if (kb.kKey.wasPressedThisFrame) lab.SetPrediction(false);
             if (kb.fKey.wasPressedThisFrame) lab.FireNow();
+            if (kb.uKey.wasPressedThisFrame) lab.WandFire();
             if (kb.mKey.wasPressedThisFrame) lab.ToggleMouse();
             if (kb.bKey.wasPressedThisFrame) lab.SetLight(LightMode.Blue);
             if (kb.nKey.wasPressedThisFrame) lab.SetLight(LightMode.Amber);
@@ -65,7 +73,7 @@ namespace LightSwitch
             while (lab.Busy && AutoplayTime < end) yield return Wait(0.1f);
         }
 
-        IEnumerator Run(string group, LightMode light, bool tone, bool control, bool predictFreeze)
+        IEnumerator Run(string group, LightMode light, bool tone, bool control, bool predictFreeze, bool useWand = false)
         {
             lab.SetControlMouse(control);
             lab.SetLight(light);
@@ -73,7 +81,7 @@ namespace LightSwitch
             if (group != null) lab.SelectGroup(group);
             lab.SetPrediction(predictFreeze);
             yield return Wait(0.8f);
-            lab.FireNow();
+            if (useWand) lab.WandFire(); else lab.FireNow();
             yield return WaitIdle();
         }
 
@@ -82,10 +90,10 @@ namespace LightSwitch
         protected override IEnumerator Autoplay()
         {
             if (lab == null) yield break;
-            lab.Restart(12345);                                   // same letters every recording
+            lab.Restart(12345);                                   // same letters every recording (this also leaves the start screen)
             yield return Wait(1.5f);
 
-            yield return Run("grp_memory", LightMode.Blue, false, false, true);     // learned mouse freezes
+            yield return Run("grp_memory", LightMode.Blue, false, false, true, true);   // learned mouse freezes (fired with the wand)
             yield return Run("grp_memory", LightMode.Blue, false, true, false);     // control mouse: no freezing
             lab.EnterStageB(); yield return Wait(1f);
             yield return Run(null, LightMode.None, true, false, true);              // tone alone: learned mouse freezes

@@ -379,3 +379,32 @@ Format: **Decision**, reason, alternatives considered.
 - **Reason:** the wand is made for single targets; the swarm needs a cone test for each cell. Simple and cheap on Quest. 18 algae keep draw calls near 85 (24 gave up to 134, too close to 150).
 - **Alternatives:** an `ILightTarget` per alga (24 spherecasts hits, more code); particles (cannot turn toward a light); merging the 4 meshes of the prefab (later, if more algae are wanted).
 - **Honesty note:** speeds and cone are made up for clarity. Real algae sense light with an eyespot where channelrhodopsins sit; labelled "simplified educational model" in the panel.
+
+## D-069 Guided mode (Causal Lab)
+- **Decision:** one instruction of at most 12 words, derived from the model state; the next button pulses yellow, the others are dimmed but stay clickable; "Guided: ON/OFF" toggle; reset to ON at every start; toggling is logged.
+- **Reason:** a first-time user found too many buttons and too much text at once. Deriving the step from the state means the guide can never be wrong after the learner skips ahead.
+- **Alternatives:** a fixed tutorial script (breaks when the learner does things in another order); locking the other buttons (rejected by Bushra: they must stay clickable).
+
+## D-070 Claim form in three screens, `Diagnosis.Screen`
+- **Decision:** three screens, one question each; the first answer moves on; the yellow question shows only on its own screen. R1b belongs to screen 2; R4, R5, R6, R14 to screen 3; all others to screen 1. Earlier answers stay marked after a wrong claim.
+- **Reason:** fewer choices at once; the feedback sits next to the thing it is about. `Screen` is display only: the rules and their texts did not change (checked by `RuleCheck`, T-132).
+
+## D-071 Four groups
+- **Decision:** Hearing, Fear memory, Freeze command, Walking. Place and Reward removed. Walking stays unconnected as the "not involved" distractor. Budget stays 8 tests.
+- **Reason:** simpler circuit, same logic. Every rule still has a group that triggers it (R4 by the Freeze command, R5 by Hearing, R6 by Walking). The `kg.json` note for `grp_sound -> grp_memory` no longer names a letter.
+- **Alternatives:** keep six groups (too much for a first-time user); remove Walking (loses the "not involved" case).
+
+## D-072 Wand aiming reuses `LightWand` and `ILightTarget`
+- **Decision:** `GroupNode` is an `ILightTarget`. A beam that starts to hit a group selects and fires (one test per aim). FIRE and clicking still work. The wand glows amber for the amber light.
+- **Reason:** a second way to act that is not pointing, with no new input code. Blue is reserved for activation, so the silencing light must not look blue.
+- **Alternatives:** firing on trigger release; a new interactor. Both are more code for the same effect.
+
+## D-073 Start screen instead of a hub
+- **Decision:** the Lab opens with a start screen (goal, Start, optional Neuron warm-up). The Neuron has a "Back to Causal Lab" button. No score, no progress board.
+- **Reason:** Bushra cancelled the hub to keep the project small before the feature freeze.
+
+## D-074 AI partner through OpenRouter
+- **Decision:** `OpenRouterLabPartner` wraps the offline partner. R1-R14 stay the only judge. The LLM only answers partner questions and rewrites the scaffold question. Facts sent: `GroundingFacts.Build` (never hidden roles, never edge notes) plus the test results. The system prompt says: answer only from the facts, never reveal the claim, two sentences at most, otherwise "I can't answer that from the lab facts". The reply is cut to two sentences and rejected (offline answer used) if it contains a forbidden phrase or one sentence that names a group together with memory or storing. Key from `OPENROUTER_API_KEY` or a file in the user profile, never in the project. 8 s timeout for answers, 4 s for the rewrite. The highlighted path, the hint and the fallback text always come from the offline partner. Quest builds have no environment variable and stay offline (accepted by Bushra).
+- **Reason:** Bushra's requirement. Keeping the offline partner as the base means the demo never depends on the network.
+- **Model options (a one-line swap via `llmModel` or `OPENROUTER_MODEL`):** `openai/gpt-4o-mini` (default, chosen by Bushra), `deepseek/deepseek-chat`, `moonshotai/kimi-k2`. IDs and prices still to be checked on openrouter.ai before use.
+- **Privacy:** no seed, no user data and no identifiers are sent. The log stays local and anonymous. Learner-typed questions would go to a third party when AI mode is on (the panel has preset questions only today). Use with real students still needs ethics approval and consent first.

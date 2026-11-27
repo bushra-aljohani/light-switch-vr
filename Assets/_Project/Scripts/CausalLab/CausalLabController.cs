@@ -20,42 +20,92 @@ namespace LightSwitch
         [SerializeField] TextAsset presetsJson;
         [SerializeField] Palette palette;
         [SerializeField] CircuitView circuit;
+        [SerializeField] string llmModel = OpenRouterLabPartner.DefaultModel;     // OpenRouter model id (the environment variable OPENROUTER_MODEL overrides it)
+        [SerializeField] LightWand wand;                 // optional: aim it at a group to choose and fire
 
         public const string TeachingNote = "Simplified teaching model inspired by real research, not a map of a real brain";
         // one short instruction line per stage
         const string StageALine = "Blue light, then the control mouse.";
         const string StageBLine = "Play the tone. Silence a group with amber.";
+        static readonly string[] ClaimQuestions = { "What can you conclude?", "Was a control needed?", "What is this group's role?" };
 
         public CausalLabModel Model { get; private set; }
         public ILabPartner Partner { get; private set; }
         public bool Busy { get; private set; }
         public string LastAnswerText { get; private set; }
         public string LastFeedback { get; private set; }
+        /// <summary>Guided mode: one short instruction at a time, the next button highlighted. ON at every start.</summary>
+        public bool Guided => guided;
+        /// <summary>The current guided instruction (empty when guided mode is off or the lab is finished).</summary>
+        public string GuideText { get; private set; } = "";
+        /// <summary>Claim form screen: 1 conclusion, 2 control, 3 role.</summary>
+        public int ClaimScreen => claimScreen;
 
         InfoPanel controlPanel, partnerPanel, resultsPanel, claimPanel;
         Button predictFreezeBtn, predictNoBtn, blueBtn, amberBtn, noLightBtn, toneBtn, switchBtn, fireBtn, stageBBtn, claimBtn;
         Button[] claimBtns, ctlBtns, roleBtns;
-        Button submitClaimBtn;
+        Button submitClaimBtn, claimBackBtn, guidedBtn;
+        RectTransform[] claimScreenRows;           // [0] screen 1 grid, [1] screen 2, [2] screen 3
+        RectTransform claimExtraRow;               // fifth answer of screen 1
+        Button[] guideButtons;
+        readonly System.Collections.Generic.HashSet<Button> guideHi = new System.Collections.Generic.HashSet<Button>();
+        bool guided = true;
+        int claimScreen = 1, feedbackScreen = 1;
         ClaimKind chosenClaim = ClaimKind.Both; bool claimChosen;
         bool chosenControl = true; bool controlChosen;
         RoleKind chosenRole = RoleKind.Memory; bool roleChosen;
-        string message = "Click a group to choose it.";
+        string message = "";
         PartnerAnswer lastAnswer;
         AudioClip toneClip;
         bool claimOpen;
 
         static readonly Color Normal = new Color(0.08f, 0.2f, 0.32f, 1f);
         static readonly Color Chosen = new Color(0.1f, 0.5f, 0.6f, 1f);
+        static readonly Color GuideA = new Color(1f, 0.82f, 0.29f, 1f), GuideB = new Color(1f, 0.62f, 0.15f, 1f);
 
         void Awake()
         {
             Model = new CausalLabModel(KnowledgeGraph.Load(kgJson));
-            Partner = new OfflineLabPartner(Model, presetsJson);     // later: an LLM partner can replace this line
+            // The AI partner only works when OPENROUTER_API_KEY is set outside the project; otherwise (or on any error) the offline partner answers.
+            Partner = new OpenRouterLabPartner(Model, new OfflineLabPartner(Model, presetsJson), llmModel);
             toneClip = ProceduralAudio.WarningTone();
             circuit.Build(Model);
             circuit.GroupClicked += SelectGroup;
+            circuit.GroupBeamed += OnWandOnGroup;
             BuildPanels();
+            BuildStartPanel();
             Refresh();
+            SetPlayAreaVisible(false);                   // the start screen first
+            startPanel.gameObject.SetActive(true);
+        }
+
+        // ------------------------------------------------------------------ start screen
+        InfoPanel startPanel;
+        /// <summary>True while the start screen is showing (before the learner presses Start).</summary>
+        public bool StartVisible => startPanel != null && startPanel.gameObject.activeSelf;
+
+        void BuildStartPanel()
+        {
+            bool headset = UnityEngine.XR.XRSettings.isDeviceActive;
+            startPanel = InfoPanel.Build(palette, "Start Panel", "Causal Lab",
+                "Find the cell group that stores the fear memory." + "\n" + "You have 8 light tests.");
+            Size(startPanel, 760f);
+            Place(startPanel, Arc(0f, 1.6f, headset ? 1.45f : 1.35f), 0f, headset ? 0.0010f : 0.00092f);
+            startPanel.SetFontSizes(90f, 46f, 30f, 24f);
+            startPanel.SetFooter(TeachingNote);
+            var r1 = startPanel.AddRow(130f, "Start"); UiKit.HorizontalRow(r1);
+            UiKit.Button(r1, "Start", palette, BeginLab, 70f);
+            var r2 = startPanel.AddRow(84f, "Warm-up"); UiKit.HorizontalRow(r2);
+            UiKit.Button(r2, "Neuron warm-up (optional)", palette, () => UnityEngine.SceneManagement.SceneManager.LoadScene("Neuron"), 34f);
+            startPanel.gameObject.SetActive(false);
+        }
+
+        /// <summary>Leave the start screen and begin (also used by Demo Mode).</summary>
+        public void BeginLab()
+        {
+            if (!StartVisible) return;
+            startPanel.gameObject.SetActive(false);
+            SetPlayAreaVisible(true);
         }
 
         // ------------------------------------------------------------------ panels
@@ -105,6 +155,8 @@ namespace LightSwitch
             stageBBtn = UiKit.Button(r4, "Stage B", palette, () => EnterStageB(), 50f);
             claimBtn = UiKit.Button(r4, "Claim", palette, OpenClaim, 50f);
             UiKit.Button(r4, "Restart", palette, () => Restart(), 50f);
+            guidedBtn = UiKit.Button(r4, "Guided: ON", palette, () => SetGuided(!guided), 40f);
+            guideButtons = new[] { predictFreezeBtn, predictNoBtn, blueBtn, amberBtn, noLightBtn, toneBtn, switchBtn, fireBtn, stageBBtn, claimBtn };
 
             partnerPanel = InfoPanel.Build(palette, "Partner Panel", Partner.Name, PartnerIntro);
             Size(partnerPanel, 820f);
@@ -133,39 +185,40 @@ namespace LightSwitch
 
         void BuildClaimPanel()
         {
-            // The claim form is wider than the control panel (more words per line for the feedback) and sits lower and nearer the centre,
-            // so the circuit and the two mouse boxes stay visible while the learner decides. The control panel is hidden while it is open.
+            // Three screens, one question each. The panel sits low and near the centre so the circuit and the two mouse boxes stay visible.
             claimPanel = InfoPanel.Build(palette, "Claim Panel", "Your claim", "");
-            Size(claimPanel, 980f, 1500f);
+            Size(claimPanel, 900f, 1300f);
             bool headset = UnityEngine.XR.XRSettings.isDeviceActive;
-            Place(claimPanel, Arc(headset ? 30f : 25f, 1.5f, headset ? 1.15f : 0.93f), headset ? 30f : 25f, controlScale);
-            claimPanel.SetFontSizes(60f, 40f, 26f, 24f);
+            Place(claimPanel, Arc(headset ? 30f : 25f, 1.5f, headset ? 1.15f : 0.97f), headset ? 30f : 25f, controlScale);
+            claimPanel.SetFontSizes(60f, 46f, 28f, 24f);
             claimPanel.SetFooter(TeachingNote);
-            const float h = 84f;
+            const float h = 110f;
 
             claimBtns = new Button[5];
-            var a = claimPanel.AddRow(h, "Claim 1"); UiKit.HorizontalRow(a, 10f);
-            claimBtns[0] = UiKit.Button(a, "Sufficient for freezing", palette, () => ChooseClaim(ClaimKind.Sufficient), 40f);
-            claimBtns[1] = UiKit.Button(a, "Necessary for freezing to the tone", palette, () => ChooseClaim(ClaimKind.Necessary), 40f);
-            var c = claimPanel.AddRow(h, "Claim 2"); UiKit.HorizontalRow(c, 10f);
-            claimBtns[2] = UiKit.Button(c, "Both", palette, () => ChooseClaim(ClaimKind.Both), 40f);
-            claimBtns[3] = UiKit.Button(c, "Neither", palette, () => ChooseClaim(ClaimKind.Neither), 40f);
-            claimBtns[4] = UiKit.Button(c, "Cannot conclude yet", palette, () => ChooseClaim(ClaimKind.CannotConclude), 40f);
+            var s1 = claimPanel.AddRow(2 * h + 10f, "Screen 1"); UiKit.Grid(s1, 2, new Vector2(560f, h), 10f);
+            claimBtns[0] = UiKit.Button(s1, "Sufficient for freezing", palette, () => ChooseClaim(ClaimKind.Sufficient), 44f);
+            claimBtns[1] = UiKit.Button(s1, "Necessary for freezing to the tone", palette, () => ChooseClaim(ClaimKind.Necessary), 40f);
+            claimBtns[2] = UiKit.Button(s1, "Both", palette, () => ChooseClaim(ClaimKind.Both), 44f);
+            claimBtns[3] = UiKit.Button(s1, "Neither", palette, () => ChooseClaim(ClaimKind.Neither), 44f);
+            var s1b = claimPanel.AddRow(h, "Screen 1 more"); UiKit.HorizontalRow(s1b, 10f);
+            claimBtns[4] = UiKit.Button(s1b, "Cannot conclude yet", palette, () => ChooseClaim(ClaimKind.CannotConclude), 44f);
 
             ctlBtns = new Button[2];
-            var d = claimPanel.AddRow(h, "Control"); UiKit.HorizontalRow(d, 10f);
-            ctlBtns[0] = UiKit.Button(d, "Control needed", palette, () => ChooseControl(true), 40f);
-            ctlBtns[1] = UiKit.Button(d, "No control needed", palette, () => ChooseControl(false), 40f);
+            var s2 = claimPanel.AddRow(h, "Screen 2"); UiKit.HorizontalRow(s2, 10f);
+            ctlBtns[0] = UiKit.Button(s2, "Control needed", palette, () => ChooseControl(true), 46f);
+            ctlBtns[1] = UiKit.Button(s2, "No control needed", palette, () => ChooseControl(false), 46f);
 
             roleBtns = new Button[3];
-            var e = claimPanel.AddRow(h, "Role"); UiKit.HorizontalRow(e, 10f);
-            roleBtns[0] = UiKit.Button(e, "Holds the memory", palette, () => ChooseRole(RoleKind.Memory), 40f);
-            roleBtns[1] = UiKit.Button(e, "Passes it on", palette, () => ChooseRole(RoleKind.PassesOn), 40f);
-            roleBtns[2] = UiKit.Button(e, "Not involved", palette, () => ChooseRole(RoleKind.NotInvolved), 40f);
+            var s3 = claimPanel.AddRow(h, "Screen 3"); UiKit.HorizontalRow(s3, 10f);
+            roleBtns[0] = UiKit.Button(s3, "Holds the memory", palette, () => ChooseRole(RoleKind.Memory), 42f);
+            roleBtns[1] = UiKit.Button(s3, "Passes it on", palette, () => ChooseRole(RoleKind.PassesOn), 42f);
+            roleBtns[2] = UiKit.Button(s3, "Not involved", palette, () => ChooseRole(RoleKind.NotInvolved), 42f);
 
-            var f = claimPanel.AddRow(h, "Submit"); UiKit.HorizontalRow(f, 10f);
-            submitClaimBtn = UiKit.Button(f, "Submit claim", palette, () => SubmitChosenClaim(), 44f);
-            UiKit.Button(f, "Back to tests", palette, CloseClaim, 44f);
+            var nav = claimPanel.AddRow(96f, "Nav"); UiKit.HorizontalRow(nav, 10f);
+            claimBackBtn = UiKit.Button(nav, "Back", palette, ClaimBack, 46f);
+            submitClaimBtn = UiKit.Button(nav, "Next", palette, ClaimNext, 46f);
+            claimScreenRows = new[] { s1, s2, s3 };
+            claimExtraRow = s1b;
             claimPanel.gameObject.SetActive(false);
         }
 
@@ -184,9 +237,34 @@ namespace LightSwitch
             circuit.SetSelected(id);
             message = Model.SelectedLight == LightMode.None
                 ? $"{Model.LabelOf(id)}. No light: use the tone."
-                : $"{Model.LabelOf(id)} selected. Predict, then fire.";
+                : $"{Model.LabelOf(id)} selected.";
             if (claimOpen) RefreshClaim();
             Refresh();
+        }
+
+        /// <summary>The wand beam hit a group: choose it and fire. If something is missing (a prediction), say what, as the Fire button would.</summary>
+        void OnWandOnGroup(string id)
+        {
+            if (Busy || Model.Finished) return;
+            SelectGroup(id);
+            FireNow();
+        }
+
+        /// <summary>Demo Mode and tests: aim the wand at the selected group and shine it for a moment (a hand does this by grabbing the wand).</summary>
+        public void WandFire()
+        {
+            if (wand == null || Busy || Model.Finished || Model.SelectedGroup == null) return;
+            var node = circuit.Node(Model.SelectedGroup);
+            if (node == null) return;
+            wand.transform.rotation = Quaternion.LookRotation(node.transform.position - wand.Tip.position);
+            StartCoroutine(WandFlash());
+        }
+
+        IEnumerator WandFlash()
+        {
+            wand.SetLight(true);
+            yield return new WaitForSeconds(0.5f);
+            wand.SetLight(false);
         }
 
         public void ToggleMouse() => SetControlMouse(!Model.ControlMouseSelected);
@@ -196,7 +274,7 @@ namespace LightSwitch
             if (Busy || Model.Finished) return;
             Model.SetControlMouse(control);
             circuit.Monitor.SetActiveMouse(control);
-            message = control ? "Control mouse: it never learned fear." : "Mouse that learned fear.";
+            message = control ? "Control mouse (never learned fear)." : "Mouse that learned fear.";
             Refresh();
         }
 
@@ -225,7 +303,7 @@ namespace LightSwitch
         {
             if (Busy || Model.Finished) return false;
             bool ok = Model.EnterStageB();
-            message = ok ? "Stage B open: tone and amber light." : "First: blue light, then the control mouse.";
+            message = ok ? "Stage B open." : "First: blue, then the control mouse.";
             Refresh();
             return ok;
         }
@@ -253,8 +331,8 @@ namespace LightSwitch
             }
             yield return circuit.PlayRun(r, () => circuit.Monitor.React(r, Model));
             string mouse = r.mouseLearnedFear ? "learned mouse" : "control mouse";
-            string outcome = r.Froze ? "froze." : "did not freeze.";
-            string pred = r.predictedFreeze.HasValue ? (r.predictedFreeze.Value == r.Froze ? " You predicted right." : " You predicted wrong.") : "";
+            string outcome = r.Froze ? "froze." : "no freeze.";
+            string pred = r.predictedFreeze.HasValue ? (r.predictedFreeze.Value == r.Froze ? " Prediction right." : " Prediction wrong.") : "";
             message = $"Test {r.testNumber}: {mouse} {outcome}{pred}";
             if (r.blockedEdges.Count > 0) message += " Amber stopped the signal.";
             if (Model.Phase == LabPhase.FinalDecision) message += " No tests left: make a claim.";
@@ -288,6 +366,7 @@ namespace LightSwitch
             LastFeedback = null;
             controlPanel.gameObject.SetActive(false);
             claimPanel.gameObject.SetActive(true);
+            claimScreen = feedbackScreen = 1;
             RefreshClaim();
         }
 
@@ -302,9 +381,22 @@ namespace LightSwitch
             Refresh();
         }
 
-        public void ChooseClaim(ClaimKind k) { chosenClaim = k; claimChosen = true; RefreshClaim(); }
-        public void ChooseControl(bool needed) { chosenControl = needed; controlChosen = true; RefreshClaim(); }
+        // Choosing an answer for the first time moves on to the next screen; changing an answer stays on the screen.
+        public void ChooseClaim(ClaimKind k) { bool first = !claimChosen; chosenClaim = k; claimChosen = true; if (first && claimScreen == 1) claimScreen = 2; RefreshClaim(); }
+        public void ChooseControl(bool needed) { bool first = !controlChosen; chosenControl = needed; controlChosen = true; if (first && claimScreen == 2) claimScreen = 3; RefreshClaim(); }
         public void ChooseRole(RoleKind r) { chosenRole = r; roleChosen = true; RefreshClaim(); }
+
+        void ClaimBack()
+        {
+            if (claimScreen <= 1) CloseClaim();
+            else { claimScreen--; RefreshClaim(); }
+        }
+
+        void ClaimNext()
+        {
+            if (claimScreen < 3) { claimScreen++; RefreshClaim(); }
+            else SubmitChosenClaim();
+        }
 
         /// <summary>Submit the claim with the current choices (or the given ones). Returns the diagnosis.</summary>
         public Diagnosis SubmitChosenClaim(ClaimKind? claim = null, bool? control = null, RoleKind? role = null)
@@ -313,27 +405,51 @@ namespace LightSwitch
             if (claim.HasValue) ChooseClaim(claim.Value);
             if (control.HasValue) ChooseControl(control.Value);
             if (role.HasValue) ChooseRole(role.Value);
-            if (!claimChosen || !controlChosen || !roleChosen) { LastFeedback = "Choose a claim, a control answer and a role."; RefreshClaim(); return null; }
+            if (!claimChosen || !controlChosen || !roleChosen)
+            {
+                LastFeedback = "Answer all three questions first.";
+                feedbackScreen = !claimChosen ? 1 : !controlChosen ? 2 : 3; claimScreen = feedbackScreen;
+                RefreshClaim(); return null;
+            }
             var d = Model.SubmitClaim(new ClaimSubmission { group = Model.SelectedGroup, claim = chosenClaim, controlNeeded = chosenControl, role = chosenRole });
             if (d == null) return null;
             LastFeedback = d.text;
             if (Model.Finished) { ShowResults(); return d; }
-            claimChosen = controlChosen = roleChosen = false;
+            feedbackScreen = d.Screen; claimScreen = d.Screen;        // show the question on the screen it is about; the answers stay marked
             RefreshClaim();
+            if (Partner is IQuestionRephraser rp) StartCoroutine(RephraseRoutine(rp, d.text));
             return d;
+        }
+
+        // The AI may say the same question in simpler words. The diagnosis (R1-R14) has already been made; this only changes the wording shown.
+        IEnumerator RephraseRoutine(IQuestionRephraser rp, string original)
+        {
+            Task<string> task = rp.RephraseAsync(original, Model.Snapshot());
+            while (!task.IsCompleted) yield return null;
+            if (task.IsFaulted || string.IsNullOrEmpty(task.Result)) yield break;
+            if (LastFeedback != original || Model.Finished) yield break;          // the learner has moved on
+            LastFeedback = task.Result;
+            Model.Log.Add("feedback_rephrased");
+            if (claimOpen) RefreshClaim();
         }
 
         void RefreshClaim()
         {
             string sel = Model.SelectedGroup == null ? "none" : Model.LabelOf(Model.SelectedGroup);
-            string fb = string.IsNullOrEmpty(LastFeedback) ? "" : $"\n<color=#ffd24a>{LastFeedback}</color>";
-            claimPanel.SetContent("Claim: " + sel,
-                $"Wrong <b>{Model.WrongClaims}</b> of {CausalLabModel.MaxWrongClaims}   Tests left <b>{Model.TestsLeft}</b>\n" +
-                "Point with the mouse and click to choose.\nPick a claim, a control answer and a role." + fb);
+            string fb = !string.IsNullOrEmpty(LastFeedback) && feedbackScreen == claimScreen ? $"\n<color=#ffd24a>{LastFeedback}</color>" : "";
+            claimPanel.SetContent($"Claim: {sel}  ({claimScreen} of 3)",
+                $"<b>{ClaimQuestions[claimScreen - 1]}</b>\nWrong <b>{Model.WrongClaims}</b>/{CausalLabModel.MaxWrongClaims} · Tests left <b>{Model.TestsLeft}</b>" + fb);
+            claimScreenRows[0].gameObject.SetActive(claimScreen == 1);
+            claimExtraRow.gameObject.SetActive(claimScreen == 1);
+            claimScreenRows[1].gameObject.SetActive(claimScreen == 2);
+            claimScreenRows[2].gameObject.SetActive(claimScreen == 3);
             Mark(claimBtns, claimChosen ? (int)chosenClaim : -1);
             Mark(ctlBtns, controlChosen ? (chosenControl ? 0 : 1) : -1);
             Mark(roleBtns, roleChosen ? (int)chosenRole : -1);
-            submitClaimBtn.interactable = claimChosen && controlChosen && roleChosen && !Model.Finished;
+            UiKit.SetText(claimBackBtn, claimScreen == 1 ? "Back to tests" : "Back");
+            UiKit.SetText(submitClaimBtn, claimScreen == 3 ? "Submit claim" : "Next");
+            bool answered = claimScreen == 1 ? claimChosen : claimScreen == 2 ? controlChosen : roleChosen;
+            submitClaimBtn.interactable = answered && !Model.Finished;
         }
 
         static void Mark(Button[] buttons, int chosen)
@@ -345,6 +461,7 @@ namespace LightSwitch
         {
             StopAllCoroutines();
             Busy = false; claimOpen = false;
+            startPanel.gameObject.SetActive(false);
             SetPlayAreaVisible(true);
             claimPanel.gameObject.SetActive(false);
             Model.Restart(seed ?? System.Environment.TickCount);
@@ -355,8 +472,10 @@ namespace LightSwitch
             resultsPanel.gameObject.SetActive(false);
             lastAnswer = null; LastAnswerText = null; LastFeedback = null;
             claimChosen = controlChosen = roleChosen = false;
+            claimScreen = feedbackScreen = 1;
+            guided = true;                                             // guided mode is ON at every start
             partnerPanel.SetContent(Partner.Name, PartnerIntro);
-            message = "New game: letters shuffled. Click a group.";
+            message = "";
             Refresh();
         }
 
@@ -403,14 +522,78 @@ namespace LightSwitch
         }
 
         // ------------------------------------------------------------------ text and buttons
+        public void SetGuided(bool on)
+        {
+            if (guided == on) return;
+            guided = on;
+            Model.Log.Add(on ? "guided_on" : "guided_off");
+            Refresh();
+        }
+
+        // The next step, worked out from the model state (so it can never disagree with what the learner did).
+        string NextStep(out Button[] hi)
+        {
+            hi = new Button[0];
+            var m = Model;
+            if (m.Finished) return "";
+            if (Busy) return "Watch the mouse.";
+            string g = m.SelectedGroup;
+            if (!m.InStageB)
+            {
+                if (m.StageAComplete) { hi = new[] { claimBtn }; return "Make a claim, or try Stage B."; }
+                bool learnedDone = g != null && m.Find(g, LightMode.Blue, false, true) != null;
+                if (g == null) return "Click a group in the circuit.";
+                if (learnedDone && !m.ControlMouseSelected) { hi = new[] { switchBtn }; return "Now switch to the control mouse."; }
+                if (!learnedDone && m.ControlMouseSelected) { hi = new[] { switchBtn }; return "Switch back to the learned mouse."; }
+                if (!m.Prediction.HasValue) { hi = new[] { predictFreezeBtn, predictNoBtn }; return "Predict: will the mouse freeze?"; }
+                if (m.SelectedLight != LightMode.Blue) { hi = new[] { blueBtn }; return "Choose Blue light."; }
+                hi = new[] { fireBtn }; return "Press FIRE, or aim the wand at it.";
+            }
+            bool amberDone = false;
+            foreach (var t in m.History) if (t.light == LightMode.Amber && t.tone && t.mouseLearnedFear) amberDone = true;
+            if (amberDone || m.TestsLeft == 0) { hi = new[] { claimBtn }; return "Make a claim."; }
+            if (m.ControlMouseSelected) { hi = new[] { switchBtn }; return "Switch back to the learned mouse."; }
+            if (!m.ToneOn) { hi = new[] { toneBtn }; return "Switch the tone on."; }
+            if (m.SelectedLight != LightMode.Amber) { hi = new[] { amberBtn }; return "Choose Amber light."; }
+            if (g == null) return "Click a group to silence.";
+            if (!m.Prediction.HasValue) { hi = new[] { predictFreezeBtn, predictNoBtn }; return "Predict: will the mouse freeze?"; }
+            hi = new[] { fireBtn }; return "Press FIRE, or aim the wand at it.";
+        }
+
+        // Highlight the next button, dim the others (they stay clickable).
+        void ApplyGuide(Button[] hi)
+        {
+            guideHi.Clear();
+            foreach (var b in hi) guideHi.Add(b);
+            foreach (var b in guideButtons)
+            {
+                var img = b.GetComponent<Image>();
+                var label = b.GetComponentInChildren<TMPro.TMP_Text>();
+                bool on = guided && guideHi.Contains(b);
+                bool dim = guided && !on;
+                if (dim) img.color = Color.Lerp(img.color, Color.black, 0.55f);
+                if (on) img.color = GuideA;
+                if (label != null) label.color = on ? new Color(0.05f, 0.08f, 0.12f) : dim ? new Color(0.62f, 0.68f, 0.74f) : palette.textPrimary;
+            }
+        }
+
+        void Update()
+        {
+            if (!guided || guideHi.Count == 0) return;
+            var c = Color.Lerp(GuideA, GuideB, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f));
+            foreach (var b in guideHi) b.GetComponent<Image>().color = c;
+        }
+
         void Refresh()
         {
             string sel = Model.SelectedGroup == null ? "none" : Model.LabelOf(Model.SelectedGroup);
-            string hint = Model.ShowControlHint ? "\n<color=#ffd24a>Try the control mouse.</color>" : "";
-            controlPanel.SetContent(Model.InStageB ? "Stage B" : "Stage A",
-                $"{(Model.InStageB ? StageBLine : StageALine)}\n" +
-                $"Tests left <b>{Model.TestsLeft}</b> of {CausalLabModel.Budget}   Group <b>{sel}</b>\n" +
-                $"<color=#9fe>{message}</color>{hint}");
+            Button[] hi = new Button[0];
+            string line1 = guided ? NextStep(out hi) : (Model.InStageB ? StageBLine : StageALine);
+            GuideText = guided ? line1 : "";
+            string hint = !guided && Model.ShowControlHint ? "\n<color=#ffd24a>Try the control mouse.</color>" : "";
+            string stat = $"Tests left <b>{Model.TestsLeft}</b>/{CausalLabModel.Budget} · <b>{sel}</b>";
+            string msg = string.IsNullOrEmpty(message) ? "" : $"\n<color=#9fe>{message}</color>";
+            controlPanel.SetContent(Model.InStageB ? "Stage B" : "Stage A", $"<b>{line1}</b>\n{stat}{msg}{hint}");
             bool playing = !Model.Finished && !Busy;
             bool b = Model.InStageB;
             fireBtn.interactable = playing && Model.CanFire;
@@ -427,6 +610,9 @@ namespace LightSwitch
             stageBBtn.interactable = playing && !b && Model.StageAComplete;
             UiKit.SetText(stageBBtn, b ? "Stage B on" : "Stage B");
             claimBtn.interactable = playing;
+            UiKit.SetText(guidedBtn, guided ? "Guided: ON" : "Guided: OFF");
+            if (wand != null) wand.SetTint(Model.SelectedLight == LightMode.Amber ? palette.silenceAmber : (Color?)null);
+            ApplyGuide(hi);
         }
     }
 }

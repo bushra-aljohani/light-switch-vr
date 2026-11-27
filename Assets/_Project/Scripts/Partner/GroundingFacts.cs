@@ -29,6 +29,8 @@ namespace LightSwitch
                 if (e.type == "expressed_in" && kg.Node(e.to)?.type == "cell_group") continue;   // "all groups carry ChR2" already said
                 if (!groupLink) { facts.Add($"{a} {e.type.Replace('_', ' ')} {b}."); continue; }
 
+                // a group's effect on a behaviour: only for groups the player has already lit (otherwise it would name the roles)
+                if (e.type == "causes" && kg.Node(e.from)?.type == "cell_group" && !m.History.Exists(t => t.groupId == e.from)) continue;
                 // links between groups: only the ones the player has seen in a test
                 if (!m.WasObserved(e) && e.type == "projects_to") continue;
                 string flag = e.weak ? " (the signal was too weak to make the next group fire)" :

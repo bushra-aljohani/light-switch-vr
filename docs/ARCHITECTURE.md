@@ -8,7 +8,7 @@ Updated each phase. Current state: **Phase 4 built (Causal Lab + offline partner
 | Foundation | `Assets/_Project/Scenes/Foundation.unity` | Built. Dark void, fog, dust, volume, rig, info panel, audio manager. |
 | ModelPreview | `Assets/_Project/Scenes/ModelPreview.unity` | Built. Foundation environment plus the four hero models. Not in Build Settings. |
 | Neuron | `Assets/_Project/Scenes/Neuron.unity` | Built (Phase 3). Wand, dial, spikes along the axon, live trace. |
-| CausalLab | `Assets/_Project/Scenes/CausalLab.unity` | Built (Phase 4). Six groups, behaviour monitor, 5 tests, control, results, offline partner. |
+| CausalLab | `Assets/_Project/Scenes/CausalLab.unity` | Built (Phase 4). Four groups since 2026-11-27 (was six), behaviour monitor, 8 tests, control, results, offline and optional AI partner. |
 | Gate | Phase 5 | Done. |
 | Algae | Phase 7 | Built, see below. |
 | Hub | — | Planned (Phase 6). |
@@ -108,7 +108,7 @@ Built by `Tools > Light Switch > Build > Causal Lab Scene`.
 | Script | Role |
 |---|---|
 | `Knowledge/KnowledgeGraph.cs` | Loads `Data/kg.json`; edge flags `when` (needs learned fear) and `weak`; BFS shortest path. |
-| `CausalLab/CausalLabModel.cs` | Rules: 5 tests, mouse choice, control runs, submit rules, letters A-F shuffled, `Fire()` walks the graph. |
+| `CausalLab/CausalLabModel.cs` | Rules: 5 tests, mouse choice, control runs, submit rules, letters A-D shuffled (4 groups since 2026-11-27), `Fire()` walks the graph. |
 | `CausalLab/CircuitView.cs`, `GroupNode.cs`, `MeshFactory.cs` | Draw the groups and pathways from the graph; play a test (blue light, travelling pulses, weak and closed links); highlight the partner's path. |
 | `CausalLab/MouseMonitor.cs`, `MouseActor.cs` | Two glass boxes; procedural mouse animation (pace, freeze, alert, faster, approach). |
 | `CausalLab/CausalLabController.cs` | Ties it together; builds the control, partner and results panels; public actions used by Demo Mode. |
@@ -183,3 +183,23 @@ graph LR
     Demo --> Swarm
 ```
 `AlgaeSwarm` moves each alga: random wandering inside a box, or swimming toward the wand tip if it is inside the beam cone. Scripts in `Assets/_Project/Scripts/Algae/`; builder: Tools > Light Switch > Build > Algae Scene.
+
+## Causal Lab after the usability pass (2026-11-27)
+```mermaid
+flowchart LR
+    Wand[LightWand] -- beam hits group: ILightTarget --> Node[GroupNode]
+    Node -- GroupBeamed / GroupClicked --> Ctl[CausalLabController]
+    Start[Start screen] --> Ctl
+    Ctl -- NextStep: guided mode --> Panels[Control, claim 3 screens, partner, results]
+    Ctl --> Model[CausalLabModel: 4 groups, letters A-D, 8 tests]
+    Model --> Diag[ReasoningDiagnosis R1-R14 + Screen]
+    Ctl --> Partner[OpenRouterLabPartner : ILabPartner]
+    Partner -- always first --> Off[OfflineLabPartner]
+    Partner -- facts from GroundingFacts + tests, only if OPENROUTER_API_KEY is set --> LLM[OpenRouter]
+    Partner -- rewrites the yellow question, display only --> Ctl
+    Ctl --> Log[ReasoningLog: guided_on/off, feedback_rephrased]
+```
+- Four groups: `grp_sound`, `grp_memory`, `grp_freeze`, `grp_walk`. `GroupNode` is an `ILightTarget`, so the same wand as in the Neuron and the Gate fires a test.
+- The LLM never judges: `ReasoningDiagnosis` decides; the LLM only words the answers and the scaffold question. Any failure falls back to the offline partner.
+- `SceneLink` (Core) loads a scene by name: the Lab start screen opens the Neuron warm-up, the Neuron has "Back to Causal Lab".
+- `Editor/RuleCheck.cs` re-runs all diagnosis rules without a scene.

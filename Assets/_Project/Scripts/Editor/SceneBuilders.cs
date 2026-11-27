@@ -156,6 +156,28 @@ namespace LightSwitch.EditorTools
             Debug.Log("[Light Switch] Neuron scene built.");
         }
 
+        /// <summary>Adds a "Back to Causal Lab" button under the Neuron instruction panel (the Neuron warm-up is opened from the Lab start screen).</summary>
+        [MenuItem("Tools/Light Switch/Build/Add Back Button To Neuron")]
+        public static void AddBackButtonToNeuron()
+        {
+            if (Application.isPlaying) { Debug.LogError("[Light Switch] Stop Play mode first."); return; }
+            var scene = EditorSceneManager.OpenScene(ScenesDir + "Neuron.unity");
+            var panelGo = GameObject.Find("Instructions Panel");
+            if (panelGo == null) { Debug.LogError("[Light Switch] Instructions Panel not found."); return; }
+            if (panelGo.transform.Find("Back Row") != null || GameObject.Find("Back Row") != null) { Debug.Log("[Light Switch] Back button already there."); return; }
+            var panel = panelGo.GetComponent<InfoPanel>();
+            SetPanelHeight(panelGo, 760f);
+            var row = panel.AddRow(100f, "Back Row");
+            var hl = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            hl.childControlWidth = true; hl.childControlHeight = true; hl.childForceExpandWidth = true; hl.childForceExpandHeight = true;
+            var link = panelGo.GetComponent<SceneLink>() ?? panelGo.AddComponent<SceneLink>();
+            var btn = NewButton(row, "Back to Causal Lab", "Back to Causal Lab", Pal, 40);
+            UnityEventTools.AddStringPersistentListener(btn.onClick, link.Load, "CausalLab");
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("[Light Switch] Back button added to the Neuron scene.");
+        }
+
         // ------------------------------------------------------------------ Causal Lab
         [MenuItem("Tools/Light Switch/Build/Causal Lab Scene")]
         public static void BuildCausalLab()
@@ -190,11 +212,13 @@ namespace LightSwitch.EditorTools
             capText.fontSize = 1.7f; capText.fontStyle = FontStyles.Italic; capText.alignment = TextAlignmentOptions.Center;
             capText.color = pal.textMuted; capText.rectTransform.sizeDelta = new Vector2(6f, 0.4f);
 
+            var wandGo = Place("LightWand", new Vector3(0.15f, 0.85f, 0.75f), Vector3.zero, 1f, scene);
             var lab = root.AddComponent<CausalLabController>();
             SetRef(lab, "kgJson", AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/kg.json"));
             SetRef(lab, "presetsJson", AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/qa_presets.json"));
             SetRef(lab, "palette", pal);
             SetRef(lab, "circuit", circuit);
+            SetRef(lab, "wand", wandGo.GetComponent<LightWand>());
 
             var demo = root.AddComponent<CausalLabDemoMode>();
             SetRef(demo, "lab", lab);

@@ -1,10 +1,17 @@
-# Next steps (status 2026-11-25)
+# Next steps (status 2026-11-27)
 
 Working folder: `C:\Users\Bushr\CS732_Final` only. Another agent is working on Lab 8 (separate folder; do not touch).
 
 ## Where we are
 - Phases 0-5 done and committed (foundation, Neuron with real morphology NMO_113909, Causal Lab with offline lab partner, Gate). Last commit before this work: `4f8c8a4`.
 - Phase 7 (Algae) built 2026-11-25. Phase 6 (hub) not started.
+
+## Update 2026-11-27 (read this first)
+- **Hub cancelled.** The Causal Lab has its own start screen (Start, optional Neuron warm-up); the Neuron has a "Back to Causal Lab" button.
+- **Done and committed:** guided mode, 3-screen claim form, 4 groups (Hearing, Fear memory, Freeze command, Walking), short text, wand aiming, start screen, AI partner through OpenRouter (default `openai/gpt-4o-mini`), R1-R14 re-run (21/21), autoplay run, retaken `pres_lab_*` screenshots. Rollback tag: `pre-usability`.
+- **Checkpoint:** waiting for Bushra's OK. **Feature freeze: Nov 29** (bug fixes and docs only; README, TESTING, ASSET_CREDITS must be complete).
+- **Bushra to do:** set `OPENROUTER_API_KEY` (restart Unity afterwards) and run T-126 to T-128; hand tests T-137; T-138 performance with the wand.
+- **Still missing for the freeze:** `README.md` in the project root (none exists yet); ASSET_CREDITS check.
 
 ## Agreed order
 1. **Causal Lab upgrade: necessity vs sufficiency** (built 2026-11-24, awaiting Bushra's review; tests T-102 to T-106 open). Two stages (A: blue + control mouse; B: tone + amber silencing light), predictions, claim form, rule-based diagnosis, anonymous local log, kg.json update, Demo Mode, tests, docs.
@@ -32,6 +39,9 @@ Working folder: `C:\Users\Bushr\CS732_Final` only. Another agent is working on L
 | T-115 | headset layout of the arcs | Bushra |
 | T-116 | claim result after selecting "Both" with the mouse: exact text needed (her note was cut off) | Bushra |
 | T-125 | hand play in the Algae scene | Bushra |
+| T-126 to T-128 | AI partner tests (grounded answer, out-of-scope refusal, no answer leak): need the API key | Bushra |
+| T-137 | hand test: guided mode, 3-screen claim, start screen, wand | Bushra |
+| T-138 | Lab draw calls and triangles with the wand | Claude / Bushra |
 | T-089 | Gate performance: done on PC Editor (max 44 draw calls, 22k tris, 6-9 ms); Quest fps still open | Bushra / headset |
 
 ## Other open items

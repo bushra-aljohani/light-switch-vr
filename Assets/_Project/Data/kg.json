@@ -131,14 +131,6 @@
       "attrs": {}
     },
     {
-      "id": "grp_place",
-      "type": "cell_group",
-      "label": "Group ?",
-      "hidden_role": "Place (context) cells",
-      "summary": "A group of nerve cells that carry ChR2.",
-      "attrs": {}
-    },
-    {
       "id": "grp_memory",
       "type": "cell_group",
       "label": "Group ?",
@@ -153,14 +145,6 @@
       "type": "cell_group",
       "label": "Group ?",
       "hidden_role": "Freezing-command cells (downstream relay)",
-      "summary": "A group of nerve cells that carry ChR2.",
-      "attrs": {}
-    },
-    {
-      "id": "grp_reward",
-      "type": "cell_group",
-      "label": "Group ?",
-      "hidden_role": "Reward cells",
       "summary": "A group of nerve cells that carry ChR2.",
       "attrs": {}
     },
@@ -189,12 +173,6 @@
       "type": "behaviour",
       "label": "Walking faster",
       "summary": "The mouse walks faster."
-    },
-    {
-      "id": "beh_approach",
-      "type": "behaviour",
-      "label": "Approaching",
-      "summary": "The mouse turns and walks toward the light."
     },
     {
       "id": "stim_tone",
@@ -271,12 +249,6 @@
     },
     {
       "from": "chr2",
-      "to": "grp_place",
-      "type": "expressed_in",
-      "note": "added to the cells for the experiment"
-    },
-    {
-      "from": "chr2",
       "to": "grp_memory",
       "type": "expressed_in",
       "note": "added to the cells for the experiment"
@@ -284,12 +256,6 @@
     {
       "from": "chr2",
       "to": "grp_freeze",
-      "type": "expressed_in",
-      "note": "added to the cells for the experiment"
-    },
-    {
-      "from": "chr2",
-      "to": "grp_reward",
       "type": "expressed_in",
       "note": "added to the cells for the experiment"
     },
@@ -316,15 +282,8 @@
       "to": "grp_memory",
       "type": "projects_to",
       "weak": true,
-      "note": "one input from blue light alone is too weak to fire Group C (weak); with the tone on, in a mouse that learned fear, the recalled memory makes it fire (recall)",
+      "note": "blue light on the hearing cells alone is too weak to fire the fear-memory cells (weak); with the tone on, in a mouse that learned fear, the recalled memory makes them fire (recall)",
       "recall": "tone"
-    },
-    {
-      "from": "grp_place",
-      "to": "grp_memory",
-      "type": "projects_to",
-      "weak": true,
-      "note": "one input alone is too weak to fire Group C: the signal travels but fades"
     },
     {
       "from": "grp_memory",
@@ -332,11 +291,6 @@
       "type": "projects_to",
       "when": "learned_fear",
       "note": "only passes the signal if a fear memory was learned"
-    },
-    {
-      "from": "grp_reward",
-      "to": "grp_walk",
-      "type": "projects_to"
     },
     {
       "from": "grp_freeze",
@@ -351,11 +305,6 @@
     {
       "from": "grp_walk",
       "to": "beh_walking",
-      "type": "causes"
-    },
-    {
-      "from": "grp_reward",
-      "to": "beh_approach",
       "type": "causes"
     },
     {
@@ -376,14 +325,6 @@
     },
     {
       "from": "amber_light",
-      "to": "grp_place",
-      "type": "silences",
-      "note": "cells that carry the light-driven silencer stop firing while lit",
-      "source": "Zhang F, Wang LP, Brauner M, et al. Multimodal fast optical interrogation of neural circuitry. Nature 446:633-639 (2007). doi:10.1038/nature05744 ; Chow BY, Han X, Dobry AS, et al. High-performance genetically targetable optical neural silencing by light-driven proton pumps. Nature 463:98-102 (2010). doi:10.1038/nature08652",
-      "verify": false
-    },
-    {
-      "from": "amber_light",
       "to": "grp_memory",
       "type": "silences",
       "note": "cells that carry the light-driven silencer stop firing while lit",
@@ -393,14 +334,6 @@
     {
       "from": "amber_light",
       "to": "grp_freeze",
-      "type": "silences",
-      "note": "cells that carry the light-driven silencer stop firing while lit",
-      "source": "Zhang F, Wang LP, Brauner M, et al. Multimodal fast optical interrogation of neural circuitry. Nature 446:633-639 (2007). doi:10.1038/nature05744 ; Chow BY, Han X, Dobry AS, et al. High-performance genetically targetable optical neural silencing by light-driven proton pumps. Nature 463:98-102 (2010). doi:10.1038/nature08652",
-      "verify": false
-    },
-    {
-      "from": "amber_light",
-      "to": "grp_reward",
       "type": "silences",
       "note": "cells that carry the light-driven silencer stop firing while lit",
       "source": "Zhang F, Wang LP, Brauner M, et al. Multimodal fast optical interrogation of neural circuitry. Nature 446:633-639 (2007). doi:10.1038/nature05744 ; Chow BY, Han X, Dobry AS, et al. High-performance genetically targetable optical neural silencing by light-driven proton pumps. Nature 463:98-102 (2010). doi:10.1038/nature08652",

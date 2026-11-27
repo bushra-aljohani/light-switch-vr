@@ -101,3 +101,8 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 - **Claude Code:** measured the Gate (T-089), wrote `AlgaeSwarm`, `AlgaeDemoMode` and the scene builder, built the scene, tested it with script-driven autoplay, took a screenshot, cut the swarm from 24 to 18 for draw calls, updated docs.
 - **Bushra:** agreed to close T-087, pointed Claude Code to the Unity CLI and the right project.
 - **Not verified by Claude Code:** hand play and look in the headset (T-125); Quest fps.
+
+## Usability pass, wand aiming, start screen and AI partner (2026-11-27)
+- **Claude Code:** guided mode, the 3-screen claim form, the 4-group circuit (including the `kg.json` removals Bushra approved), shorter panel text, wand aiming (`GroupNode` as `ILightTarget`, amber wand tint), the start screen and the Neuron back button, `OpenRouterLabPartner` (grounding, fallback, safety checks), `RuleCheck`, the retaken `pres_lab_*` screenshots, tests and docs.
+- **Bushra:** asked for the usability work, chose the 4 groups, the 8-test budget, guided-mode-always-ON, cancelled the hub, chose the default model `openai/gpt-4o-mini`, and will set her own API key.
+- **Not verified by Claude Code:** the AI answers (T-126 to T-128 need her key); the hand feel of guided mode, the claim screens, the start screen and the wand (T-137); performance with the wand (T-138). Claude Code never saw or asked for the API key.

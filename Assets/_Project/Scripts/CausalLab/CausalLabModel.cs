@@ -74,7 +74,7 @@ namespace LightSwitch
         public const string MemoryGroup = "grp_memory";     // the group whose node has attrs.stores_fear_memory
         public const string ToneNode = "stim_tone";
 
-        public static readonly string[] GroupIds = { "grp_sound", "grp_place", "grp_memory", "grp_freeze", "grp_reward", "grp_walk" };
+        public static readonly string[] GroupIds = { "grp_sound", "grp_memory", "grp_freeze", "grp_walk" };
 
         public readonly KnowledgeGraph Kg;
         public LabPhase Phase { get; private set; }
@@ -131,12 +131,12 @@ namespace LightSwitch
             }
         }
 
-        /// <summary>New game: counters to zero and the letters A to F shuffled over the six groups.</summary>
+        /// <summary>New game: counters to zero and the letters A to D shuffled over the four groups.</summary>
         public void Restart(int seed)
         {
             Seed = seed;
             var rng = new System.Random(seed);
-            var pool = new List<string> { "A", "B", "C", "D", "E", "F" };
+            var pool = new List<string> { "A", "B", "C", "D" };
             letters.Clear();
             foreach (var id in GroupIds)
             {

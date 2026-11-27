@@ -7,7 +7,7 @@ using UnityEngine;
 namespace LightSwitch
 {
     /// <summary>
-    /// Draws the circuit from kg.json: six cell groups joined by glowing pathways, and output pathways to the behaviour monitor.
+    /// Draws the circuit from kg.json: four cell groups joined by glowing pathways, and output pathways to the behaviour monitor.
     /// Plays a test: blue light on the chosen group, signals travelling along the pathways (weak ones fade, closed ones stop
     /// half way), then the mouse reacts. Also highlights the lab partner's reasoning path in the scene.
     /// Layout is in this object's local space (x right, y up, units = metres).
@@ -27,11 +27,9 @@ namespace LightSwitch
         // where each group sits (by role; the letters on them are shuffled)
         static readonly Dictionary<string, Vector2> Layout = new Dictionary<string, Vector2>
         {
-            { "grp_sound",  new Vector2(-2.0f,  0.85f) },
-            { "grp_place",  new Vector2(-2.0f, -0.10f) },
-            { "grp_reward", new Vector2(-2.0f, -1.05f) },
+            { "grp_sound",  new Vector2(-2.0f,  0.40f) },
             { "grp_memory", new Vector2(-0.65f, 0.40f) },
-            { "grp_walk",   new Vector2(-0.65f, -1.05f) },
+            { "grp_walk",   new Vector2(-0.65f, -0.85f) },
             { "grp_freeze", new Vector2( 0.75f, 0.40f) }
         };
         // output pathways end at ports on the left side of the monitor: (port y, arc of the curve)
@@ -39,7 +37,6 @@ namespace LightSwitch
         {
             { "grp_sound",  new Vector2( 0.95f,  0.62f) },
             { "grp_freeze", new Vector2( 0.40f,  0.05f) },
-            { "grp_reward", new Vector2(-0.45f, -0.60f) },
             { "grp_walk",   new Vector2(-0.85f, -0.32f) }
         };
         const float NodeRadius = 0.25f, MonitorLeft = 1.55f;
@@ -52,6 +49,8 @@ namespace LightSwitch
         Coroutine highlight;
 
         public event Action<string> GroupClicked;
+        /// <summary>The wand beam hit a group (group id).</summary>
+        public event Action<string> GroupBeamed;
         public MouseMonitor Monitor => monitor;
         public GroupNode Node(string id) => nodes.TryGetValue(id, out var n) ? n : null;
         static string Key(KgEdge e) => e.from + ">" + e.to;
@@ -110,6 +109,7 @@ namespace LightSwitch
             var node = go.AddComponent<GroupNode>();
             node.Init(id, cells.ToArray(), t);
             node.Clicked += n => GroupClicked?.Invoke(n.Id);
+            node.BeamHit += n => GroupBeamed?.Invoke(n.Id);
             nodes[id] = node;
         }
 

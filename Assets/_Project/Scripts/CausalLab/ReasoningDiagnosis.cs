@@ -11,6 +11,8 @@ namespace LightSwitch
         public bool solvesLab;              // correct AND this is the fear-memory group
         public bool countsAsWrong;          // counts towards the 3 wrong claims
         public string walkthrough;          // set after the third wrong claim
+        /// <summary>Which claim-form screen this feedback belongs to: 1 conclusion, 2 control, 3 role. Display only; it never changes a rule.</summary>
+        public int Screen => ruleId == "R1b" ? 2 : (ruleId == "R4" || ruleId == "R5" || ruleId == "R6" || ruleId == "R14") ? 3 : 1;
     }
 
     /// <summary>

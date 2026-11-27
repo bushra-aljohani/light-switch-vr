@@ -40,6 +40,19 @@ namespace LightSwitch
         public ILightTarget Target => target;
         public Transform Tip => tip;
 
+        bool tinted; Color tintTip, tintBeam;
+        static readonly int ActiveColorId = Shader.PropertyToID("_ActiveColor");
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        static readonly int RimColorId = Shader.PropertyToID("_RimColor");
+
+        /// <summary>Colour the light (the Causal Lab uses amber for the silencing light). Null goes back to the material's blue.</summary>
+        public void SetTint(Color? colour)
+        {
+            tinted = colour.HasValue;
+            if (!tinted) { if (tipRenderer != null) tipRenderer.SetPropertyBlock(null); if (beamRenderer != null) beamRenderer.SetPropertyBlock(null); return; }
+            tintTip = colour.Value * 4f; tintBeam = colour.Value * 2.2f;
+        }
+
         void Awake()
         {
             grab = GetComponent<XRGrabInteractable>();
@@ -150,6 +163,7 @@ namespace LightSwitch
             {
                 tipRenderer.GetPropertyBlock(tipBlock);
                 tipBlock.SetFloat(ActiveId, lightOn ? 0.75f + 0.25f * flash : 0f);
+                if (tinted) tipBlock.SetColor(ActiveColorId, tintTip);
                 tipRenderer.SetPropertyBlock(tipBlock);
             }
             if (beamRenderer != null && lightOn)
@@ -157,6 +171,7 @@ namespace LightSwitch
                 beamRenderer.transform.localScale = new Vector3(1f, 1f, beamLength);
                 beamRenderer.GetPropertyBlock(beamBlock);
                 beamBlock.SetFloat(AlphaId, 0.10f + 0.12f * flash);              // soft modulation, never a hard strobe
+                if (tinted) { beamBlock.SetColor(BaseColorId, tintBeam); beamBlock.SetColor(RimColorId, tintBeam); }
                 beamRenderer.SetPropertyBlock(beamBlock);
             }
         }

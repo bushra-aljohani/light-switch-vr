@@ -10,13 +10,16 @@ namespace LightSwitch
     /// One cell group in the circuit: a small cluster of low-poly cells with a letter on it.
     /// Point at it and press select (grip/trigger/click) to choose it. It glows only when something happens to it.
     /// </summary>
-    public class GroupNode : MonoBehaviour
+    public class GroupNode : MonoBehaviour, ILightTarget
     {
         static readonly int ActiveId = Shader.PropertyToID("_Active");
         static readonly int ActiveColorId = Shader.PropertyToID("_ActiveColor");
 
         public string Id { get; private set; }
         public event Action<GroupNode> Clicked;
+        /// <summary>Raised when the light wand's beam starts to hit this group (aim the wand = choose and fire).</summary>
+        public event Action<GroupNode> BeamHit;
+        public void SetIlluminated(bool lit) { if (lit) BeamHit?.Invoke(this); }
 
         Renderer[] renderers;
         TMP_Text letter;

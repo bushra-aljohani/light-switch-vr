@@ -397,3 +397,24 @@ Screenshot: `phase5d_lab_claim_hint.png`.
 ## 2026-11-26 - Presentation screenshots (Causal Lab)
 Hands hidden (F3), hint hidden (F1), seed 12345. Files in `docs/screenshots/`: `pres_lab_stageA.png` (blue on F, learned mouse froze, control mouse did not), `pres_lab_stageB.png` (amber + tone, "was alert", "Amber stopped the signal"), `pres_lab_claim.png` (claim form with the yellow guiding question, Controls view), `pres_lab_success.png` (success text in full, Results view). Stage B shot: the control mouse caption still says "F blue: nothing happened" (its last test). The success shot shows Wrong 1 because the claim shot needed one incomplete claim first.
 
+
+## 2026-11-27 - Causal Lab usability pass, wand aiming, start screen, AI partner (feature freeze target: Nov 29)
+Rollback point: git tag `pre-usability` (commit cb95cb8). The hub was cancelled (Bushra); the Lab now has its own start screen.
+
+**What I did**
+- **Guided mode** (ON at every start, `Restart` sets it back to ON): one bold instruction line of at most 12 words, the next button pulses yellow, the other buttons are dimmed but still clickable, a "Guided: ON/OFF" toggle (logged as `guided_on` / `guided_off`). The step is worked out from the model state in `NextStep`, so it cannot disagree with what the learner did.
+- **Claim form in 3 screens** (conclude / control needed / role). Choosing the first answer moves on. The yellow question appears only on the screen it belongs to; `Diagnosis.Screen` maps R1b to screen 2 and R4, R5, R6, R14 to screen 3 (display only, rules unchanged). After a wrong claim the earlier answers stay marked.
+- **4 groups** instead of 6: Hearing (`grp_sound`), Fear memory (`grp_memory`), Freeze command (`grp_freeze`), Walking (`grp_walk`, the "not involved" group). Removed `grp_place`, `grp_reward` and the behaviour `beh_approach` from `kg.json` (Place/Reward only, no other fact changed; Bushra approved the list). Letters A to D are shuffled by the seed. The `grp_sound -> grp_memory` note no longer says "Group C" (the letter changes every run). Demo keys `1`-`4`. `qa_presets.json` needed no change.
+- **Shorter text:** one line per status item ("Tests left 6/8 · Group B", "Test 2: control mouse, no freeze. Prediction right.").
+- **Wand aiming:** the Lab now has the light wand. `GroupNode` implements `ILightTarget`; when the beam starts to hit a group the Lab selects it and fires (same path as the FIRE button, so a missing prediction gives the same message). FIRE stays as the fallback. Demo key `U` aims the wand at the selected group; the autoplay fires its first test with the wand. In Stage B the wand glows amber when amber is chosen (`LightWand.SetTint`), because blue is reserved for activation.
+- **Start screen:** title, goal in one line, "Start", and a small "Neuron warm-up (optional)" button. The Neuron scene got a "Back to Causal Lab" button (`SceneLink`, builder `Add Back Button To Neuron`). Restart and autoplay skip the start screen.
+- **AI partner (OpenRouter)** behind `ILabPartner`: `OpenRouterLabPartner` wraps the offline partner. Default model `openai/gpt-4o-mini` (scene field `llmModel`; environment variable `OPENROUTER_MODEL` overrides). Key only from `OPENROUTER_API_KEY` (or `%USERPROFILE%\.lightswitch\openrouter.key`, outside the project). Falls back to the offline partner on no key, no network, any error, 8 s timeout, or an answer that looks like it gives the solution away. The panel title shows "(AI)" or "(offline)". The AI also rewrites the yellow scaffold question in simpler words (4 s timeout; the original text is shown first and swapped only if the rewrite arrives and passes the checks).
+- New editor tool `RuleCheck` (menu Tools > Light Switch > Check Diagnosis Rules): runs every rule on the model without a scene.
+- Claim panel made taller (900) so the yellow text no longer crowds the buttons.
+- `GroundingFacts`: a group's "causes behaviour" fact is only given after that group has been lit (it would otherwise name the roles).
+
+**Problems:** a `\n` inside a Python-written C# string became a real line break (compile error CS1010); fixed by hand. My first success screenshot still had the simulated hands (I forgot to hide them in that run); retaken.
+
+**Not done / open:** AI tests T-126 to T-128 need Bushra's key (see TESTING.md). Hand tests T-130 to T-135. Performance of the Lab with the wand not re-measured.
+
+Screenshots: `pres_lab_stageA/stageB/claim/success.png` retaken (hands F3 and hint F1 hidden, seed 12345).
