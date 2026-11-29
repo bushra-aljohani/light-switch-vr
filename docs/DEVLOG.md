@@ -426,3 +426,6 @@ Screenshots: `pres_lab_stageA/stageB/claim/success.png` retaken (hands F3 and hi
 - `ASSET_CREDITS.md` checked: added OpenRouter (service, no assets) and our new scripts. No new third-party assets since the last check.
 - T-138 measured: 66-67 draw calls, 17.3k triangles in the Lab with the wand (PC Editor).
 - Freeze: from now on only bug fixes and docs.
+
+## 2026-11-29 - Autoplay check (no bug)
+T-138 showed 0 tests after starting autoplay. Re-run from the start screen: autoplay works (4 tests, Success at t=41 s). The 0 came from my samples being taken after the 60 s run, when autoplay's end restarts the Lab by design. No code change. T-139 added.
