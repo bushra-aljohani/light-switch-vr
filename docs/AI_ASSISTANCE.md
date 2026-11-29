@@ -111,3 +111,7 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 - **Claude Code:** `AiTests.cs`, the two test-hook properties on the partner, `README.md`, ASSET_CREDITS update, the `pres_lab_start.png` capture, the T-138 measurement, docs.
 - **Bushra:** asked for the menu and its pass rules, the screenshot and the README; will run the AI tests with her own key and paste the output.
 - **Not verified by Claude Code:** the AI test results (needs her key).
+
+## AI test results (2026-11-29)
+- **Bushra:** ran the AI tests with her own key and supplied the output; Claude Code never saw the key. Claude Code only copied the output into TESTING.md.
+- The "not verified by Claude Code" status of the AI answers is now: T-126 to T-128 verified by Bushra (PASS). Still open: hand tests T-137, Quest fps.

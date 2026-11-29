@@ -429,3 +429,6 @@ Screenshots: `pres_lab_stageA/stageB/claim/success.png` retaken (hands F3 and hi
 
 ## 2026-11-29 - Autoplay check (no bug)
 T-138 showed 0 tests after starting autoplay. Re-run from the start screen: autoplay works (4 tests, Success at t=41 s). The 0 came from my samples being taken after the 60 s run, when autoplay's end restarts the Lab by design. No code change. T-139 added.
+
+## 2026-11-29 - AI tests T-126 to T-128 recorded
+Bushra ran `Tools > Light Switch > Run AI Tests` with her key (model `openai/gpt-4o-mini`). All three PASS; output recorded in TESTING.md. Notes: T-126 had one general sentence beyond the KG facts; T-128 was a plain refusal, not a scaffold hint (future work). Docs only.
