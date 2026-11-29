@@ -62,3 +62,15 @@ Confirmed by Bushra as the correct papers. Page ranges and DOIs were written by 
 3. Chow BY, Han X, Dobry AS, et al. High-performance genetically targetable optical neural silencing by light-driven proton pumps. Nature 463:98-102 (2010). doi:10.1038/nature08652 (light-driven silencing, Arch)
 4. Tovote P, Esposito MS, Botta P, et al. Midbrain circuits for defensive behaviour. Nature 534:206-212 (2016). doi:10.1038/nature17996 (freezing command pathway: the relay group)
 The circuit, the tone and the amber silencing light are a simplified teaching model inspired by these papers, not a reproduction of any of them. "Silencing light (simplified)": light-driven inhibitors exist in real optogenetics. New code and the procedural warning tone: procedurally generated, no third-party assets.
+
+
+## Lab bench scene (2026-11-29)
+| Asset | Used in | Source | License |
+|---|---|---|---|
+| Scripts in `Scripts/CausalLab/Bench/`, `Editor/BenchBuilder.cs`, `Editor/BenchSelfTest.cs` | Lab bench | Written by Claude Code | Own work |
+| Materials in `Art/Materials/Bench/` (room, bench, dial, bell, cards, chambers, mouse, beam, hologram) and `Data/BenchPalette.asset`, `Data/BenchVolume.asset` | Lab bench | Procedurally generated (Unity, code) | Own work |
+| Icons (snowflake, ears-up, arrows, dash, plus, ring, rounded rectangle, down arrow) | Evidence board, mice, partner, guide | Drawn from code at run time (`BenchIcons.cs`), no image files | Own work |
+| Partner chime | Lab bench | Generated at run time (`BenchPartner.MakeChime`), no audio file | Own work |
+| Mouse in the chambers | Lab bench | Our own `Mouse_Stylised.fbx` (Blender, procedural) with new bench materials and poses | Own work |
+| `docs/design/bench_concept.png` | Design reference only (not in the build) | Concept image supplied by Bushra (author of the image not stated) | To be confirmed by Bushra |
+| Kenney Furniture Kit, Poly Haven, the rat pack | **Not used** | | |

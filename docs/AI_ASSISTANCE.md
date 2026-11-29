@@ -115,3 +115,8 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 ## AI test results (2026-11-29)
 - **Bushra:** ran the AI tests with her own key and supplied the output; Claude Code never saw the key. Claude Code only copied the output into TESTING.md.
 - The "not verified by Claude Code" status of the AI answers is now: T-126 to T-128 verified by Bushra (PASS). Still open: hand tests T-137, Quest fps.
+
+## Lab bench redesign (2026-11-29)
+- **Claude Code:** the plan and the whole bench scene: builder, presentation scripts, materials, icons, mouse poses, additive changes to the shared scripts, the self test, the screenshots, the tests and the docs.
+- **Bushra:** asked for the redesign, supplied the concept image `docs/design/bench_concept.png`, approved the plan, answered the questions (bright room, dial off/blue/amber, ray fallback and keys, own mouse model, no rat pack, licences first), and will hand-test.
+- **Not verified by Claude Code:** how the tools feel by hand in the simulator or headset (T-144, T-145); the AI partner bubble with a key (T-146); Quest frame rate.

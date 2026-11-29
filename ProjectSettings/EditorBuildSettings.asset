@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/CausalLab.unity
     guid: 12a250178821b7f47a3099449ae10e28
   - enabled: 1
+    path: Assets/_Project/Scenes/CausalLabBench.unity
+    guid: 0ea342a479777124d960ff9510234607
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 55daccc09a3b69647bbab145b54a3ab3
   - enabled: 1

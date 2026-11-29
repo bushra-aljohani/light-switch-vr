@@ -22,6 +22,20 @@ namespace LightSwitch
         [SerializeField] CircuitView circuit;
         [SerializeField] string llmModel = OpenRouterLabPartner.DefaultModel;     // OpenRouter model id (the environment variable OPENROUTER_MODEL overrides it)
         [SerializeField] LightWand wand;                 // optional: aim it at a group to choose and fire
+        [Tooltip("Lab bench scene: the classic panels are built but kept hidden, the lab starts at once, and the bench shows everything.")]
+        [SerializeField] bool benchMode;
+
+        // ---- events for the bench presentation layer (nothing in the classic scene listens to these)
+        /// <summary>Raised at the end of every Refresh (any change of state or message).</summary>
+        public event System.Action Changed;
+        public event System.Action<TestResult> TestStarted, TestFinished;
+        /// <summary>The partner answered a question (the same answer that the classic partner panel shows).</summary>
+        public event System.Action<PartnerAnswer> PartnerAnswered;
+        /// <summary>A wrong-claim scaffold question (R1-R14), also again when the AI has put it in simpler words.</summary>
+        public event System.Action<string> FeedbackGiven;
+        public string Message => message;
+        public bool ClaimIsOpen => claimOpen;
+        public bool BenchMode => benchMode;
 
         public const string TeachingNote = "Simplified teaching model inspired by real research, not a map of a real brain";
         // one short instruction line per stage
@@ -40,6 +54,16 @@ namespace LightSwitch
         public string GuideText { get; private set; } = "";
         /// <summary>Claim form screen: 1 conclusion, 2 control, 3 role.</summary>
         public int ClaimScreen => claimScreen;
+        public bool ClaimKindChosen => claimChosen;
+        public bool ClaimControlChosen => controlChosen;
+        public bool ClaimRoleChosen => roleChosen;
+        public ClaimKind ChosenClaimKind => chosenClaim;
+        public bool ChosenControlNeeded => chosenControl;
+        public RoleKind ChosenRoleKind => chosenRole;
+        /// <summary>Which claim-form screen the last feedback belongs to.</summary>
+        public int FeedbackScreen => feedbackScreen;
+        public void ClaimBackPublic() => ClaimBack();
+        public void ClaimNextPublic() => ClaimNext();
 
         InfoPanel controlPanel, partnerPanel, resultsPanel, claimPanel;
         Button predictFreezeBtn, predictNoBtn, blueBtn, amberBtn, noLightBtn, toneBtn, switchBtn, fireBtn, stageBBtn, claimBtn;
@@ -77,6 +101,13 @@ namespace LightSwitch
             Refresh();
             SetPlayAreaVisible(false);                   // the start screen first
             startPanel.gameObject.SetActive(true);
+            if (benchMode)
+            {
+                // the bench replaces every classic panel: keep them under an inactive object so they never show or take clicks
+                var hidden = new GameObject("Hidden Classic Panels"); hidden.SetActive(false); hidden.transform.SetParent(transform, false);
+                foreach (var pnl in new[] { controlPanel, partnerPanel, claimPanel, resultsPanel, startPanel }) pnl.transform.SetParent(hidden.transform, true);
+                BeginLab();
+            }
         }
 
         // ------------------------------------------------------------------ start screen
@@ -321,6 +352,7 @@ namespace LightSwitch
         {
             Busy = true;
             var r = Model.Fire();
+            TestStarted?.Invoke(r);
             string what = DescribeTest(r);
             message = $"Test {r.testNumber}: {what}...";
             Refresh();
@@ -338,6 +370,7 @@ namespace LightSwitch
             if (Model.Phase == LabPhase.FinalDecision) message += " No tests left: make a claim.";
             Busy = false;
             Refresh();
+            TestFinished?.Invoke(r);
         }
 
         string DescribeTest(TestResult r)
@@ -414,6 +447,7 @@ namespace LightSwitch
             var d = Model.SubmitClaim(new ClaimSubmission { group = Model.SelectedGroup, claim = chosenClaim, controlNeeded = chosenControl, role = chosenRole });
             if (d == null) return null;
             LastFeedback = d.text;
+            FeedbackGiven?.Invoke(d.text);
             if (Model.Finished) { ShowResults(); return d; }
             feedbackScreen = d.Screen; claimScreen = d.Screen;        // show the question on the screen it is about; the answers stay marked
             RefreshClaim();
@@ -430,6 +464,7 @@ namespace LightSwitch
             if (LastFeedback != original || Model.Finished) yield break;          // the learner has moved on
             LastFeedback = task.Result;
             Model.Log.Add("feedback_rephrased");
+            FeedbackGiven?.Invoke(task.Result);
             if (claimOpen) RefreshClaim();
         }
 
@@ -450,6 +485,7 @@ namespace LightSwitch
             UiKit.SetText(submitClaimBtn, claimScreen == 3 ? "Submit claim" : "Next");
             bool answered = claimScreen == 1 ? claimChosen : claimScreen == 2 ? controlChosen : roleChosen;
             submitClaimBtn.interactable = answered && !Model.Finished;
+            Changed?.Invoke();
         }
 
         static void Mark(Button[] buttons, int chosen)
@@ -489,8 +525,9 @@ namespace LightSwitch
             if (bg != null) { var img = bg.GetComponent<Image>(); var c = img.color; c.a = 0.97f; img.color = c; }   // opaque: the circuit must not show through
             // Results get a clear space: hide the circuit, the mouse boxes and the other panels while they are shown (Restart brings them back).
             claimPanel.gameObject.SetActive(false);
-            SetPlayAreaVisible(false);
+            if (!benchMode) SetPlayAreaVisible(false);       // the bench keeps the room and shows the results on the evidence board
             resultsPanel.gameObject.SetActive(true);
+            Changed?.Invoke();
         }
 
         void SetPlayAreaVisible(bool visible)
@@ -518,6 +555,7 @@ namespace LightSwitch
             string path = string.IsNullOrEmpty(lastAnswer.pathText) ? "" : $"\n<size=65%><color=#7fe>Path: {lastAnswer.pathText}</color></size>";
             partnerPanel.SetContent(Partner.Name, lastAnswer.text + path);
             circuit.Highlight(lastAnswer);
+            PartnerAnswered?.Invoke(lastAnswer);
             Refresh();
         }
 
@@ -613,6 +651,7 @@ namespace LightSwitch
             UiKit.SetText(guidedBtn, guided ? "Guided: ON" : "Guided: OFF");
             if (wand != null) wand.SetTint(Model.SelectedLight == LightMode.Amber ? palette.silenceAmber : (Color?)null);
             ApplyGuide(hi);
+            Changed?.Invoke();
         }
     }
 }

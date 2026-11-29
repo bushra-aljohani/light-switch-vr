@@ -9,9 +9,9 @@ namespace LightSwitch
     /// </summary>
     public class MouseMonitor : MonoBehaviour
     {
-        [SerializeField] GameObject mousePrefab;
-        [SerializeField] Material glassMaterial;
-        [SerializeField] Material floorMaterial;
+        [SerializeField] protected GameObject mousePrefab;
+        [SerializeField] protected Material glassMaterial;
+        [SerializeField] protected Material floorMaterial;
         [SerializeField] float mouseScale = 0.6f;
 
         static readonly int ActiveId = Shader.PropertyToID("_Active");
@@ -23,7 +23,7 @@ namespace LightSwitch
         MaterialPropertyBlock block;
 
         /// <summary>Build both boxes. "center" is in this object's local space.</summary>
-        public void Build(Vector2 center, float boxWidth, float boxHeight, float boxDepth, float gap)
+        public virtual void Build(Vector2 center, float boxWidth, float boxHeight, float boxDepth, float gap)
         {
             block = new MaterialPropertyBlock();
             float yTop = center.y + (boxHeight + gap) * 0.5f, yBottom = center.y - (boxHeight + gap) * 0.5f;
@@ -79,7 +79,7 @@ namespace LightSwitch
         }
 
         /// <summary>Brighten the box of the mouse that the next test will use.</summary>
-        public void SetActiveMouse(bool control)
+        public virtual void SetActiveMouse(bool control)
         {
             Set(learnedGlass, control ? 0f : 0.35f);
             Set(controlGlass, control ? 0.35f : 0f);
@@ -92,7 +92,7 @@ namespace LightSwitch
         }
 
         /// <summary>Show the outcome of a test: the mouse in question reacts and its result line is updated.</summary>
-        public void React(TestResult r, CausalLabModel model, float seconds = 3.5f)
+        public virtual void React(TestResult r, CausalLabModel model, float seconds = 3.5f)
         {
             var actor = r.mouseLearnedFear ? Learned : Control;
             var result = r.mouseLearnedFear ? learnedResult : controlResult;
@@ -107,7 +107,7 @@ namespace LightSwitch
             result.text = $"{what}: {text}";
         }
 
-        public void ResetMice()
+        public virtual void ResetMice()
         {
             if (Learned != null) Learned.ResetPose();
             if (Control != null) Control.ResetPose();

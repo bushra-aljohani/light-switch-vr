@@ -18,6 +18,11 @@ namespace LightSwitch
         [SerializeField] Material edgeMaterial;
         [SerializeField] MouseMonitor monitor;
         [SerializeField] Palette palette;
+        [Tooltip("Lab bench: one sphere per group (no satellite cells) and no output pathways to a monitor.")]
+        [SerializeField] bool simpleNodes;
+        [SerializeField] bool showOutputs = true;
+        [Tooltip("Brightness of the blue light on a lit group (2.5 in the dark classic lab; the bright bench uses less so it stays blue).")]
+        [SerializeField] float blueGlowScale = 2.5f;
 
         static readonly int PulsePosId = Shader.PropertyToID("_PulsePos");
         static readonly int PulseStrengthId = Shader.PropertyToID("_PulseStrength");
@@ -64,7 +69,7 @@ namespace LightSwitch
             foreach (var e in model.Kg.Edges)
             {
                 if (e.type == "projects_to" && nodes.ContainsKey(e.from) && nodes.ContainsKey(e.to)) BuildEdge(e, false);
-                else if (e.type == "causes" && nodes.ContainsKey(e.from) && Ports.ContainsKey(e.from)) BuildEdge(e, true);
+                else if (showOutputs && e.type == "causes" && nodes.ContainsKey(e.from) && Ports.ContainsKey(e.from)) BuildEdge(e, true);
             }
             monitor.Build(new Vector2(2.5f, -0.05f), 1.8f, 0.6f, 0.5f, 0.8f);
             RefreshLabels();
@@ -90,8 +95,8 @@ namespace LightSwitch
             go.transform.localPosition = (Vector3)Layout[id];
             var rng = new System.Random(id.GetHashCode());
             var cells = new List<Renderer>();
-            cells.Add(MakeCell(go.transform, Vector3.zero, 0.17f));
-            for (int i = 0; i < 6; i++)                               // small satellite cells
+            cells.Add(MakeCell(go.transform, Vector3.zero, simpleNodes ? 0.24f : 0.17f));
+            for (int i = 0; i < (simpleNodes ? 0 : 6); i++)           // small satellite cells
             {
                 float a = (float)(rng.NextDouble() * Mathf.PI * 2), z = (float)(rng.NextDouble() - 0.5) * 0.14f;
                 float rr = 0.20f + (float)rng.NextDouble() * 0.06f;
@@ -101,7 +106,7 @@ namespace LightSwitch
 
             var labelGo = new GameObject("Letter");
             labelGo.transform.SetParent(go.transform, false);
-            labelGo.transform.localPosition = new Vector3(0f, 0f, -0.2f);
+            labelGo.transform.localPosition = new Vector3(0f, 0f, simpleNodes ? -0.27f : -0.2f);
             var t = labelGo.AddComponent<TextMeshPro>();
             t.fontSize = 3.0f; t.alignment = TextAlignmentOptions.Center; t.fontStyle = FontStyles.Bold; t.color = Color.white;
             t.rectTransform.sizeDelta = new Vector2(0.6f, 0.5f);
@@ -197,7 +202,7 @@ namespace LightSwitch
         {
             ClearHighlight();
             // the light on the chosen group: blue = switch on, amber = keep silent (softer, steady glow, never a strobe)
-            if (r.light == LightMode.Blue && r.groupId != null) nodes[r.groupId].Glow(palette.blueLight * 2.5f, 1f);
+            if (r.light == LightMode.Blue && r.groupId != null) nodes[r.groupId].Glow(palette.blueLight * blueGlowScale, 1f);
             if (r.light == LightMode.Amber && r.groupId != null) nodes[r.groupId].Glow(palette.silenceAmber * 1.1f, 1f);
             if (r.tone) foreach (var e in model.Kg.Out(CausalLabModel.ToneNode, "drives"))
                 if (nodes.TryGetValue(e.to, out var toneNode) && !(r.light == LightMode.Amber && r.groupId == e.to)) toneNode.Glow(palette.tone * 1.1f, 1f);

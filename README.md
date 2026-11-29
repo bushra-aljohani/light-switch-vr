@@ -9,7 +9,8 @@ Made by Bushra (solo student project, CS732). Code written with Claude Code; see
 ## What is in it
 | Scene | What you do |
 |---|---|
-| `CausalLab` (main scene, opens with a start screen) | Find which cell group stores the fear memory. 4 cell groups, 8 light tests, a normal mouse and a control mouse, then a 3-screen claim form. Stage B adds a tone and an amber silencing light. A guided mode shows the next step. Fire with the FIRE button or by aiming the light wand at a group. |
+| `CausalLabBench` (the lab bench, new 2026-11-29) | The same lab as a bright room with physical tools: turn the light dial (off / blue / amber), ring the tone bell, drop a prediction card in the slot, touch a chamber to choose the learned or the control mouse, aim the wand at a hologram group and pull the trigger. The evidence board fills itself, the partner orb talks, a yellow arrow shows the next tool. Build it with the menu Tools / Light Switch / Build / Build Lab Bench. |
+| `CausalLab` (the classic version, kept as the fallback; opens with a start screen) | Find which cell group stores the fear memory. 4 cell groups, 8 light tests, a normal mouse and a control mouse, then a 3-screen claim form. Stage B adds a tone and an amber silencing light. A guided mode shows the next step. Fire with the FIRE button or by aiming the light wand at a group. |
 | `Neuron` | Grab the light wand, turn the dial (5 / 10 / 20 / 30 pulses per second); every blue pulse sends a spike along the axon. Live trace on a panel. |
 | `Gate` | Shine the wand on a membrane channel: the two halves open and ions stream in. |
 | `Algae` | A swarm swims toward the wand light. |
@@ -21,7 +22,7 @@ Made by Bushra (solo student project, CS732). Code written with Claude Code; see
 
 ## Run it
 1. Open the folder in Unity 6000.6.4f1.
-2. Open `Assets/_Project/Scenes/CausalLab.unity` and press Play (the XR Device Simulator and Demo Mode are on in the Editor).
+2. Open `Assets/_Project/Scenes/CausalLabBench.unity` (the lab bench) or `CausalLab.unity` (the classic version) and press Play (the XR Device Simulator and Demo Mode are on in the Editor). In the bench scene the Demo Mode keys are the same, so you can play it without the tools: `J` / `K` card, `B` / `N` / `L` light, `O` bell, `M` chamber, `U` wand, `Enter` claim, `P` autoplay.
 3. Click **Start**. To use the wand, aim it at a cell group after you have made a prediction.
 
 ### Demo Mode keys (Editor and desktop only; compiled out of headset builds, off when a headset is active)
@@ -35,7 +36,7 @@ By default the partner is **offline** (knowledge-graph walks and sentence templa
 3. Optional: set `OPENROUTER_MODEL` (default `openai/gpt-4o-mini`).
 
 Rules the code enforces: the rules R1 to R14 in `ReasoningDiagnosis` are the only judge, the model never decides correctness; it only rephrases the scaffold question and answers partner questions from the facts the code sends (`GroundingFacts`: relevant `kg.json` facts plus the learner's test results); replies are cut to 2 sentences and checked so they cannot name the answer; on no key, no network, an error or an 8 s timeout the offline partner answers. The panel title shows "(AI)" or "(offline)". No personal data is sent.
-Check it with the menu **Tools / Light Switch / Run AI Tests** (prints model, prompt, reply, filter decision and PASS/FAIL in the Console). **Tools / Light Switch / Check Diagnosis Rules** re-runs R1 to R14 without a scene.
+Check the bench with **Tools / Light Switch / Bench Self Test** (Play mode in the bench scene). Check the AI with the menu **Tools / Light Switch / Run AI Tests** (prints model, prompt, reply, filter decision and PASS/FAIL in the Console). **Tools / Light Switch / Check Diagnosis Rules** re-runs R1 to R14 without a scene.
 
 ## Project layout
 - `Assets/_Project/` : all our work (Scenes, Scripts, Art, Data, Prefabs, Shaders). The template's sample folders are untouched.

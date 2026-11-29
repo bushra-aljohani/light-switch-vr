@@ -47,3 +47,7 @@ Working folder: `C:\Users\Bushr\CS732_Final` only. Another agent is working on L
 ## Other open items
 - T-050 Android build check, T-051 autoplay by a person, T-070 headset layout, Quest graphics setup (D-012), SampleScene still in Build Settings until the hub exists.
 - Research use: the reasoning log is local and anonymous, but **any use with real students needs ethics approval and consent first.**
+
+| T-144 | hand test of the lab bench (dial, bell, cards, chambers, wand, board buttons) in the simulator and headset | Bushra |
+| T-145 | fingertip poke on the bell and the board buttons (hand tracking) | Bushra |
+| T-146 | AI partner bubble in the bench with the key | Bushra |

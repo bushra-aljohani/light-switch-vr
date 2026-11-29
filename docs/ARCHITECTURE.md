@@ -203,3 +203,23 @@ flowchart LR
 - The LLM never judges: `ReasoningDiagnosis` decides; the LLM only words the answers and the scaffold question. Any failure falls back to the offline partner.
 - `SceneLink` (Core) loads a scene by name: the Lab start screen opens the Neuron warm-up, the Neuron has "Back to Causal Lab".
 - `Editor/RuleCheck.cs` re-runs all diagnosis rules without a scene.
+
+## Lab bench scene (2026-11-29)
+```mermaid
+flowchart LR
+    Hand[Hand / ray / wand] --> Tools[Bench tools: dial, bell, cards and slot, chambers, groups]
+    Tools -- same public methods as the classic panels --> Ctl[CausalLabController benchMode]
+    Keys[Demo Mode keys and autoplay] --> Ctl
+    Ctl --> Model[CausalLabModel + R1-R14 + log, unchanged]
+    Ctl --> Partner[OpenRouterLabPartner : ILabPartner, unchanged]
+    Ctl -- Changed, TestStarted, TestFinished, PartnerAnswered, FeedbackGiven --> BC[BenchController]
+    BC --> Tools
+    BC --> Board[BenchBoard: evidence, claim, results]
+    BC --> Bubble[BenchPartner: orb, bubble, suggestions]
+    BC --> Guide[BenchGuide: arrow and line]
+    Ctl --> Holo[CircuitView: hologram]
+    Holo --> Mon[BenchMouseMonitor: chambers, poses, icons]
+```
+- Scripts in `Scripts/CausalLab/Bench/`, builder `Editor/BenchBuilder.cs`, tests `Editor/BenchSelfTest.cs`. The bench only presents and forwards input; the lab model decides everything.
+- `CausalLabController` in `benchMode` builds the classic panels but keeps them under an inactive object. The classic scene is unchanged.
+- Layout (metres, user at the origin looking along +Z): bench top at y 0.92 from z 0.40 to 1.15; tools at z 0.62; hologram centre (0, 1.26, 1.05); back wall z 2.14, evidence board (-1.0, 2.03, 2.06), partner (1.05, 1.90, 2.04).

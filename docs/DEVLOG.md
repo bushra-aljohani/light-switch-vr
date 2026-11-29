@@ -432,3 +432,26 @@ T-138 showed 0 tests after starting autoplay. Re-run from the start screen: auto
 
 ## 2026-11-29 - AI tests T-126 to T-128 recorded
 Bushra ran `Tools > Light Switch > Run AI Tests` with her key (model `openai/gpt-4o-mini`). All three PASS; output recorded in TESTING.md. Notes: T-126 had one general sentence beyond the KG facts; T-128 was a plain refusal, not a scaffold hint (future work). Docs only.
+
+## 2026-11-29 - Lab bench: a new Causal Lab scene (`CausalLabBench.unity`), feature work for the redesign (final deadline Dec 14)
+Rollback point: git tag `pre-bench`. `CausalLab.unity` was not changed and still works (autoplay reaches Success, T-142).
+
+**What I did**
+- New scene built by the menu **Tools / Light Switch / Build / Build Lab Bench** (`Editor/BenchBuilder.cs`), starting from a copy of Foundation. A bright, clean lab room (light grey walls and floor), a bench, and the layout of the approved concept `docs/design/bench_concept.png`: evidence board (back wall, left), partner orb and bubble (back wall, right), circuit hologram above the bench, on the bench from left to right the light dial, tone bell, prediction slot with two cards, and the "Learned" and "Control" chambers; the light wand floats on a small stand at the front.
+- Presentation layer only, in `Scripts/CausalLab/Bench/`: `BenchBoard` (evidence table with icons, 3-question claim form, results), `BenchPartner` (orb, bubble, 3 suggested questions, chime), `BenchGuide` (yellow arrow plus a line of at most 8 words), `BenchDial`, `BenchBell`, `BenchCard`, `BenchSlot`, `BenchChamber`, `BenchMouseActor`, `BenchMouseMonitor`, `BenchController`, `BenchHalo`, `BenchDemoMode`, helpers `BenchUi`, `BenchIcons`, `BenchGlow`, `BenchBillboard`. The model, R1-R14, `kg.json`, the partner (offline and AI) and the log were **not** changed.
+- Shared scripts, additive only: `CausalLabController` got a `benchMode` switch (the classic panels are built but kept under an inactive object), events (`Changed`, `TestStarted`, `TestFinished`, `PartnerAnswered`, `FeedbackGiven`) and read-only properties; `MouseMonitor` methods became `virtual` (the bench monitor overrides them); `CircuitView` got `simpleNodes`, `showOutputs`, `blueGlowScale` (defaults = old behaviour); `GroupNode` got read-only glow properties.
+- Mouse: our own model, new bench materials (white fur, pink ears and tail, black eyes) and poses that stay until the next test: freeze (stops, crouches, ears flat, tail straight, cold blue tint, snowflake above), alert (rises on its hind legs, ears up, looks around, ears-up icon), faster (stretched, quick legs, arrows). Icons are drawn from code.
+- Bright look: HDR switched on in both URP assets, soft bloom (`BenchVolume.asset`, threshold 1.05), neutral tonemapping, `BenchPalette.asset` (a more saturated blue for the lit group). The beam of the wand on the bench uses a normal (not additive) material so the soft blue cone shows on the bright wall.
+- Tests: `Tools / Light Switch / Bench Self Test` (Play mode) drives the tools through the real XR Interaction Toolkit with a test hand: 20 checks, all pass (T-140). RuleCheck 21 of 21 (T-141). Old Lab autoplay Success (T-142). Bench autoplay Success, performance measured (T-143).
+
+**Problems and fixes**
+- Components of the second and later classes in one file came up as "missing script" after a scene reload. Fixed by one MonoBehaviour per file.
+- A serialized field name clashed with the base class (`mouseScale`). Renamed.
+- The evidence board sat at (0, 0) because `position` was set on a RectTransform before it had a size; now `localPosition`.
+- The wand beam stopped at the first collider: chambers and cards were in its way. Narrower beam (0.05), higher hologram, wand on a stand.
+- The socket gave a red ghost copy of the card and took the card straight back after a test. Hover meshes off; the socket is switched off for half a second while the card goes home.
+- The desktop camera is at 1.36 m and cannot see a bench at 0.9 m with the default field of view. The bench scene starts in a wider, downward-looking view (Demo Mode view "Wide").
+- Chambers: the first version looked fully transparent and the mouse tail came through the wall. Now a dark frame on all 12 edges, a light blue glass tint, a bigger chamber (0.30 x 0.20 x 0.24 m), a smaller mouse, a shorter curled tail and a smaller pacing range; measured: all poses stay inside the glass (mouse extents at most 0.09 m sideways and 0.10 m deep, inner half size 0.15 and 0.12).
+- The Editor was in Play mode on the old Lab (idle, 4 tests used) while I needed to compile; I stopped it. Nothing was saved from that session.
+
+**Not done / open:** hand tests in the simulator and headset (T-144); Quest fps; poke by a real fingertip (the code reacts to a fingertip entering the bell, untested); the AI partner bubble was only seen offline.

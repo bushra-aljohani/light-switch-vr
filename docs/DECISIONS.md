@@ -413,3 +413,32 @@ Format: **Decision**, reason, alternatives considered.
 - **Decision:** the three AI tests run from `Tools > Light Switch > Run AI Tests` and use the real `OpenRouterLabPartner` with free text. Results are printed, not written to TESTING.md by Claude Code.
 - **Reason:** partner questions in the scene are preset buttons, so free-text prompts (out-of-scope, "just tell me the answer") cannot be tried by hand. The PASS/FAIL rules are simple checks (refusal sentence exact; no group named as the answer; grounded answer mentions channel/ions/firing). A T-128 answer that the safety filter had to replace is reported as "PASS only because the filter caught it".
 - **Alternative:** a free-text box in the panel (rejected for now: sends learner-typed text to a third party, needs the ethics review first).
+
+## D-076 Bright lab room; only active things emit (replaces the dark "bioluminescent" look for the bench scene)
+- **Decision:** the bench scene is a bright, clean room. The glow rule stays: resting things never emit; only active things do (a lit group: bright blue plus a halo ring; the beam and the wand tip; the active dial marker; the bell ring while the tone is on; the selected chamber's under-glow; the partner orb when it speaks; the guide arrow). Blue still means "activate", amber means "silence". `CLAUDE.md` says so.
+- **Reason:** Bushra's redesign (approved concept image). A light room reads as a lab and makes the physical tools easy to see.
+- **Alternatives:** keep the dark void (rejected by Bushra).
+
+## D-077 The bench is a new scene; shared scripts only get additive changes
+- **Decision:** `CausalLabBench.unity` is new; `CausalLab.unity` stays as the fallback and keeps working. `CausalLabController` has a `benchMode` switch and events; nothing in the classic scene listens to them. Rollback: tag `pre-bench`.
+- **Reason:** safety before the deadline; the model, R1-R14, the partner and the log must not change.
+
+## D-078 Claim form on the board: three large buttons, plus two small ones on screen 1
+- **Decision:** one question at a time on the evidence board. Screens 2 and 3 have two or three large buttons. Screen 1 has five answers in the model (sufficient, necessary, both, neither, cannot conclude yet), so it shows three large buttons and two small ones. The third answer on screen 3 sends the claim; Back and Next/Submit change a claim after feedback.
+- **Reason:** the five answers are part of R1-R14 and must not change.
+
+## D-079 HDR switched on in the URP assets
+- **Decision:** `Performance URP Config` and `Quality URP Config` now have HDR on (requested). This affects every scene; the classic Lab was re-checked (T-142).
+- **Reason:** bright emission can bloom. **Cost:** a little more GPU time on Quest; not measured there.
+
+## D-080 Poke, ray and keys for every action; the physical tools follow the model
+- **Decision:** every tool is an XR Interaction Toolkit interactable (bell: select or fingertip trigger; dial: the angle comes from where the ray points or the hand touches; cards: grab, socket, or trigger-while-holding drops into the slot; chambers: touch or aim the wand; groups: touch to select, wand to fire). Every action also has a Demo Mode key. The tools show the model's state, so keys, autoplay and Restart move the dial, cards and chambers too.
+- **Reason:** works in the simulator (ray) and in a headset, and autoplay can be recorded.
+
+## D-081 No third-party assets in the bench scene
+- **Decision:** the room, bench, tools and icons are made from code and Unity primitives; the mouse is our own model with new materials. Kenney Furniture Kit and Poly Haven were not used (nothing needed them, and each would need its licence read and logged first). The rat pack was not used (Bushra's decision).
+- **Reason:** no licence risk and no download step.
+
+## D-082 Short question after each test: fixed templates, not the LLM
+- **Decision:** the partner bubble speaks after each test with a fixed one-line question (`BenchPartner.AfterTest`). After a wrong claim it shows the R1-R14 scaffold question (rewritten by the AI if the key is set, as before). After a button it shows the partner's answer cut to two sentences.
+- **Reason:** the LLM only rewrites the scaffold question and answers partner questions (D-074); the new per-test question is a presentation text and decides nothing.

@@ -31,6 +31,7 @@ grounded in a small **knowledge graph** and whose reasoning path is shown in the
 "Bioluminescent microscopic world": deep navy/black background, soft volumetric-looking fog,
 emissive cyan and blue light as the hero colour, warm orange-red for ions (+), subtle bloom,
 floating dust particles for depth, smooth organic shapes. Calm, scientific, beautiful.
+**Exception, scene `CausalLabBench` (D-076, Bushra's redesign):** a bright, clean lab room (light grey walls and floor, HDR and soft bloom) with a bench of physical tools. The glow rule is unchanged: resting things never emit; only active things do (lit group, beam, wand tip, active dial marker, ringing bell, speaking partner orb, guide arrow). Blue = activate, amber = silence. The other scenes keep the dark look.
 Use one shared colour palette (define it in a ScriptableObject `Palette`). Replace the template's
 grey room and props in our scenes.
 

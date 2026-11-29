@@ -38,6 +38,11 @@ namespace LightSwitch
             interactable.selectEntered.AddListener(_ => Clicked?.Invoke(this));
         }
 
+        /// <summary>Read-only glow state (the bench halo reads it).</summary>
+        public float GlowAmount => glow;
+        public Color GlowColorNow => glowColor;
+        public bool IsSelected => selected;
+
         public void SetLetter(string l) { if (letter != null) letter.text = l; }
         public void SetSelected(bool value) => selected = value;
 
