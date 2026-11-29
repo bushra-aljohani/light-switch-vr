@@ -418,3 +418,11 @@ Rollback point: git tag `pre-usability` (commit cb95cb8). The hub was cancelled 
 **Not done / open:** AI tests T-126 to T-128 need Bushra's key (see TESTING.md). Hand tests T-130 to T-135. Performance of the Lab with the wand not re-measured.
 
 Screenshots: `pres_lab_stageA/stageB/claim/success.png` retaken (hands F3 and hint F1 hidden, seed 12345).
+
+## 2026-11-29 - AI test menu, start screen shot, README, T-138 (feature freeze day)
+- **`Tools > Light Switch > Run AI Tests`** (`AiTests.cs`): T-126/T-127/T-128 prompts through `OpenRouterLabPartner`; prints model, prompt, raw reply, filter decision, shown text, PASS/FAIL. For this the partner now keeps `LastRawReply` and `LastDecision` (test hooks only, no behaviour change). Not run with a key (Claude Code has none); with no key it prints "NO KEY FOUND".
+- Screenshot `docs/screenshots/pres_lab_start.png` (hands and hint hidden, view 0).
+- `README.md` created (scenes, run steps, demo keys, AI setup and rules, layout, ethics, credits).
+- `ASSET_CREDITS.md` checked: added OpenRouter (service, no assets) and our new scripts. No new third-party assets since the last check.
+- T-138 measured: 66-67 draw calls, 17.3k triangles in the Lab with the wand (PC Editor).
+- Freeze: from now on only bug fixes and docs.

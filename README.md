@@ -1,0 +1,51 @@
+# Light Switch: a VR optogenetics demo (CS732)
+
+A short VR experience about the 2026 Nobel Prize in Physiology or Medicine (Deisseroth, Hegemann, Nagel): light-gated ion channels and optogenetics.
+The learner does a **causal experiment** (prediction, light test, control mouse, conclusion) with a lab partner whose answers come from a small knowledge graph.
+It is a **simplified educational model**, not a map of a real brain. No surgery, injections or shocks are shown. Blue light always means "activate".
+
+Made by Bushra (solo student project, CS732). Code written with Claude Code; see `docs/AI_ASSISTANCE.md` for who did what.
+
+## What is in it
+| Scene | What you do |
+|---|---|
+| `CausalLab` (main scene, opens with a start screen) | Find which cell group stores the fear memory. 4 cell groups, 8 light tests, a normal mouse and a control mouse, then a 3-screen claim form. Stage B adds a tone and an amber silencing light. A guided mode shows the next step. Fire with the FIRE button or by aiming the light wand at a group. |
+| `Neuron` | Grab the light wand, turn the dial (5 / 10 / 20 / 30 pulses per second); every blue pulse sends a spike along the axon. Live trace on a panel. |
+| `Gate` | Shine the wand on a membrane channel: the two halves open and ions stream in. |
+| `Algae` | A swarm swims toward the wand light. |
+| `Foundation`, `ModelPreview` | Development scenes (rig and environment, model preview). |
+
+## Requirements
+- Unity **6000.6.4f1**, Universal Render Pipeline, XR Interaction Toolkit 3.6.1 (already in the project).
+- Windows PC for the demo and the video. The Quest (2/3) target is the design goal; the Quest build has **no AI partner** (see below) and was not fully tested (see `docs/TESTING.md`).
+
+## Run it
+1. Open the folder in Unity 6000.6.4f1.
+2. Open `Assets/_Project/Scenes/CausalLab.unity` and press Play (the XR Device Simulator and Demo Mode are on in the Editor).
+3. Click **Start**. To use the wand, aim it at a cell group after you have made a prediction.
+
+### Demo Mode keys (Editor and desktop only; compiled out of headset builds, off when a headset is active)
+`P` = 60-second autoplay for recording, `F4` = reset / restart, `F1` = hide the key hint, `F2` = next camera view, `F3` = hide the simulated controllers,
+digits = pick a group or dial setting, `Enter` / `F` / `J` / `K` = scene actions, `U` = aim the wand at the selected group. The on-screen hint lists the keys of the current scene.
+
+## Optional: AI lab partner (OpenRouter)
+By default the partner is **offline** (knowledge-graph walks and sentence templates, always available). To let a language model word the answers:
+1. Create an OpenRouter key yourself. **Never put it in the project, a scene or git.**
+2. Set the environment variable `OPENROUTER_API_KEY` (or put the key alone in `%USERPROFILE%\.lightswitch\openrouter.key`), then restart Unity.
+3. Optional: set `OPENROUTER_MODEL` (default `openai/gpt-4o-mini`).
+
+Rules the code enforces: the rules R1 to R14 in `ReasoningDiagnosis` are the only judge, the model never decides correctness; it only rephrases the scaffold question and answers partner questions from the facts the code sends (`GroundingFacts`: relevant `kg.json` facts plus the learner's test results); replies are cut to 2 sentences and checked so they cannot name the answer; on no key, no network, an error or an 8 s timeout the offline partner answers. The panel title shows "(AI)" or "(offline)". No personal data is sent.
+Check it with the menu **Tools / Light Switch / Run AI Tests** (prints model, prompt, reply, filter decision and PASS/FAIL in the Console). **Tools / Light Switch / Check Diagnosis Rules** re-runs R1 to R14 without a scene.
+
+## Project layout
+- `Assets/_Project/` : all our work (Scenes, Scripts, Art, Data, Prefabs, Shaders). The template's sample folders are untouched.
+- `Assets/_Project/Data/kg.json`, `qa_presets.json` : the knowledge graph and the preset partner questions.
+- `art_source/` : Blender scripts and source file for the hero models.
+- `docs/` : `DEVLOG`, `DECISIONS`, `ARCHITECTURE` (with diagrams), `TESTING`, `ASSET_CREDITS`, `AI_ASSISTANCE`, `NEXT_STEPS`, and `screenshots/`.
+
+## Ethics and privacy
+The Causal Lab can write an anonymous local log of the learner's steps. Using that log with real students needs **ethics approval and informed consent first**. The log never leaves the computer. With the AI partner on, the text of the partner question and the lab facts go to OpenRouter and the chosen model provider; nothing that identifies a person is sent.
+
+## Credits
+Third-party material (Unity template and packages, the NeuroMorpho.Org neuron NMO_113909 under CC BY 4.0, cited papers) is listed with licences in `docs/ASSET_CREDITS.md`.
+Science sources: Nagel et al. 2003; Boyden et al. 2005; Zhang et al. 2007; Chow et al. 2010; Liu et al. 2012; Tovote et al. 2016; Nobel Prize press release (5 October 2026). Details in `docs/ASSET_CREDITS.md`.

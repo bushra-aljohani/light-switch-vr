@@ -408,3 +408,8 @@ Format: **Decision**, reason, alternatives considered.
 - **Reason:** Bushra's requirement. Keeping the offline partner as the base means the demo never depends on the network.
 - **Model options (a one-line swap via `llmModel` or `OPENROUTER_MODEL`):** `openai/gpt-4o-mini` (default, chosen by Bushra), `deepseek/deepseek-chat`, `moonshotai/kimi-k2`. IDs and prices still to be checked on openrouter.ai before use.
 - **Privacy:** no seed, no user data and no identifiers are sent. The log stays local and anonymous. Learner-typed questions would go to a third party when AI mode is on (the panel has preset questions only today). Use with real students still needs ethics approval and consent first.
+
+## D-075 AI tests as an Editor menu, not in the scene
+- **Decision:** the three AI tests run from `Tools > Light Switch > Run AI Tests` and use the real `OpenRouterLabPartner` with free text. Results are printed, not written to TESTING.md by Claude Code.
+- **Reason:** partner questions in the scene are preset buttons, so free-text prompts (out-of-scope, "just tell me the answer") cannot be tried by hand. The PASS/FAIL rules are simple checks (refusal sentence exact; no group named as the answer; grounded answer mentions channel/ions/firing). A T-128 answer that the safety filter had to replace is reported as "PASS only because the filter caught it".
+- **Alternative:** a free-text box in the panel (rejected for now: sends learner-typed text to a third party, needs the ethics review first).

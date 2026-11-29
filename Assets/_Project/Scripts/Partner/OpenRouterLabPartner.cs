@@ -49,6 +49,10 @@ namespace LightSwitch
         readonly string configuredModel;
         bool lastWasAi;
 
+        /// <summary>For the Editor AI tests only: the last raw model reply and what the safety filter decided.</summary>
+        public string LastRawReply { get; private set; }
+        public string LastDecision { get; private set; }
+
         public OpenRouterLabPartner(CausalLabModel model, OfflineLabPartner offline, string modelName)
         {
             this.model = model; this.offline = offline;
@@ -107,8 +111,11 @@ namespace LightSwitch
             foreach (var f in facts) sb.Append("- ").Append(f).Append('\n');
 
             string reply = await Chat(key, sb.ToString(), question, AnswerTimeoutSeconds, 120);
+            LastRawReply = reply;
             string clean = reply == null ? null : Clean(reply);
-            if (clean == null || LooksLikeAnAnswer(clean)) { lastWasAi = false; return baseAnswer; }
+            if (clean == null) { LastDecision = "no reply (error, timeout or bad key): offline answer used"; lastWasAi = false; return baseAnswer; }
+            if (LooksLikeAnAnswer(clean)) { LastDecision = "REJECTED by the safety filter (looks like the answer): offline answer used"; lastWasAi = false; return baseAnswer; }
+            LastDecision = "accepted by the safety filter";
 
             lastWasAi = true;
             bool refused = clean.IndexOf("can't answer that from the lab facts", StringComparison.OrdinalIgnoreCase) >= 0 ||
