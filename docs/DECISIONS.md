@@ -455,6 +455,7 @@ Format: **Decision**, reason, alternatives considered.
 ## D-085 The circuit as a flow (a possible answer leak, Bushra's decision)
 - **Decision:** the hologram shows "tone in" (ear) on the left and "freezing out" (snowflake) on the right, the groups in a chain with the unrelated group apart.
 - **Note:** the positions follow the roles (left = hears the tone, middle = links tone to danger, right = freeze command, apart = walking), so a learner who reads the picture can guess the middle group without testing. R1-R14 still require the control run and the right reasoning for a correct claim. This was already true of the chain of edges in the classic scene. If the leak is not wanted, the slots could be shuffled per seed (the flow icons would then have to go).
+- **Bushra's decision (2026-11-30):** keep the flow layout (clarity matters more). It becomes a teaching point: on the first test the partner says the fixed line "The wiring gives you a guess. Only an experiment can prove it." (`BenchPartner.WiringLine`, followed by the usual scaffold question), and the same line is the second subtitle of intro beat 4.
 
 ## D-086 Claim target and keys
 - **Decision:** the claim form opens about the last tested group. Only tested groups can be chosen (chips on the form). While the form is open number keys, touch and the wand cannot change the group. Keys 1-5, Enter, Backspace work on the form.

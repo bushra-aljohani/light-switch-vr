@@ -474,3 +474,6 @@ Bushra's hand test: the tools felt good, but the task was unclear (what are the 
 - View lock (desktop): while a tool is held the mouse no longer turns the view (Left Shift or Space give the mouse back to the controller); F2 resets the view and the hint says so.
 
 **Problems and fixes during the work:** editing a script while Play mode was running reloaded the domain and ended the intro (not a bug; stop Play before editing). The first intro run ended by itself after the Start button appeared: the gaze interactor pressed it (see above). The wand at the holder could not fire over the chambers; the stand was made taller.
+
+## 2026-11-30 - D-085 decided
+Kept the flow layout; added the fixed line "The wiring gives you a guess. Only an experiment can prove it." to the first test (partner) and to intro beat 4. Compile check only; not played by me (hand test: Bushra).

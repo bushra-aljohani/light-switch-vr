@@ -111,6 +111,7 @@ namespace LightSwitch
             yield return Wait(4.2f);
             yield return Line("Each group has one job.", 3.0f);
             yield return Line("But we don't know which letter does which.", 4.5f);
+            yield return Line(BenchPartner.WiringLine, 4.5f);
             yield return DismissCards();
 
             // Beat 5: the tools

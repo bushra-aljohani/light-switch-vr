@@ -96,7 +96,13 @@ namespace LightSwitch
         }
 
         // ------------------------------------------------------------------ what it says
-        void OnTest(TestResult r) { Say(AfterTest(r)); }
+        public const string WiringLine = "The wiring gives you a guess. Only an experiment can prove it.";
+        void OnTest(TestResult r)
+        {
+            // D-085: on the very first test the partner adds one fixed teaching sentence (the layout hints, only an experiment proves).
+            bool first = lab.Model != null && lab.Model.TestsUsed == 1;
+            Say(first ? WiringLine + " " + AfterTest(r) : AfterTest(r));
+        }
         void OnFeedback(string text) { Say(TwoSentences(text)); }
         void OnAnswer(PartnerAnswer a) { Say(TwoSentences(a.text)); }
 
