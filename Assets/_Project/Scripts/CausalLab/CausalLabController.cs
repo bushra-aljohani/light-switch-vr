@@ -34,6 +34,25 @@ namespace LightSwitch
         /// <summary>A wrong-claim scaffold question (R1-R14), also again when the AI has put it in simpler words.</summary>
         public event System.Action<string> FeedbackGiven;
         public string Message => message;
+        bool inputLocked;
+        /// <summary>Bench story intro: nothing can be changed or fired while it plays (it uses the same flag as a running test).</summary>
+        public void SetInputLocked(bool locked)
+        {
+            if (locked) { if (Busy) return; Busy = true; inputLocked = true; }
+            else if (inputLocked) { inputLocked = false; Busy = false; }
+            Refresh();
+        }
+        public bool InputLocked => inputLocked;
+        /// <summary>Bench claim form: change which tested group the claim is about (the only way to change it while the form is open).</summary>
+        public void SelectClaimTarget(string id)
+        {
+            if (!claimOpen || Busy || Model.Finished || id == null) return;
+            bool tested = false;
+            foreach (var t in Model.History) if (t.groupId == id) tested = true;
+            if (!tested) return;
+            Model.Select(id); circuit.SetSelected(id);
+            RefreshClaim();
+        }
         public bool ClaimIsOpen => claimOpen;
         public bool BenchMode => benchMode;
 
@@ -264,6 +283,7 @@ namespace LightSwitch
         public void SelectGroup(string id)
         {
             if (Busy || Model.Finished || id == null) return;
+            if (benchMode && claimOpen) return;                  // bench: the claim target cannot change by accident (keys, touch, wand)
             Model.Select(id);
             circuit.SetSelected(id);
             message = Model.SelectedLight == LightMode.None
@@ -277,6 +297,7 @@ namespace LightSwitch
         void OnWandOnGroup(string id)
         {
             if (Busy || Model.Finished) return;
+            if (benchMode && claimOpen) return;                  // no test while the claim form is open (bench)
             SelectGroup(id);
             FireNow();
         }

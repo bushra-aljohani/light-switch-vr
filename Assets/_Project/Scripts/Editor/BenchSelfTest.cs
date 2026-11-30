@@ -53,6 +53,9 @@ namespace LightSwitch.EditorTools
         {
             var lab = Object.FindFirstObjectByType<CausalLabController>();
             if (lab == null || !lab.BenchMode) { Check("scene is the lab bench", false); yield break; }
+            var intro = Object.FindFirstObjectByType<BenchIntro>();
+            if (intro != null && intro.Playing) { intro.Skip(); yield return Wait(1.5f); }
+            Check("the story intro can be skipped and unlocks the lab", intro == null || (!intro.Playing && !lab.InputLocked));
             lab.Restart(12345);
             yield return Wait(0.3f);
             var m = lab.Model;
@@ -146,8 +149,20 @@ namespace LightSwitch.EditorTools
             Check("a second press turns it off", !m.ToneOn);
 
             // 8. the board
-            lab.OpenClaim(); yield return null;
+            string testedLast = m.History[m.History.Count - 1].groupId;
+            string other = null; foreach (var gid in CausalLabModel.GroupIds) if (gid != testedLast) { other = gid; break; }
+            m.Select(other);                                       // a number key or a touch changed the selection before the claim was opened
+            board.OpenClaimForLastTested(); yield return null;
             Check("claim board opens", lab.ClaimIsOpen);
+            Check("the claim is about the group tested last", m.SelectedGroup == testedLast);
+            lab.SelectGroup(other); yield return null;
+            Check("a number key / touch cannot change the claim group", m.SelectedGroup == testedLast);
+            lab.SelectClaimTarget(other); yield return null;
+            Check("an untested group cannot become the claim group", m.SelectedGroup == testedLast);
+            board.PickOption(2); yield return null;
+            Check("claim key 3 picks 'Both' and moves on", lab.ClaimKindChosen && lab.ChosenClaimKind == ClaimKind.Both && lab.ClaimScreen == 2);
+            board.Back(); yield return null;
+            Check("Backspace goes back one screen", lab.ClaimScreen == 1);
             lab.CloseClaim(); yield return null;
 
             Object.Destroy(handGo);

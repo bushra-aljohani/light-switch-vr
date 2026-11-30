@@ -74,3 +74,5 @@ The circuit, the tone and the amber silencing light are a simplified teaching mo
 | Mouse in the chambers | Lab bench | Our own `Mouse_Stylised.fbx` (Blender, procedural) with new bench materials and poses | Own work |
 | `docs/design/bench_concept.png` | Design reference only (not in the build) | Concept image supplied by Bushra (author of the image not stated) | To be confirmed by Bushra |
 | Kenney Furniture Kit, Poly Haven, the rat pack | **Not used** | | |
+
+- **Clarity pass (2026-11-30):** no new third-party assets. New own work: `BenchIntro.cs` (the story, with a procedural music pad generated at run time and the existing procedural chime and tone), `BenchRoles.cs`, `BenchViewLock.cs`, the ear icon (drawn from code).

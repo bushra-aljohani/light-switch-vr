@@ -24,6 +24,12 @@ namespace LightSwitch
         readonly Button[] suggest = new Button[3];
         readonly string[] suggestIds = new string[3];
         AudioClip chime;
+        static AudioClip sharedChime;
+        /// <summary>The soft two-note chime (also used by the story intro).</summary>
+        public static AudioClip Chime => sharedChime != null ? sharedChime : (sharedChime = MakeChime());
+        /// <summary>Moves the orb away from its place (the intro flies it in).</summary>
+        public Vector3 OrbOffset;
+        public void Speak(string text) { if (said != null) Say(text); }
         float glow, nextBlink = 2f, blink;
         static readonly int BaseId = Shader.PropertyToID("_BaseColor");
         MaterialPropertyBlock block;
@@ -33,7 +39,7 @@ namespace LightSwitch
         {
             lab = controller;
             block = new MaterialPropertyBlock();
-            chime = MakeChime();
+            chime = Chime;
 
             // the orb (faces the player, yaw only)
             var orbRoot = new GameObject("Orb"); orbRoot.transform.SetParent(transform, false);
@@ -139,7 +145,7 @@ namespace LightSwitch
             {
                 suggestIds[i] = ids[i];
                 BenchUi.SetLabel(suggest[i], ShortLabel(ids[i]));
-                suggest[i].interactable = !m.Finished;
+                suggest[i].interactable = !m.Finished && !lab.InputLocked;
             }
         }
 
@@ -166,7 +172,7 @@ namespace LightSwitch
         {
             if (orb == null) return;
             glow = Mathf.MoveTowards(glow, 0f, Time.deltaTime * 0.45f);
-            orb.localPosition = new Vector3(0f, 0.40f + Mathf.Sin(Time.time * 1.4f) * 0.012f, 0f);
+            orb.localPosition = new Vector3(0f, 0.40f + Mathf.Sin(Time.time * 1.4f) * 0.012f, 0f) + OrbOffset;
             float pulse = 1f + glow * (1.2f + 0.4f * Mathf.Sin(Time.time * 8f));
             orbRenderer.GetPropertyBlock(block); block.SetColor(BaseId, OrbColor * pulse); orbRenderer.SetPropertyBlock(block);
             var c = ring.color; c.a = 0.45f + 0.55f * glow; ring.color = c;

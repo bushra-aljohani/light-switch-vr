@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -5,29 +6,39 @@ using UnityEngine.UI;
 namespace LightSwitch
 {
     /// <summary>
-    /// The evidence board on the back wall. Three views on one white board:
-    ///   Evidence  one row per test: "group · light · mouse" and a result icon (snowflake froze, ears-up alert, arrows faster, dash nothing);
-    ///             the next empty row says "next test...". Two small poke buttons: open Stage B, make a claim.
-    ///   Claim     one question at a time with three large buttons (the 3 claim screens of the classic lab; the model and R1-R14 are unchanged).
+    /// The evidence board on the back wall. A fixed mission band on top, then one of three views:
+    ///   Evidence  left: one row per test ("group · light · mouse" and a result icon: snowflake froze, ears-up alert, arrows faster, dash nothing);
+    ///             right: one small case file per group (letter, icons of the tests done, and the learner's own note about the group's job).
+    ///             Poke buttons: open Stage B, make a claim, replay the intro.
+    ///   Claim     one question at a time with large buttons, about the last tested group (switch only among tested groups), keys 1-5, Enter, Backspace.
     ///   Results   the final message, the counts and Restart.
-    /// Everything it shows is read from the CausalLabModel; it only presents and forwards clicks.
+    /// Everything it shows is read from the CausalLabModel; the notes about roles are only notes (R1-R14 judge the claim).
     /// </summary>
     public class BenchBoard : MonoBehaviour
     {
-        const float W = 1000f, H = 790f;
+        const float W = 1300f, H = 740f;
         const int Rows = CausalLabModel.Budget;
         static readonly string[] Questions = { "What can you conclude?", "Was a control needed?", "What is this group's role?" };
+        static readonly ClaimKind[] Claims = { ClaimKind.Sufficient, ClaimKind.Necessary, ClaimKind.Both, ClaimKind.Neither, ClaimKind.CannotConclude };
 
         CausalLabController lab;
         RectTransform root, evidence, claim, results;
         TMP_Text status, claimTitle, claimStatus, claimQuestion, claimFeedback, resultTitle, resultBody;
         readonly TMP_Text[] rowText = new TMP_Text[Rows];
         readonly Image[] rowIcon = new Image[Rows];
-        Button stageBBtn, claimBtn, restartBtn, backBtn, nextBtn;
+        Button stageBBtn, claimBtn, replayBtn, restartBtn, backBtn, nextBtn;
         readonly Button[] opt = new Button[3];
         readonly Button[] extra = new Button[2];
+        readonly Button[] chips = new Button[4];
+        // case files
+        readonly TMP_Text[] tileLetter = new TMP_Text[4];
+        readonly Image[][] tileIcons = new Image[4][];
+        readonly Button[] roleBtn = new Button[4];
+        readonly int[] roleNote = new int[4];            // 0 = no idea yet, 1..4 = BenchRoles index + 1
         bool roleWasChosenBefore;
 
+        /// <summary>The learner asked to see the story again.</summary>
+        public event Action ReplayRequested;
         /// <summary>Where the guide arrow points for "open Stage B" and "make a claim".</summary>
         public Transform StageBAnchor { get; private set; }
         public Transform ClaimAnchor { get; private set; }
@@ -35,9 +46,10 @@ namespace LightSwitch
         public void Build(CausalLabController controller)
         {
             lab = controller;
-            root = BenchUi.World(gameObject, W, H, 0.0012f);
+            root = BenchUi.World(gameObject, W, H, 0.00115f);
             BenchUi.Panel(root, "Board", BenchUi.Paper, 0f, 0f, W, H);
-            BenchUi.Panel(root, "Frame", new Color(0.72f, 0.77f, 0.83f), 0f, 0f, W, 8f, false);
+            BenchUi.Panel(root, "Mission band", new Color(0.10f, 0.14f, 0.20f), 0f, 0f, W, 64f, false);
+            BenchUi.Text(root, "Mission", "Mission: which group stores the fear memory?", 42f, Color.white, 20f, 4f, W - 40f, 58f, TextAlignmentOptions.Center, FontStyles.Bold, true);
             BuildEvidence(); BuildClaim(); BuildResults();
             lab.Changed += Refresh;
             Refresh();
@@ -45,7 +57,6 @@ namespace LightSwitch
 
         void OnDestroy() { if (lab != null) lab.Changed -= Refresh; }
 
-        // ------------------------------------------------------------------ building
         RectTransform Group(string name)
         {
             var go = new GameObject(name, typeof(RectTransform));
@@ -55,24 +66,42 @@ namespace LightSwitch
             return rt;
         }
 
+        // ------------------------------------------------------------------ building
         void BuildEvidence()
         {
             evidence = Group("Evidence");
-            BenchUi.Text(evidence, "Title", "Evidence board", 54f, BenchUi.Ink, 44f, 22f, 600f, 70f, TextAlignmentOptions.TopLeft, FontStyles.Bold);
-            status = BenchUi.Text(evidence, "Status", "", 36f, BenchUi.InkMuted, 560f, 34f, 396f, 50f, TextAlignmentOptions.TopRight);
-            BenchUi.Panel(evidence, "Divider", new Color(0.8f, 0.84f, 0.88f), 44f, 100f, W - 88f, 4f, false);
+            BenchUi.Text(evidence, "Title", "Evidence board", 44f, BenchUi.Ink, 36f, 76f, 420f, 56f, TextAlignmentOptions.TopLeft, FontStyles.Bold);
+            status = BenchUi.Text(evidence, "Status", "", 32f, BenchUi.InkMuted, 440f, 82f, 316f, 46f, TextAlignmentOptions.TopRight);
+            BenchUi.Panel(evidence, "Divider", new Color(0.8f, 0.84f, 0.88f), 36f, 134f, 720f, 4f, false);
             for (int i = 0; i < Rows; i++)
             {
-                float y = 116f + i * 62f;
-                rowText[i] = BenchUi.Text(evidence, "Row " + i, "", 44f, BenchUi.Ink, 48f, y, 760f, 56f, TextAlignmentOptions.MidlineLeft);
-                rowIcon[i] = BenchUi.Icon(evidence, "Icon " + i, BenchIcons.Dash, 874f, y + 2f, 54f);
+                float y = 142f + i * 58f;
+                rowText[i] = BenchUi.Text(evidence, "Row " + i, "", 46f, BenchUi.Ink, 40f, y, 620f, 54f, TextAlignmentOptions.MidlineLeft);
+                rowIcon[i] = BenchUi.Icon(evidence, "Icon " + i, BenchIcons.Dash, 690f, y + 2f, 50f);
                 rowIcon[i].enabled = false;
             }
-            stageBBtn = BenchUi.Button(evidence, "Stage B", "Open Stage B", 36f, 44f, 640f, 330f, 96f, () => lab.EnterStageB());
-            claimBtn = BenchUi.Button(evidence, "Claim", "Make a claim", 36f, 626f, 640f, 330f, 96f, () => lab.OpenClaim());
-            BenchUi.Text(evidence, "Note", CausalLabController.TeachingNote, 20f, BenchUi.InkMuted, 44f, 748f, W - 88f, 30f, TextAlignmentOptions.TopRight, FontStyles.Italic);
+            stageBBtn = BenchUi.Button(evidence, "Stage B", "Open Stage B", 30f, 36f, 642f, 226f, 84f, () => lab.EnterStageB());
+            claimBtn = BenchUi.Button(evidence, "Claim", "Make a claim", 30f, 276f, 642f, 226f, 84f, OpenClaimForLastTested);
+            replayBtn = BenchUi.Button(evidence, "Replay", "Replay intro", 30f, 516f, 642f, 240f, 84f, () => ReplayRequested?.Invoke());
+            BenchUi.SetColor(replayBtn, new Color(0.45f, 0.52f, 0.62f));
             StageBAnchor = Anchor("Stage B anchor", stageBBtn.transform);
             ClaimAnchor = Anchor("Claim anchor", claimBtn.transform);
+
+            // right column: one case file per group
+            BenchUi.Panel(evidence, "Divider 2", new Color(0.8f, 0.84f, 0.88f), 776f, 76f, 4f, 650f, false);
+            BenchUi.Text(evidence, "Case title", "Case files (your notes)", 36f, BenchUi.Ink, 800f, 76f, 460f, 48f, TextAlignmentOptions.TopLeft, FontStyles.Bold);
+            for (int i = 0; i < 4; i++)
+            {
+                int k = i;
+                float y = 130f + i * 104f;
+                BenchUi.Panel(evidence, "Tile " + i, new Color(0.92f, 0.95f, 0.99f), 800f, y, 462f, 98f);
+                tileLetter[i] = BenchUi.Text(evidence, "Letter " + i, BenchRoles.Letters[i], 64f, BenchUi.Ink, 816f, y + 6f, 70f, 84f, TextAlignmentOptions.Center, FontStyles.Bold);
+                tileIcons[i] = new Image[6];
+                for (int j = 0; j < 6; j++) { tileIcons[i][j] = BenchUi.Icon(evidence, $"Tile {i} icon {j}", BenchIcons.Dash, 900f + j * 40f, y + 8f, 34f); tileIcons[i][j].enabled = false; }
+                roleBtn[i] = BenchUi.Button(evidence, "Role " + i, "Job: ?", 28f, 900f, y + 48f, 350f, 44f, () => CycleRole(k));
+            }
+            BenchUi.Text(evidence, "Legend", "Hearing: hears the tone.  Fear memory: links the tone to danger.  Freeze command: tells the body to freeze.  Walking: not about fear.\nEach group has one job. Which letter has which job?",
+                         24f, BenchUi.InkMuted, 800f, 552f, 462f, 170f, TextAlignmentOptions.TopLeft, FontStyles.Italic, true);
         }
 
         Transform Anchor(string name, Transform parent)
@@ -85,40 +114,63 @@ namespace LightSwitch
         void BuildClaim()
         {
             claim = Group("Claim");
-            claimTitle = BenchUi.Text(claim, "Title", "Claim", 52f, BenchUi.Ink, 44f, 22f, 640f, 70f, TextAlignmentOptions.TopLeft, FontStyles.Bold);
-            claimStatus = BenchUi.Text(claim, "Status", "", 34f, BenchUi.InkMuted, 560f, 34f, 396f, 50f, TextAlignmentOptions.TopRight);
-            BenchUi.Panel(claim, "Divider", new Color(0.8f, 0.84f, 0.88f), 44f, 100f, W - 88f, 4f, false);
-            claimQuestion = BenchUi.Text(claim, "Question", "", 54f, BenchUi.Ink, 44f, 120f, W - 88f, 80f, TextAlignmentOptions.TopLeft, FontStyles.Bold, true);
-            claimFeedback = BenchUi.Text(claim, "Feedback", "", 36f, BenchUi.Warn, 44f, 206f, W - 88f, 130f, TextAlignmentOptions.TopLeft, FontStyles.Normal, true);
+            claimTitle = BenchUi.Text(claim, "Title", "Claim", 48f, BenchUi.Ink, 36f, 74f, 700f, 62f, TextAlignmentOptions.TopLeft, FontStyles.Bold);
+            claimStatus = BenchUi.Text(claim, "Status", "", 32f, BenchUi.InkMuted, 780f, 84f, 484f, 46f, TextAlignmentOptions.TopRight);
+            BenchUi.Panel(claim, "Divider", new Color(0.8f, 0.84f, 0.88f), 36f, 138f, W - 72f, 4f, false);
+            BenchUi.Text(claim, "Chips label", "Tested groups:", 30f, BenchUi.InkMuted, 36f, 154f, 260f, 50f, TextAlignmentOptions.MidlineLeft);
+            for (int i = 0; i < 4; i++)
+            {
+                int k = i;
+                chips[i] = BenchUi.Button(claim, "Chip " + i, BenchRoles.Letters[i], 34f, 290f + i * 100f, 154f, 88f, 50f, () => lab.SelectClaimTarget(lab.Model.IdOfLetter(BenchRoles.Letters[k])));
+            }
+            claimQuestion = BenchUi.Text(claim, "Question", "", 54f, BenchUi.Ink, 36f, 214f, W - 72f, 76f, TextAlignmentOptions.TopLeft, FontStyles.Bold, true);
+            claimFeedback = BenchUi.Text(claim, "Feedback", "", 36f, BenchUi.Warn, 36f, 292f, W - 72f, 108f, TextAlignmentOptions.TopLeft, FontStyles.Normal, true);
             for (int i = 0; i < 3; i++)
             {
                 int k = i;
-                opt[i] = BenchUi.Button(claim, "Option " + i, "", 40f, 44f + i * 316f, 350f, 296f, 170f, () => OnOption(k));
+                opt[i] = BenchUi.Button(claim, "Option " + i, "", 42f, 36f + i * 420f, 410f, 396f, 150f, () => PickOption(k));
             }
-            extra[0] = BenchUi.Button(claim, "Extra 0", "Neither", 34f, 44f, 540f, 296f, 90f, () => OnExtra(0));
-            extra[1] = BenchUi.Button(claim, "Extra 1", "Cannot conclude yet", 34f, 360f, 540f, 420f, 90f, () => OnExtra(1));
-            backBtn = BenchUi.Button(claim, "Back", "Back", 36f, 44f, 670f, 260f, 90f, () => lab.ClaimBackPublic());
-            nextBtn = BenchUi.Button(claim, "Next", "Next", 36f, 696f, 670f, 260f, 90f, () => lab.ClaimNextPublic());
+            extra[0] = BenchUi.Button(claim, "Extra 0", "4 · Neither", 34f, 36f, 574f, 396f, 70f, () => PickOption(3));
+            extra[1] = BenchUi.Button(claim, "Extra 1", "5 · Cannot conclude yet", 34f, 456f, 574f, 520f, 70f, () => PickOption(4));
+            backBtn = BenchUi.Button(claim, "Back", "Back", 36f, 36f, 650f, 300f, 76f, () => Back());
+            nextBtn = BenchUi.Button(claim, "Next", "Next", 36f, 964f, 650f, 300f, 76f, () => Next());
             claim.gameObject.SetActive(false);
         }
 
         void BuildResults()
         {
             results = Group("Results");
-            resultTitle = BenchUi.Text(results, "Title", "Success", 76f, BenchUi.Ink, 44f, 40f, W - 88f, 100f, TextAlignmentOptions.TopLeft, FontStyles.Bold);
-            resultBody = BenchUi.Text(results, "Body", "", 40f, BenchUi.Ink, 44f, 170f, W - 88f, 440f, TextAlignmentOptions.TopLeft, FontStyles.Normal, true);
-            restartBtn = BenchUi.Button(results, "Restart", "Restart", 48f, 300f, 650f, 400f, 110f, () => lab.Restart());
+            resultTitle = BenchUi.Text(results, "Title", "Success", 76f, BenchUi.Ink, 40f, 90f, W - 80f, 100f, TextAlignmentOptions.TopLeft, FontStyles.Bold);
+            resultBody = BenchUi.Text(results, "Body", "", 42f, BenchUi.Ink, 40f, 210f, W - 80f, 380f, TextAlignmentOptions.TopLeft, FontStyles.Normal, true);
+            restartBtn = BenchUi.Button(results, "Restart", "Restart", 48f, 420f, 610f, 460f, 100f, () => lab.Restart());
             results.gameObject.SetActive(false);
         }
 
-        // ------------------------------------------------------------------ clicks
-        void OnOption(int i)
+        // ------------------------------------------------------------------ claim target and clicks (also used by the keys)
+        string LastTestedGroup()
+        {
+            var h = lab.Model.History;
+            for (int i = h.Count - 1; i >= 0; i--) if (h[i].groupId != null) return h[i].groupId;
+            return null;
+        }
+
+        /// <summary>Open the claim form about the group that was tested last.</summary>
+        public void OpenClaimForLastTested()
+        {
+            string g = LastTestedGroup();
+            if (g != null) lab.SelectGroup(g);
+            lab.OpenClaim();
+        }
+
+        /// <summary>Pick answer number i (0-based) on the current claim screen (buttons and the keys 1-5).</summary>
+        public void PickOption(int i)
         {
             switch (lab.ClaimScreen)
             {
-                case 1: lab.ChooseClaim(i == 0 ? ClaimKind.Sufficient : i == 1 ? ClaimKind.Necessary : ClaimKind.Both); break;
-                case 2: lab.ChooseControl(i == 0); break;
+                case 1: if (i >= 0 && i < 5) lab.ChooseClaim(Claims[i]); break;
+                case 2: if (i == 0 || i == 1) lab.ChooseControl(i == 0); break;
                 case 3:
+                    if (i < 0 || i > 2) break;
                     roleWasChosenBefore = lab.ClaimRoleChosen;
                     lab.ChooseRole(i == 0 ? RoleKind.Memory : i == 1 ? RoleKind.PassesOn : RoleKind.NotInvolved);
                     if (!roleWasChosenBefore) lab.SubmitChosenClaim();          // the third answer sends the claim; Next/Submit sends a changed one
@@ -126,7 +178,16 @@ namespace LightSwitch
             }
         }
 
-        void OnExtra(int i) => lab.ChooseClaim(i == 0 ? ClaimKind.Neither : ClaimKind.CannotConclude);
+        public void Next() { if (lab.ClaimIsOpen) lab.ClaimNextPublic(); }
+        public void Back() { if (lab.ClaimIsOpen) lab.ClaimBackPublic(); }
+
+        void CycleRole(int tile)
+        {
+            roleNote[tile] = (roleNote[tile] + 1) % 5;
+            string name = roleNote[tile] == 0 ? "?" : BenchRoles.Names[roleNote[tile] - 1];
+            lab.Model.Log.Add("note_role:" + lab.Model.IdOfLetter(BenchRoles.Letters[tile]) + "=" + name);
+            Refresh();
+        }
 
         // ------------------------------------------------------------------ showing the model
         public void Refresh()
@@ -161,9 +222,20 @@ namespace LightSwitch
                     rowIcon[i].enabled = false;
                 }
             }
+            for (int t = 0; t < 4; t++)
+            {
+                string id = m.IdOfLetter(BenchRoles.Letters[t]);
+                int n = 0;
+                foreach (var r in m.History)
+                    if (r.groupId == id && n < 6) { tileIcons[t][n].sprite = IconFor(r); tileIcons[t][n].enabled = true; n++; }
+                for (int j = n; j < 6; j++) tileIcons[t][j].enabled = false;
+                BenchUi.SetLabel(roleBtn[t], roleNote[t] == 0 ? "Job: ? (touch to choose)" : "Job: " + BenchRoles.Names[roleNote[t] - 1]);
+                BenchUi.SetColor(roleBtn[t], roleNote[t] == 0 ? BenchUi.ButtonBlue : BenchUi.ButtonChosen);
+            }
             stageBBtn.gameObject.SetActive(!m.InStageB && m.StageAComplete);
             claimBtn.gameObject.SetActive(m.TestsUsed > 0);
             claimBtn.interactable = !lab.Busy;
+            replayBtn.interactable = !lab.Busy;
         }
 
         static string Describe(CausalLabModel m, TestResult r)
@@ -186,15 +258,24 @@ namespace LightSwitch
         {
             int screen = lab.ClaimScreen;
             string sel = m.SelectedGroup == null ? "no group" : m.LabelOf(m.SelectedGroup);
-            claimTitle.text = $"Claim about {sel}";
+            claimTitle.text = $"Claim about <b>{sel}</b>";
             claimStatus.text = $"{screen} of 3 · wrong <b>{m.WrongClaims}</b>/{CausalLabModel.MaxWrongClaims}";
             claimQuestion.text = Questions[screen - 1];
             claimFeedback.text = !string.IsNullOrEmpty(lab.LastFeedback) && lab.FeedbackScreen == screen ? lab.LastFeedback : "";
+            // chips: only the groups that were tested
+            for (int i = 0; i < 4; i++)
+            {
+                string id = m.IdOfLetter(BenchRoles.Letters[i]);
+                bool tested = false;
+                foreach (var r in m.History) if (r.groupId == id) tested = true;
+                chips[i].gameObject.SetActive(tested);
+                BenchUi.SetColor(chips[i], id == m.SelectedGroup ? BenchUi.ButtonChosen : BenchUi.ButtonBlue);
+            }
             string[][] labels =
             {
-                new[] { "Sufficient for freezing", "Necessary for freezing to the tone", "Both" },
-                new[] { "Control needed", "No control needed", "" },
-                new[] { "Holds the memory", "Passes it on", "Not involved" },
+                new[] { "1 · Sufficient for freezing", "2 · Necessary for freezing to the tone", "3 · Both" },
+                new[] { "1 · Control needed", "2 · No control needed", "" },
+                new[] { "1 · Holds the memory", "2 · Passes it on", "3 · Not involved" },
             };
             int chosen = screen == 1 ? (lab.ClaimKindChosen ? (int)lab.ChosenClaimKind : -1)
                        : screen == 2 ? (lab.ClaimControlChosen ? (lab.ChosenControlNeeded ? 0 : 1) : -1)
@@ -207,8 +288,8 @@ namespace LightSwitch
                 BenchUi.SetLabel(opt[i], labels[screen - 1][i]);
                 BenchUi.SetColor(opt[i], i == chosen ? BenchUi.ButtonChosen : BenchUi.ButtonBlue);
             }
-            if (screen == 2) { var r0 = (RectTransform)opt[0].transform; var r1 = (RectTransform)opt[1].transform; BenchUi.Place(r0, 44f, 350f, 460f, 170f); BenchUi.Place(r1, 524f, 350f, 432f, 170f); }
-            else for (int i = 0; i < 3; i++) BenchUi.Place((RectTransform)opt[i].transform, 44f + i * 316f, 350f, 296f, 170f);
+            if (screen == 2) { BenchUi.Place((RectTransform)opt[0].transform, 36f, 410f, 600f, 150f); BenchUi.Place((RectTransform)opt[1].transform, 664f, 410f, 600f, 150f); }
+            else for (int i = 0; i < 3; i++) BenchUi.Place((RectTransform)opt[i].transform, 36f + i * 420f, 410f, 396f, 150f);
             extra[0].gameObject.SetActive(screen == 1); extra[1].gameObject.SetActive(screen == 1);
             BenchUi.SetColor(extra[0], screen == 1 && lab.ClaimKindChosen && lab.ChosenClaimKind == ClaimKind.Neither ? BenchUi.ButtonChosen : BenchUi.ButtonBlue);
             BenchUi.SetColor(extra[1], screen == 1 && lab.ClaimKindChosen && lab.ChosenClaimKind == ClaimKind.CannotConclude ? BenchUi.ButtonChosen : BenchUi.ButtonBlue);

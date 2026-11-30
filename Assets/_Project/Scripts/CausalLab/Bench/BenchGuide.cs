@@ -12,6 +12,15 @@ namespace LightSwitch
         [Header("Where the arrow tip points (just above each tool)")]
         [SerializeField] Transform dialAnchor, bellAnchor, slotAnchor, learnedAnchor, controlAnchor, hologramAnchor;
         [SerializeField] Transform linePosition;
+        [SerializeField] Transform wandAnchor;
+        public Transform DialAnchor => dialAnchor;
+        public Transform SlotAnchor => slotAnchor;
+        public Transform ControlAnchor => controlAnchor;
+        public Transform WandAnchor => wandAnchor;
+        Transform suspendedTarget;
+        bool suspended;
+        /// <summary>The story intro takes over: no line, and the arrow points where the intro says (or nowhere).</summary>
+        public void Suspend(bool on, Transform target = null) { suspended = on; suspendedTarget = target; Refresh(); }
 
         CausalLabController lab;
         BenchBoard board;
@@ -56,6 +65,7 @@ namespace LightSwitch
             if (lab == null) return;
             Next(out var target, out var line);
             if (!lab.Guided) { target = null; line = ""; }
+            if (suspended) { target = suspendedTarget; line = ""; }
             Target = target; Line = line;
             lineRoot.SetActive(!string.IsNullOrEmpty(line));
             lineText.text = line;

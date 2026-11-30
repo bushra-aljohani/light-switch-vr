@@ -120,3 +120,8 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 - **Claude Code:** the plan and the whole bench scene: builder, presentation scripts, materials, icons, mouse poses, additive changes to the shared scripts, the self test, the screenshots, the tests and the docs.
 - **Bushra:** asked for the redesign, supplied the concept image `docs/design/bench_concept.png`, approved the plan, answered the questions (bright room, dial off/blue/amber, ray fallback and keys, own mouse model, no rat pack, licences first), and will hand-test.
 - **Not verified by Claude Code:** how the tools feel by hand in the simulator or headset (T-144, T-145); the AI partner bubble with a key (T-146); Quest frame rate.
+
+## Lab bench clarity pass (2026-11-30)
+- **Claude Code:** the story intro, case files, flow layout, claim target and keys, the click fixes, the wand holder and hold pose, the chamber, card and board changes, the view lock, tests, screenshots and docs.
+- **Bushra:** the hand test and the list of problems, the beats and wording of the story, the role names and jobs, and the decisions (skippable, no voice yet, no flashing).
+- **Not verified by Claude Code:** real mouse clicks on the board and partner buttons, the view lock, how the story feels and reads (T-149, T-150, T-155, T-156).

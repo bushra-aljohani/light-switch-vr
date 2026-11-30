@@ -20,6 +20,8 @@ namespace LightSwitch
         [SerializeField] BenchGuide guide;
         [SerializeField] CircuitView circuit;
         [SerializeField] LightWand wand;
+        [SerializeField] BenchIntro intro;
+        [SerializeField] Palette palette;
         Vector3 wandPos; Quaternion wandRot; float wandReturnAt = -1f;
 
         void Start()
@@ -27,6 +29,13 @@ namespace LightSwitch
             board.Build(lab);
             partner.Build(lab);
             guide.Init(lab, board);
+            // The rig's gaze interactor clicks any UI button that is looked at for one second (hover to select). On the bench that would press
+            // Start, Make a claim or a role note by accident, so it is switched off here.
+            var gaze = FindFirstObjectByType<UnityEngine.XR.Interaction.Toolkit.Interactors.XRGazeInteractor>();
+            if (gaze != null) gaze.hoverToSelect = false;
+            intro.Build(lab, partner, guide, monitor, circuit, bell, palette);
+            board.ReplayRequested += intro.Play;
+            HoldPoseForDesktop();
 
             dial.Chosen += mode => lab.SetLight(mode);
             bell.Pressed += () => { if (lab.Model.InStageB) lab.ToggleTone(); };
@@ -45,6 +54,24 @@ namespace LightSwitch
                 if (node != null && node.GetComponent<BenchHalo>() == null) node.gameObject.AddComponent<BenchHalo>();
             }
             Sync();
+            if (intro.AutoStart) intro.Play();          // the story, once, at the start
+        }
+
+        // On the desktop (simulator) the held wand sits lower right in the view, angled towards the middle, so it never covers the chambers.
+        // In a headset the wand stays exactly in the hand.
+        void HoldPoseForDesktop()
+        {
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (wand == null || UnityEngine.XR.XRSettings.isDeviceActive) return;
+            var grab = wand.GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
+            if (grab == null) return;
+            var at = new GameObject("Desktop hold pose").transform;
+            at.SetParent(wand.transform, false);
+            at.localPosition = new Vector3(-0.50f, 0.38f, -0.25f);                       // the wand ends up 0.50 m right, 0.38 m down, 0.25 m forward of the hand, turned in to meet the view at about 1.3 m
+            at.localRotation = Quaternion.Inverse(Quaternion.Euler(-16f, -22f, 0f));        // pointing a little up and towards the middle
+            grab.attachTransform = at;
+            gameObject.AddComponent<BenchViewLock>();
+#endif
         }
 
         void OnDestroy() { if (lab != null) lab.Changed -= Sync; }

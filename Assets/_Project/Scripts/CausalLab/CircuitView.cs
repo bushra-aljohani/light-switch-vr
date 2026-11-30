@@ -21,6 +21,8 @@ namespace LightSwitch
         [Tooltip("Lab bench: one sphere per group (no satellite cells) and no output pathways to a monitor.")]
         [SerializeField] bool simpleNodes;
         [SerializeField] bool showOutputs = true;
+        [Tooltip("Lab bench: the unrelated (Walking) group sits well apart from the chain.")]
+        [SerializeField] bool benchLayout;
         [Tooltip("Brightness of the blue light on a lit group (2.5 in the dark classic lab; the bright bench uses less so it stays blue).")]
         [SerializeField] float blueGlowScale = 2.5f;
 
@@ -92,7 +94,7 @@ namespace LightSwitch
         {
             var go = new GameObject("Group " + id);
             go.transform.SetParent(transform, false);
-            go.transform.localPosition = (Vector3)Layout[id];
+            go.transform.localPosition = (benchLayout && id == "grp_walk") ? new Vector3(-0.65f, -1.05f, 0f) : (Vector3)Layout[id];
             var rng = new System.Random(id.GetHashCode());
             var cells = new List<Renderer>();
             cells.Add(MakeCell(go.transform, Vector3.zero, simpleNodes ? 0.24f : 0.17f));

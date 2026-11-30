@@ -15,6 +15,9 @@ namespace LightSwitch
         public bool isControl;
         [SerializeField] Renderer frame;
         public Transform mouseRoot, iconAnchor;
+        [Tooltip("The frame edges that glow while this chamber is the selected one")]
+        public Renderer[] rim;
+        public GameObject selectedLabel;
         [SerializeField] Color activeGlow = new Color(0.3f, 0.7f, 1f);
         public BenchMouseActor Mouse { get; set; }
         public SpriteRenderer ResultIcon { get; set; }
@@ -42,6 +45,8 @@ namespace LightSwitch
         void Update()
         {
             BenchGlow.Emit(frame, active ? activeGlow * 1.6f : hovered ? activeGlow * 0.5f : Color.black);
+            if (rim != null) foreach (var r in rim) BenchGlow.Emit(r, active ? activeGlow * 2.2f : hovered ? activeGlow * 0.6f : Color.black);
+            if (selectedLabel != null && selectedLabel.activeSelf != active) selectedLabel.SetActive(active);
         }
     }
 }

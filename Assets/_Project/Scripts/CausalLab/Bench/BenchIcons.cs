@@ -14,7 +14,7 @@ namespace LightSwitch
         public static readonly Color FastGreen = new Color(0.12f, 0.62f, 0.32f);
         public static readonly Color DashGrey = new Color(0.45f, 0.5f, 0.56f);
 
-        static Sprite freeze, alert, dash, fast, plus, ring, rounded, disc, downArrow;
+        static Sprite freeze, alert, dash, fast, plus, ring, rounded, disc, downArrow, ear;
 
         public static Sprite Freeze => freeze ? freeze : freeze = Make(128, FreezeBlue, Snowflake);
         public static Sprite Alert => alert ? alert : alert = Make(128, AlertPurple, EarsUp);
@@ -22,6 +22,7 @@ namespace LightSwitch
         public static Sprite Fast => fast ? fast : fast = Make(128, FastGreen, FastArrows);
         public static Sprite Plus => plus ? plus : plus = Make(128, FreezeBlue, PlusShape);
         public static Sprite Ring => ring ? ring : ring = Make(128, Color.white, RingShape);
+        public static Sprite Ear => ear ? ear : ear = Make(128, new Color(0.3f, 0.36f, 0.45f), EarShape);
         public static Sprite DownArrow => downArrow ? downArrow : downArrow = Make(128, Color.white, DownArrowShape);
         public static Sprite Disc => disc ? disc : disc = Make(128, Color.white, DiscShape);
 
@@ -137,6 +138,17 @@ namespace LightSwitch
             float head = Poly(p, new Vector2(0.14f, 0.52f), new Vector2(0.86f, 0.52f), new Vector2(0.5f, 0.06f));
             float shaft = Poly(p, new Vector2(0.37f, 0.5f), new Vector2(0.63f, 0.5f), new Vector2(0.63f, 0.95f), new Vector2(0.37f, 0.95f));
             return Mathf.Min(head, shaft);
+        }
+
+        // an ear: an open outer curve, a small inner curve and a short tail
+        static float EarShape(Vector2 p)
+        {
+            Vector2 q = p - new Vector2(0.5f, 0.56f);
+            float ang = Mathf.Atan2(q.y, q.x) * Mathf.Rad2Deg;
+            float outer = (ang > -85f && ang < -25f) ? 9f : Mathf.Abs(q.magnitude - 0.30f) - 0.05f;
+            float inner = Mathf.Abs((p - new Vector2(0.5f, 0.52f)).magnitude - 0.12f) - 0.04f;
+            float tail = Seg(p, new Vector2(0.46f, 0.26f), new Vector2(0.54f, 0.10f), 0.045f);
+            return Mathf.Min(outer, Mathf.Min(inner, tail));
         }
 
         static float PlusShape(Vector2 p) => Mathf.Min(Seg(p, new Vector2(0.5f, 0.2f), new Vector2(0.5f, 0.8f), 0.07f), Seg(p, new Vector2(0.2f, 0.5f), new Vector2(0.8f, 0.5f), 0.07f));

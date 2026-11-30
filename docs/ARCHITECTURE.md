@@ -223,3 +223,5 @@ flowchart LR
 - Scripts in `Scripts/CausalLab/Bench/`, builder `Editor/BenchBuilder.cs`, tests `Editor/BenchSelfTest.cs`. The bench only presents and forwards input; the lab model decides everything.
 - `CausalLabController` in `benchMode` builds the classic panels but keeps them under an inactive object. The classic scene is unchanged.
 - Layout (metres, user at the origin looking along +Z): bench top at y 0.92 from z 0.40 to 1.15; tools at z 0.62; hologram centre (0, 1.26, 1.05); back wall z 2.14, evidence board (-1.0, 2.03, 2.06), partner (1.05, 1.90, 2.04).
+
+- **Clarity pass (2026-11-30):** `BenchIntro` (story, subtitles, letterbox, music) locks the lab through `CausalLabController.SetInputLocked`, flies the partner orb with `BenchPartner.OrbOffset`, points with the guide arrow through `BenchGuide.Suspend`, and uses the same `BenchRoles` (names and jobs of the four possible roles) as the case files on `BenchBoard`. `BenchViewLock` (desktop only) freezes the simulator's mouse look while a tool is held. `CircuitView.benchLayout` moves the unrelated group apart.

@@ -26,6 +26,13 @@ namespace LightSwitch
 
         /// <summary>Text of the on-screen hint (keep it to one or two short lines).</summary>
         protected abstract string HintText { get; }
+        /// <summary>The standard keys appended to every hint. A scene can change it (the lab bench says F2 resets the view).</summary>
+        protected virtual string HintSuffix => "   F1 hide hint   F2 camera view   F3 hide hands";
+        /// <summary>True: F2 always goes back to the first (wide) view instead of stepping through the views.</summary>
+        protected virtual bool F2Resets => false;
+        /// <summary>Seconds the camera takes to move to a view (the story intro makes it slower).</summary>
+        public float ViewSmoothTime = 0.35f;
+        TMP_Text hintLabel;
         /// <summary>The 60-second timeline. Use yield return Wait(seconds). Called by P.</summary>
         protected abstract IEnumerator Autoplay();
         /// <summary>Scene keys, called every frame while autoplay is NOT running.</summary>
@@ -80,7 +87,8 @@ namespace LightSwitch
             var kb = Keyboard.current;
             if (kb == null) return;
             if (kb.f1Key.wasPressedThisFrame) { hintVisible = !hintVisible; RefreshHint(); }
-            if (kb.f2Key.wasPressedThisFrame && autoplay == null) SetView((ViewIndex + 1) % Views.Length);
+            if (kb.f2Key.wasPressedThisFrame && autoplay == null) SetView(F2Resets ? 0 : (ViewIndex + 1) % Views.Length);
+            if (hintLabel != null) { string want = HintText + HintSuffix; if (hintLabel.text != want) hintLabel.text = want; }
             if (kb.f3Key.wasPressedThisFrame && autoplay == null) SetControllersHidden(!ControllersHidden);
             if (kb.pKey.wasPressedThisFrame) { if (autoplay != null) StopAutoplay(); else StartAutoplay(); }
             if (autoplay == null) OnKey(kb);
@@ -139,7 +147,7 @@ namespace LightSwitch
         void LateUpdate()
         {
             if (!haveBase) return;
-            const float t = 0.35f;
+            float t = Mathf.Max(0.02f, ViewSmoothTime);
             curYaw = Mathf.SmoothDampAngle(curYaw, tgtYaw, ref vYaw, t);
             curPitch = Mathf.SmoothDampAngle(curPitch, tgtPitch, ref vPitch, t);
             curFov = Mathf.SmoothDamp(curFov, tgtFov, ref vFov, t);
@@ -228,7 +236,7 @@ namespace LightSwitch
             var textGo = new GameObject("Text", typeof(RectTransform));
             textGo.transform.SetParent(panel.transform, false);
             var t = textGo.AddComponent<TextMeshProUGUI>();
-            t.text = HintText + "   F1 hide hint   F2 camera view   F3 hide hands";
+            t.text = HintText + HintSuffix; hintLabel = t;
             t.fontSize = 22;
             t.color = new Color(0.75f, 0.92f, 1f);
             t.alignment = TextAlignmentOptions.Left;

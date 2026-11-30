@@ -51,3 +51,9 @@ Working folder: `C:\Users\Bushr\CS732_Final` only. Another agent is working on L
 | T-144 | hand test of the lab bench (dial, bell, cards, chambers, wand, board buttons) in the simulator and headset | Bushra |
 | T-145 | fingertip poke on the bell and the board buttons (hand tracking) | Bushra |
 | T-146 | AI partner bubble in the bench with the key | Bushra |
+
+| T-149 | story intro: timing, subtitle size, wording | Bushra |
+| T-150 | click the board and partner buttons with the mouse in the simulator | Bushra |
+| T-155 | view lock while a tool is held, F2 resets the view | Bushra |
+| T-156 | case files: touch a note button to choose a job | Bushra |
+| D-085 | decide whether the flow layout (it follows the roles) is acceptable or the slots should be shuffled | Bushra |

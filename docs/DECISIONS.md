@@ -442,3 +442,28 @@ Format: **Decision**, reason, alternatives considered.
 ## D-082 Short question after each test: fixed templates, not the LLM
 - **Decision:** the partner bubble speaks after each test with a fixed one-line question (`BenchPartner.AfterTest`). After a wrong claim it shows the R1-R14 scaffold question (rewritten by the AI if the key is set, as before). After a button it shows the partner's answer cut to two sentences.
 - **Reason:** the LLM only rewrites the scaffold question and answers partner questions (D-074); the new per-test question is a presentation text and decides nothing.
+
+## D-083 Story intro before the lab (about 55 s, skippable, replayable)
+- **Decision:** a cinematic intro in six beats ends with the mission and a Start button. Skip with the button or Space; replay from the board or with I. No voice yet (subtitles only, with a slot for a recorded clip per line).
+- **Reason:** the hand test showed the task was unclear. The intro tells who the player is, what the mouse learned, what the four groups are and what the tools do, without saying which letter has which job.
+- **Comfort:** the camera glide only happens on the desktop; in a headset the head is never moved. Nothing flashes (D-026).
+
+## D-084 Case files: the learner's own note about each group
+- **Decision:** the board shows one case file per group with the tests done and a note of the job the learner guesses (?, Hearing, Fear memory, Freeze command, Walking). It is only a note and does not change any rule; it is logged as `note_role:<group>=<job>`.
+- **Reason:** the letters A-D felt meaningless. A note gives them a purpose and shows the learner's reasoning to the researcher.
+
+## D-085 The circuit as a flow (a possible answer leak, Bushra's decision)
+- **Decision:** the hologram shows "tone in" (ear) on the left and "freezing out" (snowflake) on the right, the groups in a chain with the unrelated group apart.
+- **Note:** the positions follow the roles (left = hears the tone, middle = links tone to danger, right = freeze command, apart = walking), so a learner who reads the picture can guess the middle group without testing. R1-R14 still require the control run and the right reasoning for a correct claim. This was already true of the chain of edges in the classic scene. If the leak is not wanted, the slots could be shuffled per seed (the flow icons would then have to go).
+
+## D-086 Claim target and keys
+- **Decision:** the claim form opens about the last tested group. Only tested groups can be chosen (chips on the form). While the form is open number keys, touch and the wand cannot change the group. Keys 1-5, Enter, Backspace work on the form.
+- **Reason:** the hand test claimed the wrong group.
+
+## D-087 The gaze interactor's hover-to-select is switched off on the bench
+- **Decision:** `BenchController` sets `hoverToSelect = false` on the rig's `XRGazeInteractor`.
+- **Reason:** it clicked any UI button looked at for one second (it ended the story by itself). Not changed in the other scenes.
+
+## D-088 View lock while a tool is held (desktop only)
+- **Decision:** `BenchViewLock` sets the simulator's mouse rotation speed to zero while an interactor holds something, unless Left Shift or Space (the simulator's keys to move a controller) are pressed. F2 resets the view.
+- **Reason:** the mouse moved the camera while the player tried to click. **Open:** not tried by hand.

@@ -455,3 +455,22 @@ Rollback point: git tag `pre-bench`. `CausalLab.unity` was not changed and still
 - The Editor was in Play mode on the old Lab (idle, 4 tests used) while I needed to compile; I stopped it. Nothing was saved from that session.
 
 **Not done / open:** hand tests in the simulator and headset (T-144); Quest fps; poke by a real fingertip (the code reacts to a fingertip entering the bell, untested); the AI partner bubble was only seen offline.
+
+## 2026-11-30 - Lab bench clarity pass after the hand test (story intro, case files, fixes)
+Bushra's hand test: the tools felt good, but the task was unclear (what are the groups A-D, who am I, what am I looking for) and several things were broken. Priority 1 was clarity.
+
+**New**
+- **Story intro** (`BenchIntro.cs`, about 55 s, plays once at the start, Skip button or Space, replay with the board button "Replay intro" or the key I): six beats (the lab and the partner orb flying in; the learned mouse hears the tone and freezes; the four groups light up one by one; four role cards fly in; each tool is pointed at with one line; the mission and a big Start button). Cinematic letterbox bars, one subtitle line at a time (white on the black bar), a soft procedural music pad, the chime, smooth camera moves on the desktop (never in a headset), nothing flashes. No voice yet: every line has a slot for a recorded clip (`BenchIntro.Voice`). It never says which letter has which job. While it plays the lab is locked (`CausalLabController.SetInputLocked`).
+- **Mission line** at the top of the evidence board, always visible.
+- **Case files** on the board: one small file per group (letter, icons of its tests, and the learner's own note of its job, chosen by touching the button: ?, Hearing, Fear memory, Freeze command, Walking). Only a note, logged as `note_role:...`; R1-R14 still judge the claim.
+- **Circuit as a flow**: an ear icon "tone in" on the left, a snowflake "freezing out" on the right, the unrelated group set apart below. Same graph as `kg.json`; layout only.
+- **Claim keys** while the form is open: 1-5 pick an answer, Enter = Next/Submit, Backspace = Back; the hint line shows them.
+
+**Fixed**
+- Board and partner buttons could not be clicked. Two causes: (1) the hologram's colliders sat on the line between the player and the board and the partner buttons, so the ray hit a group instead of the button; (2) the rig's gaze interactor clicks any UI button that is looked at for one second (hover to select), which pressed buttons by accident. The hologram now sits below those lines of sight, and the gaze selection is switched off in the bench scene. A raycast from the camera through a partner button hits the button (checked by script).
+- The claim was about the wrong group. It now opens about the last tested group; the group can only be changed with the chips for tested groups; number keys, touch and the wand cannot change it while the form is open.
+- Wand: rests in a holder at the right front edge of the bench (on a tall stand so the beam clears the chambers); on the desktop a held wand sits lower right, angled towards the middle.
+- Hologram no longer overlaps the board or the claim panel; cards moved onto the bench next to the slot and made bigger; the "+" is gone, the selected chamber has a glowing frame and a small "SELECTED" label; the board is two columns with larger text.
+- View lock (desktop): while a tool is held the mouse no longer turns the view (Left Shift or Space give the mouse back to the controller); F2 resets the view and the hint says so.
+
+**Problems and fixes during the work:** editing a script while Play mode was running reloaded the domain and ended the intro (not a bug; stop Play before editing). The first intro run ended by itself after the Start button appeared: the gaze interactor pressed it (see above). The wand at the holder could not fire over the chambers; the stand was made taller.
