@@ -308,3 +308,17 @@ The start screen screenshot is `docs/screenshots/pres_lab_start.png`.
 | T-166 | Performance (Editor `UnityStats`, wide view) | at most 150 draw calls, 500k triangles | 156 draw calls and 33.5k triangles in the wide view; 141 draw calls without the board and the partner bubble (board 9, bubble 7); in the board close view 75. Slightly **over the 150 goal in the widest view**. The earlier numbers (41 to 125) were from the close autoplay views. Stats may include the Scene view. Quest not measured | **OPEN: about 6 over in the widest view.** Next step: merge the chamber frame edges and the room boxes |
 | T-167 | Fonts and icons | Inter and Lucide only | all bench text is Inter (3D labels and the Demo Mode hint are switched after start); icons are Lucide | Pass (screenshots). Italic text was removed (no italic font) |
 | T-168 | Hand test of the new intro | feel, timing, music, Skip and Start with the mouse, Space | not tried by Claude Code | **OPEN (Bushra)** |
+
+## Polish pass (2026-11-30, Editor on PC, script-driven and screenshots by Claude Code)
+| ID | What | Expected | Actual | Result |
+|---|---|---|---|---|
+| T-169 | Intro framing | the subject of each beat fully above the subtitle band | `pres_bench_intro_2_story.png` (mouse and chamber) and `_5_tools.png` (dial, chambers) | Pass (screenshots) |
+| T-170 | Intro lighting | mild dimming, a clear spotlight, not gloomy | room at 70 %, point light on the subject; seen in all beat screenshots | Pass (screenshots). Taste: Bushra to judge |
+| T-171 | Wand never inside the chambers or the bench | held wand outside the glass | `pres_bench_wand_held.png`: the wand lies above the bench in front of the chambers, clear of the glass (script-driven hold with the simulated right controller, which points left in that state). A real mouse-driven hand not tried | Pass (screenshot). **Hand test OPEN** |
+| T-172 | Wand returns to the holder | back in the holder 1.5 s after release | `pres_bench_beam.png` and a release test: after release the wand was back at the holder (checked in a screenshot) | Pass (script) |
+| T-173 | Controller models hidden, F3 toggles | no models in screenshots; F3 shows them | no models in any screenshot; F3 not pressed by hand | Pass (screenshots). **F3 OPEN (hand)** |
+| T-174 | Icons | one set, same style everywhere | Lucide in the circuit labels, board, cards, chamber icons and buttons | Pass (screenshots) |
+| T-175 | Scaffold question in one place | only in the partner bubble | `pres_bench_claim_feedback.png`: the panel shows only "Read the lab partner's hint on the right." | Pass (screenshot) |
+| T-176 | Case files readable | no tiny legend | legend removed; larger tiles | Pass (screenshot) |
+| T-177 | Draw calls, wide view | under 120 with no visible change | before 156, after about 115 to 117 (Editor `UnityStats`; may include the Scene view); triangles about 20k. Quest not measured | Pass (PC Editor) |
+| T-178 | Rules, old scene, autoplay | RuleCheck 21 of 21; old scene unchanged and working; bench autoplay reaches Success | RuleCheck 21 pass 0 fail; Bench Self Test 25 of 26 (the known bell harness failure); bench autoplay Success (4 tests, 1 correct); old `CausalLab` autoplay Success; the old scene file was re-serialized by opening it and restored with `git checkout` (no diff) | Pass |

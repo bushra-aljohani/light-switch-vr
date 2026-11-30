@@ -101,15 +101,14 @@ namespace LightSwitch
             for (int i = 0; i < 4; i++)
             {
                 int k = i;
-                float y = 130f + i * 104f;
-                BenchUi.Panel(evidence, "Tile " + i, BenchUi.Tint, 800f, y, 462f, 98f);
-                tileLetter[i] = BenchUi.Text(evidence, "Letter " + i, BenchRoles.Letters[i], 64f, BenchUi.Ink, 816f, y + 6f, 70f, 84f, TextAlignmentOptions.Center, FontStyles.Bold);
+                float y = 130f + i * 150f;
+                BenchUi.Panel(evidence, "Tile " + i, BenchUi.Tint, 800f, y, 462f, 140f);
+                tileLetter[i] = BenchUi.Text(evidence, "Letter " + i, BenchRoles.Letters[i], 84f, BenchUi.Ink, 812f, y + 20f, 90f, 100f, TextAlignmentOptions.Center, FontStyles.Bold);
                 tileIcons[i] = new Image[6];
-                for (int j = 0; j < 6; j++) { tileIcons[i][j] = BenchUi.Icon(evidence, $"Tile {i} icon {j}", BenchIcons.Dash, 900f + j * 40f, y + 8f, 34f); tileIcons[i][j].enabled = false; }
-                roleBtn[i] = BenchUi.Button(evidence, "Role " + i, "Job: ?", 28f, 900f, y + 48f, 350f, 44f, () => CycleRole(k));
+                for (int j = 0; j < 6; j++) { tileIcons[i][j] = BenchUi.Icon(evidence, $"Tile {i} icon {j}", BenchIcons.Dash, 912f + j * 56f, y + 10f, 46f); tileIcons[i][j].enabled = false; }
+                roleBtn[i] = BenchUi.Button(evidence, "Role " + i, "Job: ?", 32f, 912f, y + 66f, 336f, 60f, () => CycleRole(k));
             }
-            BenchUi.Text(evidence, "Legend", "Hearing: hears the tone.  Fear memory: links the tone to danger.  Freeze command: tells the body to freeze.  Walking: not about fear.\nEach group has one job. Which letter has which job?",
-                         24f, BenchUi.InkMuted, 800f, 552f, 462f, 170f, TextAlignmentOptions.TopLeft, FontStyles.Normal, true);
+
         }
 
         Transform Anchor(string name, Transform parent)
@@ -269,7 +268,8 @@ namespace LightSwitch
             claimTitle.text = $"Claim about <b>{sel}</b>";
             claimStatus.text = $"{screen} of 3 · wrong <b>{m.WrongClaims}</b>/{CausalLabModel.MaxWrongClaims}";
             claimQuestion.text = Questions[screen - 1];
-            claimFeedback.text = !string.IsNullOrEmpty(lab.LastFeedback) && lab.FeedbackScreen == screen ? lab.LastFeedback : "";
+            // the scaffold question is shown in one place only: the partner bubble
+            claimFeedback.text = !string.IsNullOrEmpty(lab.LastFeedback) && lab.FeedbackScreen == screen ? "Read the lab partner's hint on the right." : "";
             // chips: only the groups that were tested
             for (int i = 0; i < 4; i++)
             {

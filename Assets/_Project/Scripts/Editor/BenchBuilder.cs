@@ -157,11 +157,11 @@ namespace LightSwitch.EditorTools
             BuildSlotAndCards(root, new Vector3(-0.15f, TopY, ItemZ), out var slot);
             var learned = BuildChamber(root, new Vector3(0.12f, TopY, ItemZ), false);
             var control = BuildChamber(root, new Vector3(0.46f, TopY, ItemZ), true);
-            Caption("Light dial", root, new Vector3(-0.66f, TopY + 0.004f, 0.41f));
-            Caption("Tone bell", root, new Vector3(-0.40f, TopY + 0.004f, 0.41f));
-            Caption("Prediction", root, new Vector3(-0.15f, TopY + 0.004f, 0.41f));
-            Caption("Learned", root, new Vector3(0.12f, TopY + 0.004f, 0.41f));
-            Caption("Control", root, new Vector3(0.46f, TopY + 0.004f, 0.41f));
+            Caption("Light dial", root, new Vector3(-0.66f, TopY + 0.004f, 0.355f));
+            Caption("Tone bell", root, new Vector3(-0.40f, TopY + 0.004f, 0.355f));
+            Caption("Prediction", root, new Vector3(-0.15f, TopY + 0.004f, 0.355f));
+            Caption("Learned", root, new Vector3(0.12f, TopY + 0.004f, 0.355f));
+            Caption("Control", root, new Vector3(0.46f, TopY + 0.004f, 0.355f));
 
             // wand: lying at the bottom centre of the bench, ready to grab
             var wandPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/LightWand.prefab");
@@ -184,7 +184,7 @@ namespace LightSwitch.EditorTools
             Prim(PrimitiveType.Cylinder, "Wand stand post", root, new Vector3(0.74f, TopY + 0.16f, 0.47f), new Vector3(0.012f, 0.16f, 0.012f), stand);
             Prim(PrimitiveType.Cylinder, "Wand stand foot", root, new Vector3(0.74f, TopY + 0.006f, 0.47f), new Vector3(0.09f, 0.006f, 0.09f), stand);
             Prim(PrimitiveType.Cube, "Wand holder cradle", root, new Vector3(0.74f, TopY + 0.31f, 0.47f), new Vector3(0.05f, 0.012f, 0.05f), stand);
-            Caption("Light wand", root, new Vector3(0.74f, TopY + 0.004f, 0.38f));
+            Caption("Light wand", root, new Vector3(0.74f, TopY + 0.004f, 0.33f));
 
             // ---- hologram (circuit)
             var holo = BuildHologram(root, pal, out var circuit, out var monitor, learned, control);
@@ -337,8 +337,8 @@ namespace LightSwitch.EditorTools
             var body = Lit("BenchBody", new Color(0.58f, 0.64f, 0.70f), 0.3f);
             // front edge z = 0.40, back edge z = 1.15; top surface at TopY
             var bench = Empty("Bench", root, Vector3.zero);
-            var t = Prim(PrimitiveType.Cube, "Bench top", bench, new Vector3(0f, TopY - 0.03f, 0.925f), new Vector3(2.3f, 0.06f, 1.05f), top, true);
-            Prim(PrimitiveType.Cube, "Bench body", bench, new Vector3(0f, (TopY - 0.06f) / 2f, 0.95f), new Vector3(2.2f, TopY - 0.06f, 0.98f), body);
+            var t = Prim(PrimitiveType.Cube, "Bench top", bench, new Vector3(0f, TopY - 0.03f, 0.875f), new Vector3(2.3f, 0.06f, 1.15f), top, true);
+            Prim(PrimitiveType.Cube, "Bench body", bench, new Vector3(0f, (TopY - 0.06f) / 2f, 0.90f), new Vector3(2.2f, TopY - 0.06f, 1.08f), body);
         }
 
         // ------------------------------------------------------------------ tools
@@ -446,10 +446,10 @@ namespace LightSwitch.EditorTools
             ch.rim = rims.ToArray();
             // a small "selected" label on the bench in front of the chamber; shown only while this chamber is the active one
             var label = new GameObject("Selected label");
-            label.transform.SetParent(go.transform, false); label.transform.localPosition = new Vector3(0f, 0.006f, -0.20f);
+            label.transform.SetParent(go.transform, false); label.transform.localPosition = new Vector3(0f, 0.008f, -0.205f);
             label.transform.localRotation = Quaternion.Euler(52f, 0f, 0f);
             var lt = label.AddComponent<TextMeshPro>();
-            lt.text = "SELECTED"; lt.fontSize = 0.26f; lt.alignment = TextAlignmentOptions.Center; lt.fontStyle = FontStyles.Bold;
+            lt.text = "SELECTED"; lt.fontSize = 0.22f; lt.alignment = TextAlignmentOptions.Center; lt.fontStyle = FontStyles.Bold;
             lt.color = new Color(0.1f, 0.4f, 0.85f); lt.rectTransform.sizeDelta = new Vector2(0.3f, 0.05f);
             ch.selectedLabel = label;
             Ref(ch, "frame", plate.GetComponent<Renderer>());
@@ -498,10 +498,10 @@ namespace LightSwitch.EditorTools
         static void AddFlowIcon(Transform parent, Sprite sprite, Vector3 localPos, string label)
         {
             var go = new GameObject("Flow icon " + label);
-            go.transform.SetParent(parent, false); go.transform.localPosition = localPos; go.transform.localScale = Vector3.one * 0.38f;
+            go.transform.SetParent(parent, false); go.transform.localPosition = localPos; go.transform.localScale = Vector3.one * 0.46f;
             var fsr = go.AddComponent<SpriteRenderer>(); fsr.sprite = sprite; fsr.color = label == "tone in" ? new Color(0.30f, 0.38f, 0.50f) : BenchIcons.FreezeBlue;
             var t = new GameObject("Flow label " + label);
-            t.transform.SetParent(parent, false); t.transform.localPosition = localPos + new Vector3(0f, -0.42f, 0f);
+            t.transform.SetParent(parent, false); t.transform.localPosition = localPos + new Vector3(0f, -0.46f, 0f);
             var tm = t.AddComponent<TextMeshPro>();
             tm.text = label; tm.fontSize = 2.4f; tm.alignment = TextAlignmentOptions.Center; tm.fontStyle = FontStyles.Bold;
             tm.color = new Color(0.06f, 0.10f, 0.21f); tm.rectTransform.sizeDelta = new Vector2(1.6f, 0.4f);

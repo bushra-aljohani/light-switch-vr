@@ -35,11 +35,15 @@ namespace LightSwitch
             new CamView("Bench", 0f, 10f, 66f),
             new CamView("Board", -22f, -12f, 50f),
             new CamView("Partner", 24f, -8f, 50f),
-            new CamView("Results", -22f, -10f, 52f),
+            new CamView("Results", 0f, -8f, 68f),
+            new CamView("Intro bench", 2f, 41f, 72f),
+            new CamView("Chambers", 0f, 22f, 76f),
+            new CamView("Intro lab", 0f, -2f, 80f),              // the story's first beat: the room and the partner orb              // a close view of the bench and both chambers (used for screenshots)          // used by the story: the bench sits in the upper part of the picture, above the subtitle band
         };
 
         protected override bool F2Resets => true;
-        protected override string HintSuffix => "   F1 hide hint   F2 reset view   F3 hide hands";
+        protected override void ToggleHands() { var c = FindFirstObjectByType<BenchController>(); if (c != null) c.ModelsVisible = !c.ModelsVisible; else base.ToggleHands(); }
+        protected override string HintSuffix => "   F1 hide hint   F2 reset view   F3 show / hide controller models";
 
         protected override string HintText
         {

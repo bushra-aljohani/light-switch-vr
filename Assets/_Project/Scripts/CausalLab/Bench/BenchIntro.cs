@@ -82,7 +82,7 @@ namespace LightSwitch
             yield return Bars(true);
 
             // Beat 1: the lab (only the room and the partner orb)
-            View(0, 1.4f);
+            View(7, 1.4f);
             partner.OrbOffset = new Vector3(-1.9f, 0.9f, -1.6f);
             Focus(partner.transform.position + Vector3.up * 0.4f);
             yield return Wait(0.8f);
@@ -93,7 +93,7 @@ namespace LightSwitch
 
             // Beat 2: the story of the mouse (only the learned chamber and the bell)
             Show(partner.OrbRoot, false);
-            View(1, 1.6f);
+            View(5, 1.6f);
             Focus(monitor.LearnedChamber.transform.position + new Vector3(0.1f, 0.1f, 0f));
             yield return Wait(1.2f);
             if (bell != null) bell.SetOn(true);
@@ -109,7 +109,7 @@ namespace LightSwitch
 
             // Beat 3: the mystery (only the circuit)
             View(0, 1.6f);
-            roomGoal = 0.6f;                           // the circuit labels are dark text: keep the room light enough to read them
+            roomGoal = 0.75f;                          // the circuit labels are dark text: keep the room light enough to read them
             Show(circuit.gameObject, true);
             Focus(circuit.transform.position);
             yield return Wait(0.8f);
@@ -118,7 +118,7 @@ namespace LightSwitch
             yield return Line("One of them stores the fear memory.", 4.2f);
 
             // Beat 4: the suspects (only the four role cards)
-            roomGoal = 0.22f;
+            roomGoal = 0.7f;
             Show(circuit.gameObject, false);
             SetSubtitleShown(false);
             Focus(new Vector3(0f, 1.62f, 1.0f));
@@ -131,7 +131,7 @@ namespace LightSwitch
 
             // Beat 5: the tools (one tool at a time)
             SetSubtitleShown(false);
-            View(1, 1.6f);
+            View(5, 1.6f);
             yield return Wait(0.8f);
             guide.Suspend(true, guide.DialAnchor); Focus(guide.DialAnchor);
             yield return Line("Blue turns a group on. Amber turns it off.", 4.0f);
@@ -148,7 +148,7 @@ namespace LightSwitch
             SetSubtitleShown(false);
             Focus((Transform)null);
             yield return Wait(0.6f);
-            dimTarget = 0.78f;
+            dimTarget = 0.62f;
             yield return Wait(0.9f);
             ShowStart(true);
             startPressed = false;
@@ -298,7 +298,7 @@ namespace LightSwitch
         class Hidden { public Renderer[] renderers; public bool[] rOn; public Canvas[] canvases; public bool[] cOn; }
         readonly System.Collections.Generic.List<Canvas> hiddenOverlays = new System.Collections.Generic.List<Canvas>();
         readonly System.Collections.Generic.Dictionary<Light, float> lightBase = new System.Collections.Generic.Dictionary<Light, float>();
-        float reflectBase, roomDim = 1f, roomGoal = 0.22f; Color ambientBase;
+        float reflectBase, roomDim = 1f, roomGoal = 0.7f; Color ambientBase;
         bool handsWereHidden;
         Light spot; Vector3 spotTarget; bool spotOn;
 
@@ -341,13 +341,13 @@ namespace LightSwitch
             lightBase.Clear();
             foreach (var l in FindObjectsByType<Light>(FindObjectsInactive.Exclude)) if (l != spot) lightBase[l] = l.intensity;
             ambientBase = RenderSettings.ambientLight; reflectBase = RenderSettings.reflectionIntensity;
-            roomDim = 1f; roomGoal = 0.22f;
+            roomDim = 1f; roomGoal = 0.7f;
             if (spot == null)
             {
                 var go = new GameObject("Intro spotlight");
                 go.transform.SetParent(transform, false);
                 spot = go.AddComponent<Light>();
-                spot.type = LightType.Point; spot.range = 1.6f; spot.intensity = 0f; spot.color = new Color(1f, 0.97f, 0.92f); spot.shadows = LightShadows.None;
+                spot.type = LightType.Point; spot.range = 2.2f; spot.intensity = 0f; spot.color = new Color(1f, 0.97f, 0.92f); spot.shadows = LightShadows.None;
             }
             spot.enabled = true;
         }
@@ -373,18 +373,18 @@ namespace LightSwitch
 
         void UpdateLights()
         {
-            float dimGoal = dimTarget > 0.01f ? 0.12f : roomGoal;
+            float dimGoal = dimTarget > 0.01f ? 0.45f : roomGoal;
             roomDim = Mathf.MoveTowards(roomDim, dimGoal, Time.deltaTime / 1.2f);
             foreach (var kv in lightBase) if (kv.Key != null) kv.Key.intensity = kv.Value * roomDim;
-            RenderSettings.ambientLight = ambientBase * Mathf.Lerp(1f, 0.25f, (1f - roomDim) / 0.9f);
-            RenderSettings.reflectionIntensity = reflectBase * Mathf.Lerp(1f, 0.3f, (1f - roomDim) / 0.9f);
+            RenderSettings.ambientLight = ambientBase * Mathf.Lerp(1f, 0.6f, (1f - roomDim) / 0.55f);
+            RenderSettings.reflectionIntensity = reflectBase * Mathf.Lerp(1f, 0.6f, (1f - roomDim) / 0.55f);
             if (spot != null)
             {
                 var cam = Camera.main;
                 Vector3 toCam = cam != null ? (cam.transform.position - spotTarget).normalized : Vector3.back;
-                Vector3 want = spotTarget + toCam * 0.55f + Vector3.up * 0.35f;
+                Vector3 want = spotTarget + toCam * 0.45f + Vector3.up * 0.45f;
                 spot.transform.position = Vector3.Lerp(spot.transform.position, want, 1f - Mathf.Exp(-5f * Time.deltaTime));
-                spot.intensity = Mathf.MoveTowards(spot.intensity, spotOn ? 2.6f : 0f, Time.deltaTime * 4f);
+                spot.intensity = Mathf.MoveTowards(spot.intensity, spotOn ? 7f : 0f, Time.deltaTime * 8f);
             }
         }
 
@@ -415,7 +415,7 @@ namespace LightSwitch
                 // subtitle: one line on a solid dark band just above the lower bar, nothing is drawn over it
                 subBand = new GameObject("Subtitle band", typeof(RectTransform), typeof(Image));
                 subBand.transform.SetParent(rt, false);
-                subBand.GetComponent<Image>().color = new Color(0.04f, 0.07f, 0.16f, 0.97f); subBand.GetComponent<Image>().raycastTarget = false;
+                subBand.GetComponent<Image>().color = new Color(0.04f, 0.07f, 0.16f, 1f); subBand.GetComponent<Image>().raycastTarget = false;
                 Stretch((RectTransform)subBand.transform, UiH - BarH - BandH, BandH, false);
                 subtitle = BenchUi.Text((RectTransform)subBand.transform, "Subtitle", "", 56f, Color.white, 0f, 0f, 10f, BandH, TextAlignmentOptions.Center, FontStyles.Normal, true);
                 BenchUi.ApplyFont(subtitle, true);

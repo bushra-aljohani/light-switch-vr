@@ -24,8 +24,14 @@ namespace LightSwitch
         [SerializeField] Palette palette;
         Vector3 wandPos; Quaternion wandRot; float wandReturnAt = -1f;
 
+        /// <summary>Desktop only: the simulated controller models cover the bench, so they are hidden by default (the ray stays). F3 toggles.</summary>
+        public bool ModelsVisible;
+        float nextModelCheck;
+
         void Start()
         {
+            BenchBatching.MergeScene(GameObject.Find("Lab Bench") != null ? GameObject.Find("Lab Bench").transform : null,
+                                     new[] { monitor.LearnedChamber, monitor.ControlChamber });
             board.Build(lab);
             partner.Build(lab);
             guide.Init(lab, board);
@@ -37,6 +43,7 @@ namespace LightSwitch
             intro.Board = board;
             board.ReplayRequested += intro.Play;
             HoldPoseForDesktop();
+            SetupWandGuard();
 
             dial.Chosen += mode => lab.SetLight(mode);
             bell.Pressed += () => { if (lab.Model.InStageB) lab.ToggleTone(); };
@@ -84,14 +91,39 @@ namespace LightSwitch
             if (grab == null) return;
             var at = new GameObject("Desktop hold pose").transform;
             at.SetParent(wand.transform, false);
-            at.localPosition = new Vector3(-0.50f, 0.38f, -0.25f);                       // the wand ends up 0.50 m right, 0.38 m down, 0.25 m forward of the hand, turned in to meet the view at about 1.3 m
+            at.localPosition = new Vector3(-0.22f, 0.02f, -0.10f);                       // the wand ends up 0.22 m right of the hand and a little forward: at the right side of the picture, above the chambers
             at.localRotation = Quaternion.Inverse(Quaternion.Euler(-16f, -22f, 0f));        // pointing a little up and towards the middle
             grab.attachTransform = at;
             gameObject.AddComponent<BenchViewLock>();
 #endif
         }
 
+        void SetupWandGuard()
+        {
+            if (wand == null) return;
+            var g = wand.gameObject.AddComponent<BenchWandGuard>();
+            g.chambers = new[] { monitor.LearnedChamber.GetComponent<BoxCollider>(), monitor.ControlChamber.GetComponent<BoxCollider>() };
+            foreach (var t in wand.GetComponentsInChildren<Transform>()) { if (t.name == "Handle") g.handle = t; else if (t.name == "Tip") g.tip = t; }
+            g.restPosition = wand.transform.position; g.restRotation = wand.transform.rotation;
+            var bt = GameObject.Find("Bench top"); if (bt != null) g.benchTop = bt.GetComponent<Collider>();
+            g.grab = wand.GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
+        }
+
         void OnDestroy() { if (lab != null) lab.Changed -= Sync; }
+
+        void LateUpdate()
+        {
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (ModelsVisible || UnityEngine.XR.XRSettings.isDeviceActive || Time.time < nextModelCheck) return;
+            nextModelCheck = Time.time + 0.2f;
+            foreach (var n in new[] { "Left Controller Visual", "Right Controller Visual" })
+            {
+                var go = GameObject.Find(n);
+                if (go == null) continue;
+                foreach (var r in go.GetComponentsInChildren<Renderer>(false)) if (!(r is LineRenderer)) r.enabled = false;
+            }
+#endif
+        }
 
         void Update()
         {

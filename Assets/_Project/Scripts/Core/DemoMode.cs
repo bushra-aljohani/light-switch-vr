@@ -89,10 +89,13 @@ namespace LightSwitch
             if (kb.f1Key.wasPressedThisFrame) { hintVisible = !hintVisible; RefreshHint(); }
             if (kb.f2Key.wasPressedThisFrame && autoplay == null) SetView(F2Resets ? 0 : (ViewIndex + 1) % Views.Length);
             if (hintLabel != null) { string want = HintText + HintSuffix; if (hintLabel.text != want) hintLabel.text = want; }
-            if (kb.f3Key.wasPressedThisFrame && autoplay == null) SetControllersHidden(!ControllersHidden);
+            if (kb.f3Key.wasPressedThisFrame && autoplay == null) ToggleHands();
             if (kb.pKey.wasPressedThisFrame) { if (autoplay != null) StopAutoplay(); else StartAutoplay(); }
             if (autoplay == null) OnKey(kb);
         }
+
+        /// <summary>F3. Default: hide / show the simulated controllers. A scene can change what F3 does (the lab bench hides only the models).</summary>
+        protected virtual void ToggleHands() { SetControllersHidden(!ControllersHidden); }
 
         void StartAutoplay()
         {

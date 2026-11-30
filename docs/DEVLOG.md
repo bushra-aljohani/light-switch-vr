@@ -496,3 +496,10 @@ Bushra's hand test: the intro idea is good but messy (everything visible at once
 - **The board was missing after the story: D-091 (saved scene put it at 0,0).**
 
 **Not changed / open:** held wand, beam and chamber screenshots (`pres_bench_beam`, `pres_bench_chambers`, `pres_bench_wand_held`) are from before the design change and were not retaken.
+
+## 2026-11-30 - Polish pass after the screenshot review (framing, light, wand, hands, claim, draw calls)
+- Intro: new camera view for the chamber and tool beats (subject above the band), mild lighting with a spotlight, opaque band (D-092). After a first screenshot run the arrow of beat 5 touched the Skip button and the control chamber was cut off at the right edge: the view was widened (fov 72) and centred.
+- Wand guard and holder, new hold offset (D-093). Controller models hidden by default (D-094). One place for the scaffold question, no legend, bigger case files (D-095). Draw calls from 156 to about 116 (D-096).
+- Icons: all icons are Lucide (stroke 2.25, same source files). The flow icons on the circuit were made the same size style as the others (scale 0.46, labels below). `BenchIcons` keeps drawn shapes only for the ring, the disc, the guide arrow and the rounded rectangles (shapes, not icons).
+- Found while inspecting: the floor captions (Light dial, Tone bell, ...) were cut by the front edge of the bench and the "SELECTED" label overlapped the "Learned" caption. The bench top was made 10 cm deeper toward the player, the captions moved onto it, and the label sits between the caption and the chamber. The intro view was tilted further (pitch 41) so the captions clear the subtitle band; beat 1 got its own view so the orb is not cut by the top bar; the results view was widened so the partner bubble is not cut off. The wand guard margin was tried at 10 cm (the wand then lay across the dial) and set back to 7 cm.
+- All `pres_bench_*` screenshots were retaken in the final look (intro 1-6, start, beam, test, chambers, wand_held, claim 1-3, claim_feedback, success) and each was inspected.

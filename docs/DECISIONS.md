@@ -485,3 +485,23 @@ Format: **Decision**, reason, alternatives considered.
 - **Decision:** `BenchBoard` keeps its position as plain serialized data (`SetPose`, applied in `Build`).
 - **Reason:** the board is a world-space canvas on a root object, so its position is saved as an anchored position. When the saved scene was loaded later (not freshly built), the board sat at x = 0, y = 0, out of sight. This was the real cause of "the evidence board was missing during and after the intro" in Bushra's hand test; it was not the intro. It only showed after a scene reload, which is why my own script runs (fresh builds) did not see it until the visual QA run after a reload.
 - **Check:** the scene was rebuilt, reloaded from disk, and the board position read back as (-1.15, 2.10, 2.06).
+
+## D-092 Intro framing and lighting (Bushra's screenshot review)
+- **Decision:** the story uses its own camera view ("Intro bench", yaw 2, pitch 26, fov 72) for the chamber and tool beats, so the chambers and the dial sit above the subtitle band. The subtitle band is fully opaque (the floor captions showed through at 97 %). Dimming is mild: the room lights are scaled to 70 % (ambient to about 75 %) and a point light (intensity 7, range 2.2 m, 0.45 m above and in front of the subject) follows the subject of the beat. The mission beat adds a 62 % dark layer under the card.
+- **Reason:** in the first version the subject of beats 2 and 5 was behind the band, and the room was grey and gloomy.
+
+## D-093 The wand cannot enter the chambers or the bench; it returns to its holder
+- **Decision:** `BenchWandGuard` tests seven points from the handle to the tip against the two chamber boxes (grown by 7 cm) and against the solid bench (floor to bench top). If a point is inside, the wand is moved out by the shortest way (up preferred). It runs late and just before rendering, after the grab has placed the wand. A wand that is not held for 1.5 s goes back to its holder. The desktop hold offset was changed to 0.22 m right of the hand and slightly forward (the old offset put the wand under the bench top when the simulated hand was at its usual height).
+- **Reason:** the held wand lay inside the learned chamber in the screenshot. A real hand can still move the wand anywhere; the guard only shows it outside the glass.
+- **Note:** the wand follows the simulated controller's direction (mouse), so in the screenshot it points where that controller points.
+
+## D-094 Controller models hidden by default on the desktop; F3 toggles them
+- **Decision:** in the bench scene the simulated controller models are hidden (renderers switched off every 0.2 s because they appear late); the ray stays. F3 shows or hides the models (`DemoMode.ToggleHands`, a new virtual method; the other scenes still hide the whole controller). Not active in a headset.
+- **Reason:** the models covered the bench in the claim screenshots.
+
+## D-095 One place for the scaffold question; no role legend on the board
+- **Decision:** the question after a wrong claim is shown only in the partner bubble. The claim screen shows "Read the lab partner's hint on the right." The tiny role legend at the bottom of the case files was removed (the role cards in the story and the note buttons already name the roles); the case-file tiles got the space (bigger letters, icons and note buttons).
+
+## D-096 Draw calls: merge the static boxes at start
+- **Decision:** `BenchBatching.MergeScene` (run by `BenchController.Start`) merges, by material, the room walls and the bench boxes into one mesh each, and the 12 frame edges of each chamber into one mesh per chamber. The original renderers are only switched off (colliders stay), so nothing changes visually. The chamber's frame glow now acts on the merged renderer.
+- **Numbers (Editor `UnityStats`, wide view):** before 156 draw calls and 33.5k triangles; after about 115 to 117 draw calls and about 20k triangles. 23 of the saved calls come from the controller models (hidden now, D-094), about 22 from the merged frames, the rest from the merged room. Quest not measured.

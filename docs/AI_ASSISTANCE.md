@@ -130,3 +130,8 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 - **Claude Code:** the cinematic intro mode (hiding and dimming, subtitle band, 8 % bars, screen-space canvas, mission card), the design system (Inter font assets, Lucide icon import and tinting, cards with shadows, buttons with icons), the restyle of the board, partner bubble, claim screens and role cards, the visual QA screenshots and their review, the tests and the docs.
 - **Bushra:** the hand test and the list of problems, the design direction (one font, one icon set, one palette), the allowed asset sources and safety rules, the new visual QA rule.
 - **Not verified by Claude Code:** how the intro feels in the simulator window (timing, music level), real mouse clicks on the Skip and Start buttons (Space also works), the look in a headset, fingertip poke, Quest performance.
+
+## Polish pass (2026-11-30)
+- **Claude Code:** the framing and lighting changes, the wand guard, hiding the models, the claim and case-file changes, the mesh merging, the retaken screenshots and their inspection, the tests and the docs.
+- **Bushra:** the review of the screenshots, the list of fixes, the performance target (under 120), the timeline (freeze on the evening of Dec 2, tag `pre-travel`, headset testing after Dec 6).
+- **Not verified by Claude Code:** the feel of the intro and the wand guard with a real mouse-driven hand, F3, Quest performance.
