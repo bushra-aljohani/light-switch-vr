@@ -16,13 +16,54 @@ namespace LightSwitch
 
         static Sprite freeze, alert, dash, fast, plus, ring, rounded, disc, downArrow, ear;
 
-        public static Sprite Freeze => freeze ? freeze : freeze = Make(128, FreezeBlue, Snowflake);
-        public static Sprite Alert => alert ? alert : alert = Make(128, AlertPurple, EarsUp);
-        public static Sprite Dash => dash ? dash : dash = Make(128, DashGrey, DashShape);
-        public static Sprite Fast => fast ? fast : fast = Make(128, FastGreen, FastArrows);
+        // One icon set everywhere (D-089): Lucide (ISC), white PNGs in Assets/ThirdParty/Lucide/Resources/Lucide, tinted here.
+        public static Sprite Freeze => freeze ? freeze : freeze = Tinted("snowflake", FreezeBlue) ?? Make(128, FreezeBlue, Snowflake);
+        public static Sprite Alert => alert ? alert : alert = Tinted("eye", AlertPurple) ?? Make(128, AlertPurple, EarsUp);
+        public static Sprite Dash => dash ? dash : dash = Tinted("minus", DashGrey) ?? Make(128, DashGrey, DashShape);
+        public static Sprite Fast => fast ? fast : fast = Tinted("chevrons-right", FastGreen) ?? Make(128, FastGreen, FastArrows);
         public static Sprite Plus => plus ? plus : plus = Make(128, FreezeBlue, PlusShape);
         public static Sprite Ring => ring ? ring : ring = Make(128, Color.white, RingShape);
-        public static Sprite Ear => ear ? ear : ear = Make(128, new Color(0.3f, 0.36f, 0.45f), EarShape);
+        public static Sprite Ear => ear ? ear : ear = Tinted("ear", new Color(0.3f, 0.36f, 0.45f)) ?? Make(128, new Color(0.3f, 0.36f, 0.45f), EarShape);
+
+        /// <summary>A Lucide icon (white, transparent). Tint it with Image.color / SpriteRenderer.color. Null if the file is missing.</summary>
+        public static Sprite Lucide(string name) => Resources.Load<Sprite>("Lucide/" + name);
+
+        /// <summary>A Lucide icon baked in one colour (for places that only set the sprite).</summary>
+        public static Sprite Tinted(string name, Color color)
+        {
+            var src = Lucide(name);
+            if (src == null || !src.texture.isReadable) return null;
+            var t = src.texture;
+            var px = t.GetPixels32();
+            var c = (Color32)color;
+            for (int i = 0; i < px.Length; i++) px[i] = new Color32(c.r, c.g, c.b, px[i].a);
+            var tex = new Texture2D(t.width, t.height, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = name + " tinted" };
+            tex.SetPixels32(px); tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 200f, 0, SpriteMeshType.FullRect);
+        }
+
+        static Sprite shadow;
+        /// <summary>A soft shadow for 9-slice use: a blurred rounded rectangle (white, alpha falls off to the edge); tint with the Image colour.</summary>
+        public static Sprite Shadow
+        {
+            get
+            {
+                if (shadow) return shadow;
+                const int n = 64; const float inner = 30f;
+                var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "Shadow (procedural)" };
+                var px = new Color[n * n];
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        float dx = Mathf.Max(0f, Mathf.Abs(x + 0.5f - n * 0.5f) - 4f), dy = Mathf.Max(0f, Mathf.Abs(y + 0.5f - n * 0.5f) - 4f);
+                        float a = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy) / (n * 0.5f - 4f));
+                        px[y * n + x] = new Color(1f, 1f, 1f, a * a * (3f - 2f * a));
+                    }
+                tex.SetPixels(px); tex.Apply();
+                shadow = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(inner, inner, inner, inner));
+                return shadow;
+            }
+        }
         public static Sprite DownArrow => downArrow ? downArrow : downArrow = Make(128, Color.white, DownArrowShape);
         public static Sprite Disc => disc ? disc : disc = Make(128, Color.white, DiscShape);
 

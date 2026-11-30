@@ -57,3 +57,7 @@ Working folder: `C:\Users\Bushr\CS732_Final` only. Another agent is working on L
 | T-155 | view lock while a tool is held, F2 resets the view | Bushra |
 | T-156 | case files: touch a note button to choose a job | Bushra |
 | D-085 | decide whether the flow layout (it follows the roles) is acceptable or the slots should be shuffled | Bushra |
+
+| T-168 | hand test of the clean intro (timing, subtitle size, Skip and Start by mouse, Space) | Bushra |
+| T-166 | draw calls about 156 in the widest view (goal 150): merge the chamber frame edges and room boxes | Claude Code (needs approval) |
+| - | retake `pres_bench_beam`, `_chambers`, `_wand_held` in the new design | Claude Code |

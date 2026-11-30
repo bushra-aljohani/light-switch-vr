@@ -30,9 +30,11 @@ namespace LightSwitch
         CircuitView circuit;
         BenchBell bell;
         Palette palette;
+        public BenchBoard Board { get; set; }
 
-        GameObject uiRoot, startPanel, cardsRoot;
-        RectTransform bottomBar, topBar;
+        GameObject uiRoot, startPanel, cardsRoot, subBand;
+        RectTransform rootRt, bottomBar, topBar, dimRt;
+        Image dim;
         TMP_Text subtitle;
         Button skipBtn, startBtn;
         AudioSource music;
@@ -40,7 +42,8 @@ namespace LightSwitch
         bool startPressed;
         int lineIndex;
         float bars;                       // 0 = hidden, 1 = fully in
-        const float BarHeight = 170f, UiW = 2300f, UiH = 1300f, UiDist = 0.55f;
+        float dimAlpha, dimTarget;
+        const float UiH = 1000f, UiDist = 0.55f, BarH = 80f /* 8 % of the screen height */, BandH = 150f;
 
         public void Build(CausalLabController controller, BenchPartner benchPartner, BenchGuide benchGuide, BenchMouseMonitor benchMonitor,
                           CircuitView benchCircuit, BenchBell benchBell, Palette pal)
@@ -74,20 +77,24 @@ namespace LightSwitch
             BuildUi();
             guide.Suspend(true, null);                 // no guide line or arrow while the story plays
             lineIndex = 0;
+            EnterCinema();                             // hands, hint, board, partner buttons and the circuit are hidden, the room lights go down
             StartMusic();
             yield return Bars(true);
 
-            // Beat 1: the lab
-            View(3, 2.2f);
+            // Beat 1: the lab (only the room and the partner orb)
+            View(0, 1.4f);
             partner.OrbOffset = new Vector3(-1.9f, 0.9f, -1.6f);
+            Focus(partner.transform.position + Vector3.up * 0.4f);
             yield return Wait(0.8f);
             StartCoroutine(FlyOrbIn(4.0f));
             yield return Wait(2.4f);
             AudioSource.PlayClipAtPoint(BenchPartner.Chime, partner.transform.position + Vector3.up * 0.4f, 0.6f);
-            yield return Line("Hi! I'm your lab partner. Welcome to the lab.", 5.0f, true);
+            yield return Line("Hi! I'm your lab partner. Welcome to the lab.", 5.0f);
 
-            // Beat 2: the story of the mouse
+            // Beat 2: the story of the mouse (only the learned chamber and the bell)
+            Show(partner.OrbRoot, false);
             View(1, 1.6f);
+            Focus(monitor.LearnedChamber.transform.position + new Vector3(0.1f, 0.1f, 0f));
             yield return Wait(1.2f);
             if (bell != null) bell.SetOn(true);
             AudioSource.PlayClipAtPoint(ProceduralAudio.WarningTone(), bell != null ? bell.transform.position : transform.position, 0.7f);
@@ -100,39 +107,51 @@ namespace LightSwitch
             if (learned.Mouse != null) learned.Mouse.Clear();
             if (learned.ResultIcon != null) learned.ResultIcon.enabled = false;
 
-            // Beat 3: the mystery
+            // Beat 3: the mystery (only the circuit)
             View(0, 1.6f);
+            roomGoal = 0.6f;                           // the circuit labels are dark text: keep the room light enough to read them
+            Show(circuit.gameObject, true);
+            Focus(circuit.transform.position);
             yield return Wait(0.8f);
             StartCoroutine(LightGroupsOneByOne());
-            yield return Line("Inside its brain, four groups of cells. One of them stores the fear memory.", 7.5f);
+            yield return Line("Inside its brain, four groups of cells.", 3.6f);
+            yield return Line("One of them stores the fear memory.", 4.2f);
 
-            // Beat 4: the suspects
+            // Beat 4: the suspects (only the four role cards)
+            roomGoal = 0.22f;
+            Show(circuit.gameObject, false);
+            SetSubtitleShown(false);
+            Focus(new Vector3(0f, 1.62f, 1.0f));
             StartCoroutine(RoleCards());
-            yield return Wait(4.2f);
+            yield return Wait(3.0f);
             yield return Line("Each group has one job.", 3.0f);
             yield return Line("But we don't know which letter does which.", 4.5f);
             yield return Line(BenchPartner.WiringLine, 4.5f);
             yield return DismissCards();
 
-            // Beat 5: the tools
+            // Beat 5: the tools (one tool at a time)
+            SetSubtitleShown(false);
             View(1, 1.6f);
             yield return Wait(0.8f);
-            guide.Suspend(true, guide.DialAnchor);
+            guide.Suspend(true, guide.DialAnchor); Focus(guide.DialAnchor);
             yield return Line("Blue turns a group on. Amber turns it off.", 4.0f);
-            guide.Suspend(true, guide.ControlAnchor);
+            guide.Suspend(true, guide.ControlAnchor); Focus(guide.ControlAnchor);
             yield return Line("This mouse never learned fear. Compare with it.", 4.2f);
-            guide.Suspend(true, guide.SlotAnchor);
+            guide.Suspend(true, guide.SlotAnchor); Focus(guide.SlotAnchor);
             yield return Line("Predict before each test.", 3.0f);
-            guide.Suspend(true, guide.WandAnchor);
+            guide.Suspend(true, guide.WandAnchor); Focus(guide.WandAnchor);
             yield return Line("Aim and fire.", 2.6f);
             guide.Suspend(true, null);
 
-            // Beat 6: the mission
+            // Beat 6: the mission: the whole scene goes dark, one centred card
             View(0, 1.6f);
+            SetSubtitleShown(false);
+            Focus((Transform)null);
             yield return Wait(0.6f);
+            dimTarget = 0.78f;
+            yield return Wait(0.9f);
             ShowStart(true);
             startPressed = false;
-            yield return Line("You are the scientist now. Find out: which group stores the fear memory?", 0.1f);
             while (!startPressed) yield return null;
             routine = null;
             Finish();
@@ -174,10 +193,10 @@ namespace LightSwitch
                 go.transform.SetParent(cardsRoot.transform, false);
                 go.transform.position = from;
                 var rt = BenchUi.World(go, 380f, 230f, 0.0010f);
-                BenchUi.Panel(rt, "Outline", new Color(0.5f, 0.82f, 0.98f), 0f, 0f, 380f, 230f);
-                BenchUi.Panel(rt, "Card", Color.white, 5f, 5f, 370f, 220f);
-                BenchUi.Text(rt, "Name", BenchRoles.Names[i], 50f, BenchUi.Ink, 18f, 18f, 344f, 70f, TextAlignmentOptions.TopLeft, FontStyles.Bold, true);
-                BenchUi.Text(rt, "Job", BenchRoles.Jobs[i], 38f, BenchUi.InkMuted, 18f, 96f, 344f, 110f, TextAlignmentOptions.TopLeft, FontStyles.Normal, true);
+                BenchUi.Card(rt, "Card", Color.white, 0f, 0f, 380f, 230f, 14f);
+                BenchUi.Panel(rt, "Accent", BenchUi.ButtonBlue, 0f, 24f, 8f, 182f, false);
+                BenchUi.Text(rt, "Name", BenchRoles.Names[i], 50f, BenchUi.Ink, 28f, 20f, 336f, 70f, TextAlignmentOptions.TopLeft, FontStyles.Bold, true);
+                BenchUi.Text(rt, "Job", BenchRoles.Jobs[i], 40f, BenchUi.InkMuted, 28f, 98f, 336f, 110f, TextAlignmentOptions.TopLeft, FontStyles.Normal, true);
                 go.AddComponent<BenchBillboard>();
                 go.transform.localScale = Vector3.one * 0.001f;
                 StartCoroutine(FlyCard(go.transform, from, new Vector3(xs[i], 1.62f, 1.0f), 1.4f, i * 0.45f));
@@ -218,12 +237,14 @@ namespace LightSwitch
             StopAllCoroutines();
             routine = null;
             ShowStart(false);
+            dimTarget = 0f; dimAlpha = 0f; ApplyDim();
             if (cardsRoot != null) { Destroy(cardsRoot); cardsRoot = null; }
             partner.OrbOffset = Vector3.zero;
             foreach (var l in BenchRoles.Letters) { var n = circuit.Node(lab.Model.IdOfLetter(l)); if (n != null) n.FadeOut(); }
             if (bell != null) bell.SetOn(lab.Model.ToneOn);
             monitor.ResetMice();
             guide.Suspend(false);
+            ExitCinema();                              // hands, hint, board, partner buttons and circuit come back, lights up
             StartCoroutine(Leave());
         }
 
@@ -237,53 +258,218 @@ namespace LightSwitch
             ResetViewSpeed();
         }
 
-        // The head-locked UI always fills exactly the camera's field of view (the desktop views change it), so the bars sit at the screen edges.
-        void LateUpdate()
+        void Update()
         {
-            if (uiRoot == null || !uiRoot.activeSelf) return;
-            var cam = Camera.main;
-            if (cam == null) return;
-            float height = 2f * UiDist * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            float scale = height / UiH;
-            uiRoot.transform.localScale = Vector3.one * scale;
+            if (dimAlpha != dimTarget) { dimAlpha = Mathf.MoveTowards(dimAlpha, dimTarget, Time.deltaTime / 0.8f); ApplyDim(); }
+            if (cinema) { UpdateLights(); KeepHandsHidden(); }
         }
 
-        // ------------------------------------------------------------------ subtitles and the head-locked UI
+        float nextHandCheck;
+        void KeepHandsHidden()
+        {
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (Time.time < nextHandCheck) return;
+            nextHandCheck = Time.time + 0.3f;
+            var d = FindFirstObjectByType<DemoMode>();
+            if (d == null) return;
+            if (d.ControllersHidden) d.SetControllersHidden(false);     // takes in controller parts that appeared since
+            d.SetControllersHidden(true);
+#endif
+        }
+
+        void ApplyDim()
+        {
+            if (dim == null) return;
+            dim.color = new Color(0.01f, 0.02f, 0.06f, dimAlpha);
+            dim.gameObject.SetActive(dimAlpha > 0.001f);
+        }
+
+        void LateUpdate()
+        {
+            // follow the camera if it changes (the canvas is attached to the main camera)
+            if (uiRoot == null || !uiRoot.activeSelf) return;
+            var canvas = uiRoot.GetComponent<Canvas>();
+            if (canvas.worldCamera != Camera.main) canvas.worldCamera = Camera.main;
+        }
+
+        // ------------------------------------------------------------------ cinematic mode: show only what the current beat is about
+        bool cinema;
+        readonly System.Collections.Generic.Dictionary<GameObject, Hidden> hidden = new System.Collections.Generic.Dictionary<GameObject, Hidden>();
+        class Hidden { public Renderer[] renderers; public bool[] rOn; public Canvas[] canvases; public bool[] cOn; }
+        readonly System.Collections.Generic.List<Canvas> hiddenOverlays = new System.Collections.Generic.List<Canvas>();
+        readonly System.Collections.Generic.Dictionary<Light, float> lightBase = new System.Collections.Generic.Dictionary<Light, float>();
+        float reflectBase, roomDim = 1f, roomGoal = 0.22f; Color ambientBase;
+        bool handsWereHidden;
+        Light spot; Vector3 spotTarget; bool spotOn;
+
+        /// <summary>Hide (or bring back) a part of the scene: its renderers and canvases are switched off and later restored to their previous state.</summary>
+        void Show(GameObject root, bool on)
+        {
+            if (root == null) return;
+            if (!on)
+            {
+                if (hidden.ContainsKey(root)) return;
+                var h = new Hidden { renderers = root.GetComponentsInChildren<Renderer>(false), canvases = root.GetComponentsInChildren<Canvas>(false) };
+                h.rOn = new bool[h.renderers.Length]; h.cOn = new bool[h.canvases.Length];
+                for (int i = 0; i < h.renderers.Length; i++) { h.rOn[i] = h.renderers[i].enabled; h.renderers[i].enabled = false; }
+                for (int i = 0; i < h.canvases.Length; i++) { h.cOn[i] = h.canvases[i].enabled; h.canvases[i].enabled = false; }
+                hidden[root] = h;
+            }
+            else
+            {
+                if (!hidden.TryGetValue(root, out var h)) return;
+                for (int i = 0; i < h.renderers.Length; i++) if (h.renderers[i] != null) h.renderers[i].enabled = h.rOn[i];
+                for (int i = 0; i < h.canvases.Length; i++) if (h.canvases[i] != null) h.canvases[i].enabled = h.cOn[i];
+                hidden.Remove(root);
+            }
+        }
+
+        void EnterCinema()
+        {
+            cinema = true;
+            Show(circuit.gameObject, false);
+            if (Board != null) Show(Board.gameObject, false);
+            if (partner.BubbleRoot != null) Show(partner.BubbleRoot, false);
+#if UNITY_EDITOR || UNITY_STANDALONE
+            var d = FindFirstObjectByType<DemoMode>();
+            if (d != null) { handsWereHidden = d.ControllersHidden; d.SetControllersHidden(true); }
+            // the Demo Mode hint and the simulator's own overlay are screen-space canvases: off while the story plays
+            hiddenOverlays.Clear();
+            foreach (var c in FindObjectsByType<Canvas>(FindObjectsInactive.Exclude))
+                if (c.renderMode == RenderMode.ScreenSpaceOverlay && c.enabled && c.gameObject != uiRoot) { c.enabled = false; hiddenOverlays.Add(c); }
+#endif
+            lightBase.Clear();
+            foreach (var l in FindObjectsByType<Light>(FindObjectsInactive.Exclude)) if (l != spot) lightBase[l] = l.intensity;
+            ambientBase = RenderSettings.ambientLight; reflectBase = RenderSettings.reflectionIntensity;
+            roomDim = 1f; roomGoal = 0.22f;
+            if (spot == null)
+            {
+                var go = new GameObject("Intro spotlight");
+                go.transform.SetParent(transform, false);
+                spot = go.AddComponent<Light>();
+                spot.type = LightType.Point; spot.range = 1.6f; spot.intensity = 0f; spot.color = new Color(1f, 0.97f, 0.92f); spot.shadows = LightShadows.None;
+            }
+            spot.enabled = true;
+        }
+
+        void ExitCinema()
+        {
+            cinema = false;
+            foreach (var kv in new System.Collections.Generic.List<GameObject>(hidden.Keys)) Show(kv, true);
+#if UNITY_EDITOR || UNITY_STANDALONE
+            var d = FindFirstObjectByType<DemoMode>();
+            if (d != null && !handsWereHidden) d.SetControllersHidden(false);
+            foreach (var c in hiddenOverlays) if (c != null) c.enabled = true;
+            hiddenOverlays.Clear();
+#endif
+            foreach (var kv in lightBase) if (kv.Key != null) kv.Key.intensity = kv.Value;
+            RenderSettings.ambientLight = ambientBase; RenderSettings.reflectionIntensity = reflectBase;
+            if (spot != null) { spot.intensity = 0f; spot.enabled = false; }
+        }
+
+        /// <summary>A soft light on whatever the beat is about (null = none).</summary>
+        void Focus(Vector3 target) { spotOn = true; spotTarget = target; }
+        void Focus(Transform t) { if (t != null) Focus(t.position); else spotOn = false; }
+
+        void UpdateLights()
+        {
+            float dimGoal = dimTarget > 0.01f ? 0.12f : roomGoal;
+            roomDim = Mathf.MoveTowards(roomDim, dimGoal, Time.deltaTime / 1.2f);
+            foreach (var kv in lightBase) if (kv.Key != null) kv.Key.intensity = kv.Value * roomDim;
+            RenderSettings.ambientLight = ambientBase * Mathf.Lerp(1f, 0.25f, (1f - roomDim) / 0.9f);
+            RenderSettings.reflectionIntensity = reflectBase * Mathf.Lerp(1f, 0.3f, (1f - roomDim) / 0.9f);
+            if (spot != null)
+            {
+                var cam = Camera.main;
+                Vector3 toCam = cam != null ? (cam.transform.position - spotTarget).normalized : Vector3.back;
+                Vector3 want = spotTarget + toCam * 0.55f + Vector3.up * 0.35f;
+                spot.transform.position = Vector3.Lerp(spot.transform.position, want, 1f - Mathf.Exp(-5f * Time.deltaTime));
+                spot.intensity = Mathf.MoveTowards(spot.intensity, spotOn ? 2.6f : 0f, Time.deltaTime * 4f);
+            }
+        }
+
+        // ------------------------------------------------------------------ subtitles, mission card and the head-locked UI
         void BuildUi()
         {
             var cam = Camera.main;
             if (uiRoot == null)
             {
-                uiRoot = new GameObject("Intro UI", typeof(RectTransform));
-                if (cam != null) uiRoot.transform.SetParent(cam.transform, false);
-                uiRoot.transform.localPosition = new Vector3(0f, 0f, UiDist);
-                uiRoot.transform.localRotation = Quaternion.identity;
-                var rt = BenchUi.World(uiRoot, UiW, UiH, 0.00066f);
-                topBar = BenchUi.Panel(rt, "Top bar", Color.black, 0f, 0f, UiW, 0f, false).rectTransform;
-                bottomBar = BenchUi.Panel(rt, "Bottom bar", Color.black, 0f, UiH, UiW, 0f, false).rectTransform;
-                subtitle = BenchUi.Text(rt, "Subtitle", "", 62f, Color.white, 120f, UiH - BarHeight + 10f, UiW - 240f, BarHeight - 20f,
-                                        TextAlignmentOptions.Center, FontStyles.Bold, true);
-                skipBtn = BenchUi.Button(rt, "Skip", "Skip (Space)", 36f, UiW - 380f, 40f, 340f, 84f, Skip);
-                BenchUi.SetColor(skipBtn, new Color(0.25f, 0.3f, 0.38f, 0.95f));
-                startPanel = new GameObject("Start", typeof(RectTransform));
-                startPanel.transform.SetParent(rt, false);
-                BenchUi.Place((RectTransform)startPanel.transform, 0f, 0f, UiW, UiH);
-                startBtn = BenchUi.Button((RectTransform)startPanel.transform, "Start", "Start", 90f, UiW / 2f - 330f, UiH / 2f - 60f, 660f, 190f, () => startPressed = true);
+                // A screen-space camera canvas: it is drawn on top of everything (controllers and chambers can never cover the subtitles) and
+                // always fills the picture, whatever the aspect ratio. The canvas is 1000 units high.
+                uiRoot = new GameObject("Intro UI", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+                var canvas = uiRoot.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = cam; canvas.planeDistance = 0.3f; canvas.sortingOrder = 100;
+                var scaler = uiRoot.GetComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1778f, 1000f);
+                scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight; scaler.matchWidthOrHeight = 1f;
+                uiRoot.AddComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>();
+                rootRt = (RectTransform)uiRoot.transform;
+                var rt = rootRt;
+                // full-screen dim (mission beat), drawn under the bars, band and card
+                dim = BenchUi.Panel(rt, "Dim", Color.black, 0f, 0f, 10f, 10f, false);
+                dimRt = dim.rectTransform; Stretch(dimRt, 0f, UiH, true);
+                dim.gameObject.SetActive(false);
+                // letterbox: 8 % of the height each, never covering content
+                topBar = BenchUi.Panel(rt, "Top bar", Color.black, 0f, 0f, 10f, 0f, false).rectTransform;
+                bottomBar = BenchUi.Panel(rt, "Bottom bar", Color.black, 0f, UiH, 10f, 0f, false).rectTransform;
+                // subtitle: one line on a solid dark band just above the lower bar, nothing is drawn over it
+                subBand = new GameObject("Subtitle band", typeof(RectTransform), typeof(Image));
+                subBand.transform.SetParent(rt, false);
+                subBand.GetComponent<Image>().color = new Color(0.04f, 0.07f, 0.16f, 0.97f); subBand.GetComponent<Image>().raycastTarget = false;
+                Stretch((RectTransform)subBand.transform, UiH - BarH - BandH, BandH, false);
+                subtitle = BenchUi.Text((RectTransform)subBand.transform, "Subtitle", "", 56f, Color.white, 0f, 0f, 10f, BandH, TextAlignmentOptions.Center, FontStyles.Normal, true);
+                BenchUi.ApplyFont(subtitle, true);
+                var srt = subtitle.rectTransform; srt.anchorMin = Vector2.zero; srt.anchorMax = Vector2.one; srt.offsetMin = new Vector2(120f, 10f); srt.offsetMax = new Vector2(-120f, -10f);
+                subtitle.textWrappingMode = TextWrappingModes.NoWrap; subtitle.enableAutoSizing = true; subtitle.fontSizeMax = 56f; subtitle.fontSizeMin = 34f;
+                subBand.SetActive(false);
+                // everything that is not a full-width bar lives in a 16:9 safe area, so nothing is cut off on a wider or narrower screen
+                var safeGo = new GameObject("Safe area", typeof(RectTransform), typeof(AspectRatioFitter));
+                safeGo.transform.SetParent(rt, false);
+                var safe = (RectTransform)safeGo.transform;
+                safe.anchorMin = Vector2.zero; safe.anchorMax = Vector2.one; safe.offsetMin = safe.offsetMax = Vector2.zero;
+                var fit = safeGo.GetComponent<AspectRatioFitter>(); fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent; fit.aspectRatio = 1778f / 1000f;
+                // skip button: small, top right, below the bar
+                skipBtn = BenchUi.Button(safe, "Skip", "Skip", 34f, 0f, BarH + 24f, 230f, 72f, Skip, BenchIcons.Lucide("skip-forward"));
+                BenchUi.SetColor(skipBtn, new Color(0.10f, 0.14f, 0.26f, 0.92f));
+                var skr = (RectTransform)skipBtn.transform; skr.anchorMin = skr.anchorMax = new Vector2(1f, 1f); skr.pivot = new Vector2(1f, 1f); skr.anchoredPosition = new Vector2(-40f, -(BarH + 24f));
+                // the one mission card, centred
+                startPanel = new GameObject("Mission card", typeof(RectTransform));
+                startPanel.transform.SetParent(safe, false);
+                var prt = (RectTransform)startPanel.transform;
+                prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0.5f, 0.5f); prt.sizeDelta = new Vector2(1100f, 560f); prt.anchoredPosition = Vector2.zero;
+                BenchUi.Card(prt, "Card", Color.white, 0f, 0f, 1100f, 560f, 24f);
+                BenchUi.Panel(prt, "Accent bar", BenchUi.ButtonBlue, 0f, 0f, 1100f, 14f, false);
+                BenchUi.Icon(prt, "Target", BenchIcons.Lucide("target"), 60f, 64f, 76f).color = BenchUi.ButtonBlue;
+                BenchUi.Text(prt, "Title", "Your mission", 52f, BenchUi.ButtonBlue, 156f, 70f, 880f, 70f, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
+                BenchUi.Text(prt, "Question", "Which group stores the fear memory?", 78f, BenchUi.Ink, 60f, 180f, 980f, 190f, TextAlignmentOptions.TopLeft, FontStyles.Bold, true);
+                startBtn = BenchUi.Button(prt, "Start", "Start", 44f, 60f, 400f, 300f, 96f, () => startPressed = true, BenchIcons.Lucide("play"));
+                BenchUi.Text(prt, "Key", "or press Space", 32f, BenchUi.InkMuted, 390f, 420f, 500f, 56f, TextAlignmentOptions.MidlineLeft);
                 startPanel.SetActive(false);
             }
             uiRoot.SetActive(true);
             subtitle.text = "";
+            dimAlpha = dimTarget = 0f; ApplyDim();
             SetBars(0f);
         }
 
+        // anchors a panel across the full width at a given y (top-left origin) and height
+        static void Stretch(RectTransform rt, float y, float h, bool full)
+        {
+            rt.anchorMin = new Vector2(0f, 1f); rt.anchorMax = new Vector2(1f, 1f); rt.pivot = new Vector2(0.5f, 1f);
+            rt.offsetMin = new Vector2(0f, -(y + h)); rt.offsetMax = new Vector2(0f, -y);
+            if (full) { rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero; }
+        }
+
         void ShowStart(bool on) { if (startPanel != null) startPanel.SetActive(on); }
+
+        void SetSubtitleShown(bool on) { if (subBand != null) subBand.SetActive(on); }
 
         void SetBars(float k)
         {
             bars = k;
             if (topBar == null) return;
-            BenchUi.Place(topBar, 0f, 0f, UiW, BarHeight * k);
-            BenchUi.Place(bottomBar, 0f, UiH - BarHeight * k, UiW, BarHeight * k);
+            Stretch(topBar, 0f, BarH * k, false);
+            Stretch(bottomBar, UiH - BarH * k, BarH * k, false);
             if (skipBtn != null) skipBtn.gameObject.SetActive(k > 0.9f);
         }
 
@@ -292,13 +478,14 @@ namespace LightSwitch
             float from = bars, to = show ? 1f : 0f;
             for (float t = 0f; t < 0.9f; t += Time.deltaTime) { SetBars(Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / 0.9f))); yield return null; }
             SetBars(to);
+            if (!show) SetSubtitleShown(false);
         }
 
         /// <summary>One subtitle line. If a recorded voice clip exists for it, the line lasts as long as the clip.</summary>
-        IEnumerator Line(string text, float seconds, bool alsoInBubble = false)
+        IEnumerator Line(string text, float seconds)
         {
-            subtitle.text = text;
-            if (alsoInBubble) partner.Speak(text);
+            SetSubtitleShown(true);
+            FitSubtitle(text);
             AudioClip v = Voice != null && lineIndex < Voice.Length ? Voice[lineIndex] : null;
             lineIndex++;
             if (v != null) { AudioSource.PlayClipAtPoint(v, partner.transform.position, 1f); seconds = Mathf.Max(seconds, v.length + 0.3f); }
@@ -307,6 +494,15 @@ namespace LightSwitch
             for (float t = 0f; t < 0.4f; t += Time.deltaTime) { subtitle.color = new Color(1f, 1f, 1f, t / 0.4f); yield return null; }
             subtitle.color = Color.white;
             yield return new WaitForSeconds(Mathf.Max(0f, seconds - 0.4f));
+        }
+
+        // one line, as large as possible: the size shrinks (down to 30) when the line would be wider than the picture
+        void FitSubtitle(string text)
+        {
+            subtitle.enableAutoSizing = false; subtitle.fontSize = 56f; subtitle.text = text;
+            float avail = Mathf.Max(800f, UiH * (Camera.main != null ? Camera.main.aspect : 1.78f) - 260f);
+            float w = subtitle.GetPreferredValues(text, 100000f, 200f).x;
+            if (w > avail) subtitle.fontSize = Mathf.Max(30f, 56f * avail / w);
         }
 
         IEnumerator Wait(float s) { yield return new WaitForSeconds(s); }

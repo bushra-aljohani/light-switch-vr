@@ -29,6 +29,9 @@ namespace LightSwitch
         public static AudioClip Chime => sharedChime != null ? sharedChime : (sharedChime = MakeChime());
         /// <summary>Moves the orb away from its place (the intro flies it in).</summary>
         public Vector3 OrbOffset;
+        /// <summary>The speech bubble with the question buttons (the intro hides it so only the current beat shows).</summary>
+        public GameObject BubbleRoot { get; private set; }
+        public GameObject OrbRoot { get; private set; }
         public void Speak(string text) { if (said != null) Say(text); }
         float glow, nextBlink = 2f, blink;
         static readonly int BaseId = Shader.PropertyToID("_BaseColor");
@@ -45,7 +48,7 @@ namespace LightSwitch
             var orbRoot = new GameObject("Orb"); orbRoot.transform.SetParent(transform, false);
             orbRoot.transform.localPosition = new Vector3(0f, 0.40f, 0f);
             orbRoot.AddComponent<BenchBillboard>();
-            orb = orbRoot.transform;
+            orb = orbRoot.transform; OrbRoot = orbRoot;
             var body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Destroy(body.GetComponent<Collider>());
             body.name = "Body"; body.transform.SetParent(orb, false); body.transform.localScale = Vector3.one * 0.17f;
@@ -58,13 +61,14 @@ namespace LightSwitch
 
             // the speech bubble
             var bubbleGo = new GameObject("Bubble", typeof(RectTransform));
+            BubbleRoot = bubbleGo;
             bubbleGo.transform.SetParent(transform, false);
             bubbleGo.transform.localPosition = new Vector3(0f, 0.22f - 0.5f * BH * 0.0013f, 0f);     // top of the bubble 0.22 m under the orb's centre line
             var root = BenchUi.World(bubbleGo, BW, BH, 0.0013f);
-            BenchUi.Panel(root, "Outline", new Color(0.5f, 0.82f, 0.98f), 0f, 0f, BW, 262f);
-            BenchUi.Panel(root, "Paper", Color.white, 5f, 5f, BW - 10f, 252f);
-            title = BenchUi.Text(root, "Title", lab.Partner.Name, 26f, BenchUi.InkMuted, 28f, 12f, BW - 56f, 34f, TextAlignmentOptions.TopLeft, FontStyles.Italic);
-            said = BenchUi.Text(root, "Said", "", 38f, BenchUi.Ink, 28f, 46f, BW - 56f, 200f, TextAlignmentOptions.TopLeft, FontStyles.Normal, true);
+            BenchUi.Card(root, "Paper", Color.white, 0f, 0f, BW, 262f);
+            BenchUi.Panel(root, "Accent", BenchUi.ButtonBlue, 0f, 24f, 8f, 214f, false);
+            title = BenchUi.Text(root, "Title", lab.Partner.Name, 26f, BenchUi.ButtonBlue, 28f, 12f, BW - 56f, 34f, TextAlignmentOptions.TopLeft, FontStyles.Bold);
+            said = BenchUi.Text(root, "Said", "", 34f, BenchUi.Ink, 28f, 46f, BW - 56f, 200f, TextAlignmentOptions.TopLeft, FontStyles.Normal, true);
             for (int i = 0; i < 3; i++)
             {
                 int k = i;

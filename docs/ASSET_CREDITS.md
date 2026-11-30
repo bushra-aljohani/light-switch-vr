@@ -76,3 +76,12 @@ The circuit, the tone and the amber silencing light are a simplified teaching mo
 | Kenney Furniture Kit, Poly Haven, the rat pack | **Not used** | | |
 
 - **Clarity pass (2026-11-30):** no new third-party assets. New own work: `BenchIntro.cs` (the story, with a procedural music pad generated at run time and the existing procedural chime and tone), `BenchRoles.cs`, `BenchViewLock.cs`, the ear icon (drawn from code).
+
+
+## Design assets for the bench UI (2026-11-30)
+| Asset | Used in | Source | Author | Licence |
+|---|---|---|---|---|
+| Inter Regular, SemiBold, Bold (`Assets/ThirdParty/Inter/*.ttf`, licence file `LICENSE.txt` next to them) and the TextMeshPro SDF font assets made from them (`Assets/_Project/Resources/BenchStyle/`) | All bench UI text | https://github.com/rsms/inter (release v4.1) | The Inter Project Authors | SIL Open Font License 1.1 |
+| Lucide icons: ear, snowflake, eye, minus, chevrons-right, play, skip-forward, rotate-ccw, check, x, chevron-left, chevron-right, brain, target, flask-conical, message-circle, arrow-left, arrow-right, footprints, sparkles, zap, bell-ring, file-text, pencil (`Assets/ThirdParty/Lucide/svg` as downloaded, `Resources/Lucide/*.png` white PNGs drawn from the SVG files with a headless browser; licence file `LICENSE.txt` and `SOURCE.txt` next to them) | Board, mice, intro, buttons, circuit labels | https://github.com/lucide-icons/lucide | Lucide Icons and Contributors (some icons derived from Feather, Cole Bemis) | ISC (Feather-derived icons: MIT) |
+- Only font and image files were taken. No third-party scripts, editor extensions, installers or packages. The XR Interaction Toolkit sample packages, Kenney, Quaternius, Poly Haven and Kenney Audio were **not used** in this step.
+- `Editor/BenchStyleSetup.cs` (own work) turns the TTF files into SDF font assets and sets the icon import settings.

@@ -1,0 +1,1 @@
+Source: https://github.com/lucide-icons/lucide (icons/*.svg), author: Lucide Icons and Contributors (some derived from Feather, Cole Bemis, MIT), licence: ISC (+MIT for Feather icons), see LICENSE.txt. Only SVG files; rasterised to PNG here.

@@ -125,3 +125,8 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 - **Claude Code:** the story intro, case files, flow layout, claim target and keys, the click fixes, the wand holder and hold pose, the chamber, card and board changes, the view lock, tests, screenshots and docs.
 - **Bushra:** the hand test and the list of problems, the beats and wording of the story, the role names and jobs, and the decisions (skippable, no voice yet, no flashing).
 - **Not verified by Claude Code:** real mouse clicks on the board and partner buttons, the view lock, how the story feels and reads (T-149, T-150, T-155, T-156).
+
+## Lab bench: clean intro and professional design (2026-11-30)
+- **Claude Code:** the cinematic intro mode (hiding and dimming, subtitle band, 8 % bars, screen-space canvas, mission card), the design system (Inter font assets, Lucide icon import and tinting, cards with shadows, buttons with icons), the restyle of the board, partner bubble, claim screens and role cards, the visual QA screenshots and their review, the tests and the docs.
+- **Bushra:** the hand test and the list of problems, the design direction (one font, one icon set, one palette), the allowed asset sources and safety rules, the new visual QA rule.
+- **Not verified by Claude Code:** how the intro feels in the simulator window (timing, music level), real mouse clicks on the Skip and Start buttons (Space also works), the look in a headset, fingertip poke, Quest performance.

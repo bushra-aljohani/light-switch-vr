@@ -205,6 +205,7 @@ namespace LightSwitch.EditorTools
             board.transform.localPosition = new Vector3(-1.15f, 2.10f, 2.06f);   // (localPosition: a RectTransform ignores position set before its size exists)
             board.transform.localScale = Vector3.one;
             var boardC = board.AddComponent<BenchBoard>();
+            boardC.SetPose(new Vector3(-1.15f, 2.10f, 2.06f));
             board.transform.localScale = Vector3.one;
 
             var partnerGo = new GameObject("Lab Partner");
@@ -487,8 +488,8 @@ namespace LightSwitch.EditorTools
             Bool(circuit, "simpleNodes", true); Bool(circuit, "showOutputs", false); Bool(circuit, "benchLayout", true); Float(circuit, "blueGlowScale", 1.15f);
 
             // flow: the tone comes in on the left (an ear), the freezing goes out on the right (a snowflake). Layout only: the same graph as kg.json.
-            AddFlowIcon(board, BenchIcons.Ear, new Vector3(-2.95f, 0.40f, 0f), "tone in");
-            AddFlowIcon(board, BenchIcons.Freeze, new Vector3(1.75f, 0.40f, 0f), "freezing out");
+            AddFlowIcon(board, BenchIcons.Lucide("ear"), new Vector3(-2.95f, 0.40f, 0f), "tone in");
+            AddFlowIcon(board, BenchIcons.Lucide("snowflake"), new Vector3(1.75f, 0.40f, 0f), "freezing out");
             Prim(PrimitiveType.Cube, "Flow in", board, new Vector3(-2.55f, 0.40f, 0.02f), new Vector3(0.36f, 0.03f, 0.03f), edgeMat);
             Prim(PrimitiveType.Cube, "Flow out", board, new Vector3(1.38f, 0.40f, 0.02f), new Vector3(0.36f, 0.03f, 0.03f), edgeMat);
             return board;
@@ -497,13 +498,13 @@ namespace LightSwitch.EditorTools
         static void AddFlowIcon(Transform parent, Sprite sprite, Vector3 localPos, string label)
         {
             var go = new GameObject("Flow icon " + label);
-            go.transform.SetParent(parent, false); go.transform.localPosition = localPos; go.transform.localScale = Vector3.one * 0.85f;
-            go.AddComponent<SpriteRenderer>().sprite = sprite;
+            go.transform.SetParent(parent, false); go.transform.localPosition = localPos; go.transform.localScale = Vector3.one * 0.38f;
+            var fsr = go.AddComponent<SpriteRenderer>(); fsr.sprite = sprite; fsr.color = label == "tone in" ? new Color(0.30f, 0.38f, 0.50f) : BenchIcons.FreezeBlue;
             var t = new GameObject("Flow label " + label);
-            t.transform.SetParent(parent, false); t.transform.localPosition = localPos + new Vector3(0f, -0.62f, 0f);
+            t.transform.SetParent(parent, false); t.transform.localPosition = localPos + new Vector3(0f, -0.42f, 0f);
             var tm = t.AddComponent<TextMeshPro>();
             tm.text = label; tm.fontSize = 2.4f; tm.alignment = TextAlignmentOptions.Center; tm.fontStyle = FontStyles.Bold;
-            tm.color = new Color(0.3f, 0.36f, 0.45f); tm.rectTransform.sizeDelta = new Vector2(1.6f, 0.4f);
+            tm.color = new Color(0.06f, 0.10f, 0.21f); tm.rectTransform.sizeDelta = new Vector2(1.6f, 0.4f);
         }
 
         static Material CopyOrganic(string name, string source, System.Action<Material> tweak)

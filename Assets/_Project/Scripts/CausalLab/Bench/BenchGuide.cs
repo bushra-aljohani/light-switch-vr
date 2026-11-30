@@ -42,9 +42,12 @@ namespace LightSwitch
             arrow = a.transform;
             var halo = new GameObject("Halo"); halo.transform.SetParent(arrow, false);
             halo.transform.localScale = Vector3.one * 1.35f; halo.transform.localPosition = new Vector3(0f, 0f, 0.002f);
-            arrowHalo = halo.AddComponent<SpriteRenderer>(); arrowHalo.sprite = BenchIcons.Disc; arrowHalo.color = new Color(1f, 0.88f, 0.3f, 0.2f);
+            arrowHalo = halo.AddComponent<SpriteRenderer>(); arrowHalo.sprite = BenchIcons.Disc; arrowHalo.color = new Color(0.8f, 0.9f, 1f, 0.22f);
+            var outline = new GameObject("Outline"); outline.transform.SetParent(arrow, false);
+            outline.transform.localScale = Vector3.one * 1.28f; outline.transform.localPosition = new Vector3(0f, -0.02f, 0.001f);
+            var osr = outline.AddComponent<SpriteRenderer>(); osr.sprite = BenchIcons.DownArrow; osr.color = BenchUi.Ink; osr.sortingOrder = -1;     // a navy edge keeps the white arrow readable on the light bench
             var body = new GameObject("Sprite"); body.transform.SetParent(arrow, false);
-            arrowSprite = body.AddComponent<SpriteRenderer>(); arrowSprite.sprite = BenchIcons.DownArrow; arrowSprite.color = new Color(1f, 0.86f, 0.12f);
+            arrowSprite = body.AddComponent<SpriteRenderer>(); arrowSprite.sprite = BenchIcons.DownArrow; arrowSprite.color = new Color(0.97f, 0.99f, 1f);
             arrow.localScale = Vector3.one * 0.085f;
 
             lineRoot = new GameObject("Guide line", typeof(RectTransform));
@@ -80,7 +83,7 @@ namespace LightSwitch
             smooth = Vector3.Lerp(smooth, Target.position, Time.deltaTime * 8f);
             arrow.position = smooth + Vector3.up * (0.07f + Mathf.Abs(Mathf.Sin(Time.time * 3.2f)) * 0.03f);
             float glow = 0.85f + 0.15f * Mathf.Sin(Time.time * 5f);
-            arrowSprite.color = new Color(1f, 0.86f * glow, 0.12f);
+            arrowSprite.color = new Color(0.9f + 0.1f * glow, 0.95f + 0.04f * glow, 1f);
         }
 
         /// <summary>The next tool and the line to show. Stage A: card, dial, chamber, wand. Stage B: chamber, bell, dial, card, wand.</summary>

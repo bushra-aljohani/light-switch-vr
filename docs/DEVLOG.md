@@ -477,3 +477,22 @@ Bushra's hand test: the tools felt good, but the task was unclear (what are the 
 
 ## 2026-11-30 - D-085 decided
 Kept the flow layout; added the fixed line "The wiring gives you a guess. Only an experiment can prove it." to the first test (partner) and to intro beat 4. Compile check only; not played by me (hand test: Bushra).
+
+## 2026-11-30 - Clean cinematic intro and one design system for the bench (after the second hand test)
+Bushra's hand test: the intro idea is good but messy (everything visible at once, overlaps), and the look should be professional.
+
+**Part A, intro:** `BenchIntro.cs` rewritten as a cinematic mode. Hides: the simulated hands and rays, the Demo Mode hint and the simulator overlay, the board, the partner bubble with its question buttons, the circuit (shown only in its beat), the partner orb (only in beat 1). The room lights go down (flat ambient colour and the directional light scaled, a soft point light on the beat's subject). Subtitles: one line on a solid dark band above the lower bar, the size shrinks to fit, the Demo Mode hint can never cover it (it is off). Bars: 8 % of the screen height. Last beat: the scene dims and ONE centred card ("Your mission", "Which group stores the fear memory?", Start, "or press Space"). After Start or Skip everything comes back. Beat 3 was split into two short lines; the role-card beat clears the old subtitle while the cards fly in.
+
+**Part B, design:** Inter (OFL) and Lucide (ISC) downloaded after reading both licences, kept in `Assets/ThirdParty/` with the licence files; `BenchStyleSetup` makes three SDF font assets and sets the icon import. `BenchUi` got the palette, cards with soft shadows, buttons with icons and the Inter weights; the board, partner bubble, claim screens, role cards, mission card, subtitles and the hologram labels use them. The guide arrow was amber and is now white with a navy edge (amber is only for silencing); claim feedback is navy; the success title is the accent blue. See D-089, D-090.
+
+**Part C, visual QA** (screenshots of every intro beat, the mission card, the lab after Start, a test result, each claim screen, the wrong-claim feedback and the success screen, looked at one by one). Found and fixed:
+- The intro canvas hid itself (my own overlay switch-off caught it): screen-space overlay canvases only.
+- Subtitles were covered by the controllers and the chamber frames (world-space canvas nearer than the scene): the intro UI is now a screen-space camera canvas, always on top, any aspect ratio, with a 16:9 safe area (the Skip button was cut off on a wider picture).
+- The long subtitle lines ran off the picture: one line, shrink to fit, long lines split.
+- A dark plate behind the circuit overlapped the board and the partner buttons in the wide view: removed.
+- The flow icons touched the partner's question buttons: made smaller. The "tone in" label touched the ear icon: moved.
+- Controller models appeared after the story started and stayed visible: hands are hidden again every 0.3 s while the story plays.
+- Dimming had no effect (flat ambient colour, not the intensity): fixed.
+- **The board was missing after the story: D-091 (saved scene put it at 0,0).**
+
+**Not changed / open:** held wand, beam and chamber screenshots (`pres_bench_beam`, `pres_bench_chambers`, `pres_bench_wand_held`) are from before the design change and were not retaken.

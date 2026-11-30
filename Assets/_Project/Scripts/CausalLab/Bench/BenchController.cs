@@ -34,6 +34,7 @@ namespace LightSwitch
             var gaze = FindFirstObjectByType<UnityEngine.XR.Interaction.Toolkit.Interactors.XRGazeInteractor>();
             if (gaze != null) gaze.hoverToSelect = false;
             intro.Build(lab, partner, guide, monitor, circuit, bell, palette);
+            intro.Board = board;
             board.ReplayRequested += intro.Play;
             HoldPoseForDesktop();
 
@@ -54,7 +55,23 @@ namespace LightSwitch
                 if (node != null && node.GetComponent<BenchHalo>() == null) node.gameObject.AddComponent<BenchHalo>();
             }
             Sync();
+            StartCoroutine(FontPass());
             if (intro.AutoStart) intro.Play();          // the story, once, at the start
+        }
+
+        // One font for all text (Inter): everything that still uses the default font (3D labels, the Demo Mode hint) is switched once the scene is up.
+        System.Collections.IEnumerator FontPass()
+        {
+            yield return null;
+            ApplyInter();
+            yield return new WaitForSeconds(1f);
+            ApplyInter();
+        }
+
+        static void ApplyInter()
+        {
+            foreach (var t in FindObjectsByType<TMPro.TMP_Text>(FindObjectsInactive.Include))
+                if (t.font != null && t.font.name.StartsWith("Liberation")) BenchUi.ApplyFont(t);
         }
 
         // On the desktop (simulator) the held wand sits lower right in the view, angled towards the middle, so it never covers the chambers.
