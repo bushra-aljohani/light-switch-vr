@@ -65,3 +65,17 @@ Working folder: `C:\Users\Bushr\CS732_Final` only. Another agent is working on L
 | - | Hand test of: card into the slot with a real mouse, wand firing, typing a question, classic panel, partner flying in front, F keys / 6 7 8 | Bushra |
 | - | Priority 4 not done: room props from CC0 sources (shelf, plant, poster, sink) and a tighter 60 degree layout | Claude Code (after approval) |
 | - | VR keyboard and everything else only a headset can show | Bushra after Dec 6 |
+
+## Handoff (2026-12-01, tag `handoff-claude`)
+**Done:** bench scene complete and walked end to end with simulated input (intro, card into slot, wand, control, Stage B, bell, amber, classic panel, claim, Success, typed question offline); collisions; generous slot; captions fixed; partner flies in front; hover and hands; wand holder; VR keyboard sample imported and wired; RuleCheck 21/21; autoplay Success; old scene unchanged.
+**Open:**
+- Bushra's hand test (real mouse, dial sweep, wand, F keys / 6 7 8 on the laptop, partner in front, classic panel).
+- Sound and haptic when a card snaps into the slot (coded, not heard / felt).
+- Typing a question with the AI key (OpenRouter free text not run; set `OPENROUTER_API_KEY`, restart Unity).
+- Priority 4: CC0 room props (shelf, plant, poster, sink), tighter 60 degree layout (not started, not approved).
+- Quest build and fps (draw calls 122 in the Editor wide view, goal 120), headset test of the VR keyboard, hands and hold pose.
+- Tag `pre-travel` (only when Bushra says so).
+
+**How to run the tools**
+- Test menus: `Tools > Light Switch > Check Diagnosis Rules`, `Bench Self Test` (Play mode in CausalLabBench), `Run AI Tests`, `Build > Build Lab Bench` (rebuilds the scene).
+- `BenchSimDriver` (Editor only): in Play mode, `LightSwitch.BenchSimDriver.Ensure()` creates it. Keys: `d.Press(Key.X)`, typing: `d.TypeChars("text")`. Mouse for the simulator: `d.UseManualMouse()`, then `d.MouseMove(screenPos)`, `d.MouseButton(true/false)`; wand trigger: `d.UseManualTrigger()`, `d.TriggerHand(true/false)`. `d.ScreenOf(worldPoint)` gives a screen position. Start coroutines with `d.StartCoroutine(...)`. Aim at the centre of a UI button, not its transform position (that is its top left corner). Wait for `CausalLabController.Busy == false` between tests. Used through `unity ... script eval`; never call lab methods in tests.
