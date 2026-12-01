@@ -38,7 +38,7 @@ namespace LightSwitch
         bool roleWasChosenBefore;
 
         /// <summary>The learner asked to see the story again.</summary>
-        public event Action ReplayRequested;
+        public event Action ReplayRequested, ClassicRequested;
         /// <summary>Where the guide arrow points for "open Stage B" and "make a claim".</summary>
         public Transform StageBAnchor { get; private set; }
         public Transform ClaimAnchor { get; private set; }
@@ -88,10 +88,12 @@ namespace LightSwitch
                 rowIcon[i] = BenchUi.Icon(evidence, "Icon " + i, BenchIcons.Dash, 690f, y + 2f, 50f);
                 rowIcon[i].enabled = false;
             }
-            stageBBtn = BenchUi.Button(evidence, "Stage B", "Open Stage B", 30f, 36f, 642f, 226f, 84f, () => lab.EnterStageB(), BenchIcons.Lucide("flask-conical"));
-            claimBtn = BenchUi.Button(evidence, "Claim", "Make a claim", 30f, 276f, 642f, 226f, 84f, OpenClaimForLastTested, BenchIcons.Lucide("pencil"));
-            replayBtn = BenchUi.Button(evidence, "Replay", "Replay intro", 30f, 516f, 642f, 240f, 84f, () => ReplayRequested?.Invoke(), BenchIcons.Lucide("rotate-ccw"));
+            stageBBtn = BenchUi.Button(evidence, "Stage B", "Stage B", 28f, 36f, 642f, 150f, 84f, () => lab.EnterStageB(), BenchIcons.Lucide("flask-conical"));
+            claimBtn = BenchUi.Button(evidence, "Claim", "Make a claim", 28f, 196f, 642f, 224f, 84f, OpenClaimForLastTested, BenchIcons.Lucide("pencil"));
+            replayBtn = BenchUi.Button(evidence, "Replay", "Replay", 28f, 430f, 642f, 150f, 84f, () => ReplayRequested?.Invoke(), BenchIcons.Lucide("rotate-ccw"));
             BenchUi.SetColor(replayBtn, new Color(0.36f, 0.43f, 0.54f));
+            var classicBtn = BenchUi.Button(evidence, "Classic", "Panel", 28f, 590f, 642f, 150f, 84f, () => ClassicRequested?.Invoke(), BenchIcons.Lucide("sparkles"));
+            BenchUi.SetColor(classicBtn, new Color(0.36f, 0.43f, 0.54f));
             StageBAnchor = Anchor("Stage B anchor", stageBBtn.transform);
             ClaimAnchor = Anchor("Claim anchor", claimBtn.transform);
 

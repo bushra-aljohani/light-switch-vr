@@ -16,6 +16,8 @@ namespace LightSwitch
     {
         CausalLabController benchLab;
         BenchBoard board;
+        BenchPartner partnerRef;
+        BenchClassicPanel classic;
         BenchIntro intro;
         static readonly Key[] NumberKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5 };
 
@@ -25,13 +27,14 @@ namespace LightSwitch
             benchLab = FindFirstObjectByType<CausalLabController>();
             board = FindFirstObjectByType<BenchBoard>();
             intro = FindFirstObjectByType<BenchIntro>();
+            partnerRef = FindFirstObjectByType<BenchPartner>();
             if (!UnityEngine.XR.XRSettings.isDeviceActive) SetView(0, true);
         }
 
         // index 1 is where the autoplay starts, 2 = claim form, 3 = partner, 4 = results (the classic autoplay uses these numbers)
         protected override CamView[] Views => new[]
         {
-            new CamView("Wide", 0f, 6f, 78f),
+            new CamView("Wide", 0f, 12f, 86f),
             new CamView("Bench", 0f, 10f, 66f),
             new CamView("Board", -22f, -12f, 50f),
             new CamView("Partner", 24f, -8f, 50f),
@@ -42,8 +45,12 @@ namespace LightSwitch
         };
 
         protected override bool F2Resets => true;
+        protected override bool KeysBlocked => partnerRef != null && partnerRef.Typing;
+        // F1, F2, F3 also on 6, 7, 8 (laptops where the F row needs the Fn key; the simulator does not use these digits)
+        protected override bool AltKey(Keyboard kb, int n) => (n == 1 && kb.digit6Key.wasPressedThisFrame) || (n == 2 && kb.digit7Key.wasPressedThisFrame) || (n == 3 && kb.digit8Key.wasPressedThisFrame);
+        public void SetClassic(BenchClassicPanel panel) { classic = panel; }
         protected override void ToggleHands() { var c = FindFirstObjectByType<BenchController>(); if (c != null) c.ModelsVisible = !c.ModelsVisible; else base.ToggleHands(); }
-        protected override string HintSuffix => "   F1 hide hint   F2 reset view   F3 show / hide controller models";
+        protected override string HintSuffix => "   F1 or 6 hint   F2 or 7 reset view   F3 or 8 hand models";
 
         protected override string HintText
         {
@@ -51,7 +58,7 @@ namespace LightSwitch
             {
                 if (intro != null && intro.Playing) return "STORY   Space = skip (or Start at the end)";
                 if (benchLab != null && benchLab.ClaimIsOpen) return "CLAIM   1-5 pick an answer   Enter next / submit   Backspace back   (the number keys do not change the group)";
-                return "BENCH   1-4 group   J/K card   F fire   M chamber   B/N/L light   O bell   G stage B   U wand   ENTER claim   T question   I story   F4 restart   P autoplay";
+                return "BENCH   1-4 group   J/K card   F fire   M chamber   B/N/L light   O bell   G stage B   U wand   ENTER claim   5 classic buttons   . type a question   T question   I story   F4 restart   P autoplay";
             }
         }
 
@@ -71,6 +78,8 @@ namespace LightSwitch
                 if (kb.f4Key.wasPressedThisFrame) benchLab.Restart();
                 return;
             }
+            if (kb.digit5Key.wasPressedThisFrame && classic != null) { classic.Toggle(); return; }
+            if (kb.periodKey.wasPressedThisFrame && partnerRef != null) { partnerRef.BeginTyping(); return; }
             if (kb.enterKey.wasPressedThisFrame) { board.OpenClaimForLastTested(); return; }       // the claim is about the group tested last
             if (kb.iKey.wasPressedThisFrame) { intro.Play(); return; }
             base.OnKey(kb);
@@ -87,6 +96,6 @@ namespace LightSwitch
 #else
 namespace LightSwitch
 {
-    public class BenchDemoMode : CausalLabDemoMode { }
+    public class BenchDemoMode : CausalLabDemoMode { public void SetClassic(BenchClassicPanel panel) { } }
 }
 #endif

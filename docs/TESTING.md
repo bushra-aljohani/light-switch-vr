@@ -322,3 +322,22 @@ The start screen screenshot is `docs/screenshots/pres_lab_start.png`.
 | T-176 | Case files readable | no tiny legend | legend removed; larger tiles | Pass (screenshot) |
 | T-177 | Draw calls, wide view | under 120 with no visible change | before 156, after about 115 to 117 (Editor `UnityStats`; may include the Scene view); triangles about 20k. Quest not measured | Pass (PC Editor) |
 | T-178 | Rules, old scene, autoplay | RuleCheck 21 of 21; old scene unchanged and working; bench autoplay reaches Success | RuleCheck 21 pass 0 fail; Bench Self Test 25 of 26 (the known bell harness failure); bench autoplay Success (4 tests, 1 correct); old `CausalLab` autoplay Success; the old scene file was re-serialized by opening it and restored with `git checkout` (no diff) | Pass |
+
+## Hand test 3 follow-up: walk-through with simulated input (2026-12-01, Editor on PC, Claude Code)
+All steps below were done through `BenchSimDriver` (keyboard events, simulated mouse for the XR Interaction Simulator, manual trigger for the wand): no lab method was called.
+| ID | What | Result |
+|---|---|---|
+| T-179 | Full path: intro skipped with Space, card "Freeze" carried with the mouse ray into the slot and released (slot took it), wand grabbed and fired at group C (test 1), control chamber clicked, "No freeze" card, wand (test 2), "Stage B" button clicked, bell clicked (tone on), dial swept to amber, learned chamber, card, wand (test 3), classic panel: Off, Freeze, Fire (tone alone), claim button, option 3 "Both", control needed, "Holds the memory", Submit -> "Correct" | Pass (screenshots `sim_*`). Dial: a single click on the amber marker gives the middle position; a sweep onto the amber side works (real-mouse feel: **hand test OPEN**) |
+| T-180 | Card held low: it must stay above the table | held card y 0.967 (was 0.85 inside the bench) | Pass |
+| T-181 | Hand cannot go under the bench / through walls | right hand moved down (Q) stops at the floor; moved forward (W) at floor level was pushed back / up; moved back from behind the bench it rode up over the top, never inside | Pass (script keys) |
+| T-182 | Slot generous | card released 0.22 m from the socket was taken; self test: released 0.17 m away, taken | Pass. Sound and haptic not heard / felt (**OPEN**) |
+| T-183 | F1-F3 and 6-8 | simulated F3 hides the hand models, 8 shows them again; key 5 toggles classic panel by button; F1/F2 same code path | Pass with simulated keys. **Bushra's laptop: OPEN (Fn row?)** |
+| T-184 | Captions | all five captions and "SELECTED" fully visible in the whole-bench shot | Pass (screenshot) |
+| T-185 | Partner in front | after a test and after a typed question the orb and bubble were in front of the camera; "Got it" button hidden at the wall | Pass: in front after a test; "Got it" (simulated mouse click) sends it back; Escape sends it back; choosing another tool (the control chamber) sends it back. A first version dismissed itself at once because the cards going home counted as a new action (fixed). While in front the bubble covers part of the circuit (by design, temporary) |
+| T-186 | Type a question | `.` opens the box, typed "why did it stop freezing", Enter: answer in the bubble (offline: "I can't answer that from the lab facts."), head pose unchanged | Pass offline. **OpenRouter free text with a key: not run** (no key in this session). VR keyboard: **OPEN (headset)** |
+| T-187 | Classic panel | opened with the board button; Off, Freeze, Fire pressed by the simulated mouse worked | Pass |
+| T-188 | RuleCheck | 21 pass, 0 fail | Pass |
+| T-189 | Bench Self Test | 25 of 26 (known: second bell press) | Pass as before |
+| T-190 | Autoplay | bench autoplay reaches Success (4 tests, 1 correct) after the wand fix; old `CausalLab` autoplay Success (4 tests, 1 correct); old scene file unchanged (checked out after opening) | Pass |
+| T-191 | Draw calls, wide view (Editor `UnityStats`) | 122 draw calls, 18.4k triangles (target was under 120; it was about 116 before this pass: the see-through hand models and the classic panel canvases added a few). Quest not measured | **2 over the target** |
+| T-192 | Intro after the changes | hands and rays hidden in the story, the wand and its stand hidden in the story except the "Aim and fire" beat (wide view), everything back after Skip | Pass (screenshots `pres_bench_intro_*`) |

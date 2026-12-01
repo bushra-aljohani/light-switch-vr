@@ -65,7 +65,7 @@ namespace LightSwitch
             if (grab == null) return;
             if (grab.isSelected) { freeSince = -1f; return; }
             if (freeSince < 0f) freeSince = Time.time;
-            if (Time.time - freeSince < 1.5f) return;
+            if (Time.time - freeSince < 0.8f) return;
             if ((transform.position - restPosition).sqrMagnitude < 0.0004f) return;
             var rb = GetComponent<Rigidbody>();
             if (rb != null && !rb.isKinematic) { rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }

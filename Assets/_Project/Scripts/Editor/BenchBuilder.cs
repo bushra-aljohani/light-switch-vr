@@ -157,17 +157,17 @@ namespace LightSwitch.EditorTools
             BuildSlotAndCards(root, new Vector3(-0.15f, TopY, ItemZ), out var slot);
             var learned = BuildChamber(root, new Vector3(0.12f, TopY, ItemZ), false);
             var control = BuildChamber(root, new Vector3(0.46f, TopY, ItemZ), true);
-            Caption("Light dial", root, new Vector3(-0.66f, TopY + 0.004f, 0.355f));
-            Caption("Tone bell", root, new Vector3(-0.40f, TopY + 0.004f, 0.355f));
-            Caption("Prediction", root, new Vector3(-0.15f, TopY + 0.004f, 0.355f));
-            Caption("Learned", root, new Vector3(0.12f, TopY + 0.004f, 0.355f));
-            Caption("Control", root, new Vector3(0.46f, TopY + 0.004f, 0.355f));
+            Caption("Light dial", root, new Vector3(-0.66f, TopY + 0.017f, 0.41f));
+            Caption("Tone bell", root, new Vector3(-0.40f, TopY + 0.017f, 0.41f));
+            Caption("Prediction", root, new Vector3(-0.15f, TopY + 0.017f, 0.41f));
+            Caption("Learned", root, new Vector3(0.12f, TopY + 0.017f, 0.41f));
+            Caption("Control", root, new Vector3(0.46f, TopY + 0.017f, 0.41f));
 
             // wand: lying at the bottom centre of the bench, ready to grab
             var wandPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/LightWand.prefab");
             var wandGo = (GameObject)PrefabUtility.InstantiatePrefab(wandPrefab, scene);
-            wandGo.transform.position = new Vector3(0.74f, TopY + 0.34f, 0.47f);
-            wandGo.transform.rotation = Quaternion.Euler(-26f, -32f, 0f);       // rests in its holder at the right front edge, pointing at the hologram
+            wandGo.transform.position = new Vector3(0.80f, TopY + 0.34f, 1.16f);
+            wandGo.transform.rotation = Quaternion.Euler(-20f, -80f, 0f);       // rests in its holder at the back right of the bench (inside the picture), pointing at the hologram
             var wrb = wandGo.GetComponent<Rigidbody>();             // floats where it is let go (zero gravity), so it is never lost or hidden in the bench
             Float(wandGo.GetComponent<LightWand>(), "beamRadius", 0.05f);    // a narrower beam: chambers and cards on the bench do not block it
             if (wrb != null) { wrb.useGravity = false; wrb.linearDamping = 4f; wrb.angularDamping = 6f; }
@@ -181,10 +181,10 @@ namespace LightSwitch.EditorTools
             var beamR = lwSo.FindProperty("beamRenderer").objectReferenceValue as Renderer;
             if (beamR != null) { beamR.sharedMaterial = beamMat; EditorUtility.SetDirty(beamR); }
             var stand = Lit("WandStand", new Color(0.55f, 0.6f, 0.66f), 0.4f);
-            Prim(PrimitiveType.Cylinder, "Wand stand post", root, new Vector3(0.74f, TopY + 0.16f, 0.47f), new Vector3(0.012f, 0.16f, 0.012f), stand);
-            Prim(PrimitiveType.Cylinder, "Wand stand foot", root, new Vector3(0.74f, TopY + 0.006f, 0.47f), new Vector3(0.09f, 0.006f, 0.09f), stand);
-            Prim(PrimitiveType.Cube, "Wand holder cradle", root, new Vector3(0.74f, TopY + 0.31f, 0.47f), new Vector3(0.05f, 0.012f, 0.05f), stand);
-            Caption("Light wand", root, new Vector3(0.74f, TopY + 0.004f, 0.33f));
+            Prim(PrimitiveType.Cylinder, "Wand stand post", root, new Vector3(0.80f, TopY + 0.16f, 1.16f), new Vector3(0.012f, 0.16f, 0.012f), stand);
+            Prim(PrimitiveType.Cylinder, "Wand stand foot", root, new Vector3(0.80f, TopY + 0.006f, 1.16f), new Vector3(0.09f, 0.006f, 0.09f), stand);
+            Prim(PrimitiveType.Cube, "Wand holder cradle", root, new Vector3(0.80f, TopY + 0.31f, 1.16f), new Vector3(0.05f, 0.012f, 0.05f), stand);
+            Caption("Light wand", root, new Vector3(0.80f, TopY + 0.017f, 1.36f));
 
             // ---- hologram (circuit)
             var holo = BuildHologram(root, pal, out var circuit, out var monitor, learned, control);
@@ -202,15 +202,15 @@ namespace LightSwitch.EditorTools
             // ---- wall: board and partner
             var board = new GameObject("Evidence Board", typeof(RectTransform));
             board.transform.SetParent(root, false);
-            board.transform.localPosition = new Vector3(-1.15f, 2.10f, 2.06f);   // (localPosition: a RectTransform ignores position set before its size exists)
+            board.transform.localPosition = new Vector3(-1.15f, 2.00f, 2.06f);   // (localPosition: a RectTransform ignores position set before its size exists)
             board.transform.localScale = Vector3.one;
             var boardC = board.AddComponent<BenchBoard>();
-            boardC.SetPose(new Vector3(-1.15f, 2.10f, 2.06f));
+            boardC.SetPose(new Vector3(-1.15f, 2.00f, 2.06f));
             board.transform.localScale = Vector3.one;
 
             var partnerGo = new GameObject("Lab Partner");
             partnerGo.transform.SetParent(root, false);
-            partnerGo.transform.position = new Vector3(1.05f, 1.90f, 2.04f);
+            partnerGo.transform.position = new Vector3(1.05f, 1.94f, 2.04f);
             var partner = partnerGo.AddComponent<BenchPartner>();
             Ref(partner, "orbMaterial", Unlit("PartnerOrb", new Color(0.5f, 0.82f, 0.98f)));
             Ref(partner, "eyeMaterial", Unlit("PartnerEye", new Color(0.1f, 0.2f, 0.34f)));
@@ -226,7 +226,7 @@ namespace LightSwitch.EditorTools
             Ref(guide, "controlAnchor", Empty("Anchor control", root, new Vector3(0.46f, TopY + 0.27f, ItemZ)));
             Ref(guide, "hologramAnchor", Empty("Anchor hologram", root, new Vector3(0f, 1.47f, 1.30f)));
             Ref(guide, "linePosition", Empty("Guide line position", root, new Vector3(0f, 1.60f, 1.30f)));
-            Ref(guide, "wandAnchor", Empty("Anchor wand", root, new Vector3(0.74f, TopY + 0.50f, 0.47f)));
+            Ref(guide, "wandAnchor", Empty("Anchor wand", root, new Vector3(0.80f, TopY + 0.50f, 1.16f)));
 
             // ---- bench controller wiring
             var bc = labGo.AddComponent<BenchController>();
@@ -235,6 +235,13 @@ namespace LightSwitch.EditorTools
             var introC = labGo.AddComponent<BenchIntro>();
             Ref(bc, "intro", introC); Ref(bc, "palette", pal);
             Ref(bc, "board", boardC); Ref(bc, "partner", partner); Ref(bc, "guide", guide); Ref(bc, "circuit", circuit);
+
+            // ---- VR keyboard: the official XRI Spatial Keyboard sample's manager (used only when a headset is active)
+            foreach (var g in AssetDatabase.FindAssets("XRI Global Keyboard Manager t:Prefab"))
+            {
+                var kp = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g));
+                if (kp != null) { var kgo = (GameObject)PrefabUtility.InstantiatePrefab(kp, scene); kgo.name = "XRI Global Keyboard Manager"; break; }
+            }
 
             // ---- Demo Mode (Editor / desktop only)
             var demo = labGo.AddComponent<BenchDemoMode>();
@@ -323,12 +330,12 @@ namespace LightSwitch.EditorTools
             var band = Lit("RoomWallBand", new Color(0.78f, 0.82f, 0.87f), 0.2f);
             var ceil = Lit("RoomCeiling", new Color(0.95f, 0.96f, 0.98f), 0.1f);
             const float d = 2.14f, w = 3.0f, h = 3.0f;
-            Prim(PrimitiveType.Cube, "Back wall", root, new Vector3(0f, h / 2f, d + 0.05f), new Vector3(2f * w, h, 0.1f), wall);
+            Prim(PrimitiveType.Cube, "Back wall", root, new Vector3(0f, h / 2f, d + 0.05f), new Vector3(2f * w, h, 0.1f), wall, true);
             Prim(PrimitiveType.Cube, "Back wall band", root, new Vector3(0f, 0.45f, d - 0.002f), new Vector3(2f * w, 0.9f, 0.01f), band);
-            Prim(PrimitiveType.Cube, "Left wall", root, new Vector3(-w - 0.05f, h / 2f, 0.4f), new Vector3(0.1f, h, 6f), wall);
-            Prim(PrimitiveType.Cube, "Right wall", root, new Vector3(w + 0.05f, h / 2f, 0.4f), new Vector3(0.1f, h, 6f), wall);
-            Prim(PrimitiveType.Cube, "Front wall", root, new Vector3(0f, h / 2f, -2.6f), new Vector3(2f * w, h, 0.1f), wall);
-            Prim(PrimitiveType.Cube, "Ceiling", root, new Vector3(0f, h + 0.05f, 0.4f), new Vector3(2f * w, 0.1f, 6f), ceil);
+            Prim(PrimitiveType.Cube, "Left wall", root, new Vector3(-w - 0.05f, h / 2f, 0.4f), new Vector3(0.1f, h, 6f), wall, true);
+            Prim(PrimitiveType.Cube, "Right wall", root, new Vector3(w + 0.05f, h / 2f, 0.4f), new Vector3(0.1f, h, 6f), wall, true);
+            Prim(PrimitiveType.Cube, "Front wall", root, new Vector3(0f, h / 2f, -2.6f), new Vector3(2f * w, h, 0.1f), wall, true);
+            Prim(PrimitiveType.Cube, "Ceiling", root, new Vector3(0f, h + 0.05f, 0.4f), new Vector3(2f * w, 0.1f, 6f), ceil, true);
         }
 
         static void BuildBench(Transform root)
@@ -338,7 +345,7 @@ namespace LightSwitch.EditorTools
             // front edge z = 0.40, back edge z = 1.15; top surface at TopY
             var bench = Empty("Bench", root, Vector3.zero);
             var t = Prim(PrimitiveType.Cube, "Bench top", bench, new Vector3(0f, TopY - 0.03f, 0.875f), new Vector3(2.3f, 0.06f, 1.15f), top, true);
-            Prim(PrimitiveType.Cube, "Bench body", bench, new Vector3(0f, (TopY - 0.06f) / 2f, 0.90f), new Vector3(2.2f, TopY - 0.06f, 1.08f), body);
+            Prim(PrimitiveType.Cube, "Bench body", bench, new Vector3(0f, (TopY - 0.06f) / 2f, 0.90f), new Vector3(2.2f, TopY - 0.06f, 1.08f), body, true);
         }
 
         // ------------------------------------------------------------------ tools
@@ -385,19 +392,20 @@ namespace LightSwitch.EditorTools
         static void BuildSlotAndCards(Transform root, Vector3 pos, out BenchSlot slot)
         {
             var go = EmptyGo("Prediction slot", root, pos);
-            Prim(PrimitiveType.Cube, "Slot holder", go.transform, new Vector3(0f, 0.012f, 0f), new Vector3(0.18f, 0.024f, 0.07f), Lit("SlotDark", new Color(0.12f, 0.14f, 0.18f), 0.4f));
+            var holder = Prim(PrimitiveType.Cube, "Slot holder", go.transform, new Vector3(0f, 0.012f, 0f), new Vector3(0.18f, 0.024f, 0.07f), Lit("SlotDark", new Color(0.12f, 0.14f, 0.18f), 0.4f));
             var glowMat = Lit("SlotGlow", new Color(0.3f, 0.34f, 0.4f), 0.4f);
             var glow = Prim(PrimitiveType.Cube, "Slot groove", go.transform, new Vector3(0f, 0.026f, 0f), new Vector3(0.15f, 0.004f, 0.012f), glowMat);
             var sockGo = new GameObject("Socket"); sockGo.transform.SetParent(go.transform, false);
+            sockGo.layer = 2;                       // "Ignore Raycast": the big catch area must not stop the simulator's aiming ray or the pointer ray
             sockGo.transform.localPosition = new Vector3(0f, 0.027f + 0.032f, 0f);
-            var trig = sockGo.AddComponent<SphereCollider>(); trig.isTrigger = true; trig.radius = 0.06f;
+            var trig = sockGo.AddComponent<SphereCollider>(); trig.isTrigger = true; trig.radius = 0.15f;      // generous: a card released anywhere near is caught
             var socket = sockGo.AddComponent<XRSocketInteractor>();
             socket.showInteractableHoverMeshes = false;            // no red/blue ghost copy of the card
 
-            var freeze = BuildCard(root, "Card Freeze", new Vector3(pos.x - 0.12f, TopY + 0.006f, pos.z + 0.20f), true);
-            var noFreeze = BuildCard(root, "Card No freeze", new Vector3(pos.x + 0.02f, TopY + 0.006f, pos.z + 0.20f), false);
+            var freeze = BuildCard(root, "Card Freeze", new Vector3(pos.x - 0.12f, TopY + 0.006f, pos.z - 0.12f), true);
+            var noFreeze = BuildCard(root, "Card No freeze", new Vector3(pos.x + 0.02f, TopY + 0.006f, pos.z - 0.12f), false);
             slot = go.AddComponent<BenchSlot>();
-            Ref(slot, "socket", socket); Ref(slot, "freezeCard", freeze); Ref(slot, "noFreezeCard", noFreeze); Ref(slot, "slotGlow", glow.GetComponent<Renderer>());
+            Ref(slot, "socket", socket); Ref(slot, "freezeCard", freeze); Ref(slot, "noFreezeCard", noFreeze); Ref(slot, "slotGlow", glow.GetComponent<Renderer>()); Ref(slot, "slotHolder", holder.GetComponent<Renderer>());
         }
 
         static BenchCard BuildCard(Transform root, string name, Vector3 pos, bool freeze)
@@ -446,7 +454,7 @@ namespace LightSwitch.EditorTools
             ch.rim = rims.ToArray();
             // a small "selected" label on the bench in front of the chamber; shown only while this chamber is the active one
             var label = new GameObject("Selected label");
-            label.transform.SetParent(go.transform, false); label.transform.localPosition = new Vector3(0f, 0.008f, -0.205f);
+            label.transform.SetParent(go.transform, false); label.transform.localPosition = new Vector3(0f, 0.018f, -0.30f);
             label.transform.localRotation = Quaternion.Euler(52f, 0f, 0f);
             var lt = label.AddComponent<TextMeshPro>();
             lt.text = "SELECTED"; lt.fontSize = 0.22f; lt.alignment = TextAlignmentOptions.Center; lt.fontStyle = FontStyles.Bold;

@@ -13,6 +13,9 @@ namespace LightSwitch
         public bool freeze;
         public XRGrabInteractable Grab { get; private set; }
         public event Action<BenchCard> Activated;       // trigger while holding: drop it into the slot (also for the simulator)
+        /// <summary>The hand that held the card last (for the haptic pulse when it snaps into the slot).</summary>
+        public Component LastHand { get; private set; }
+        public float LastHandTime { get; private set; } = -99f;
         Rigidbody rb;
         Vector3 homePos; Quaternion homeRot;
 
@@ -22,6 +25,20 @@ namespace LightSwitch
             rb = GetComponent<Rigidbody>();
             homePos = transform.position; homeRot = transform.rotation;
             Grab.activated.AddListener(_ => Activated?.Invoke(this));
+            Grab.selectEntered.AddListener(a => { if (a.interactorObject is Component c && !(c is XRSocketInteractor)) { LastHand = c; LastHandTime = Time.time; } });
+            Grab.selectExited.AddListener(a => { if (a.interactorObject is Component c && !(c is XRSocketInteractor)) { LastHand = c; LastHandTime = Time.time; } });
+        }
+
+        void OnEnable() { Application.onBeforeRender += KeepAboveBench; }
+        void OnDisable() { Application.onBeforeRender -= KeepAboveBench; }
+        void LateUpdate() { KeepAboveBench(); }
+
+        // A held card (hand or ray) can never go into the bench, the chambers or a wall: it is pushed out to the surface.
+        void KeepAboveBench()
+        {
+            if (Grab == null || !Grab.isSelected || Grab.firstInteractorSelecting is XRSocketInteractor) return;
+            var p = transform.position; var q = BenchSolids.PushOut(p, 0.045f);
+            if ((q - p).sqrMagnitude > 1e-8f) { transform.position = q; if (rb != null) rb.position = q; }
         }
 
         void Update()

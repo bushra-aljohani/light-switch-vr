@@ -24,16 +24,19 @@ namespace LightSwitch
         [SerializeField] Palette palette;
         Vector3 wandPos; Quaternion wandRot; float wandReturnAt = -1f;
 
-        /// <summary>Desktop only: the simulated controller models cover the bench, so they are hidden by default (the ray stays). F3 toggles.</summary>
-        public bool ModelsVisible;
-        float nextModelCheck;
+        /// <summary>Desktop only: the simulated controller models are shown small and see-through; F3 (or key 8) switches them off completely.</summary>
+        public bool ModelsVisible { get => hands == null || hands.Visible; set { if (hands != null) hands.Visible = value; } }
+        BenchHands hands;
 
         void Start()
         {
             BenchBatching.MergeScene(GameObject.Find("Lab Bench") != null ? GameObject.Find("Lab Bench").transform : null,
                                      new[] { monitor.LearnedChamber, monitor.ControlChamber });
+            SetupSolids();
+            hands = gameObject.AddComponent<BenchHands>();
             board.Build(lab);
             partner.Build(lab);
+            partner.CanFly = () => !intro.Playing;
             guide.Init(lab, board);
             // The rig's gaze interactor clicks any UI button that is looked at for one second (hover to select). On the bench that would press
             // Start, Make a claim or a role note by accident, so it is switched off here.
@@ -42,8 +45,12 @@ namespace LightSwitch
             intro.Build(lab, partner, guide, monitor, circuit, bell, palette);
             intro.Board = board;
             board.ReplayRequested += intro.Play;
+            var classic = BenchClassicPanel.Create(GameObject.Find("Lab Bench") != null ? GameObject.Find("Lab Bench").transform : null, lab, board, dial);
+            board.ClassicRequested += classic.Toggle;
+            var demo = GetComponent<BenchDemoMode>(); if (demo != null) demo.SetClassic(classic);
             HoldPoseForDesktop();
             SetupWandGuard();
+            AddHover();
 
             dial.Chosen += mode => lab.SetLight(mode);
             bell.Pressed += () => { if (lab.Model.InStageB) lab.ToggleTone(); };
@@ -87,13 +94,7 @@ namespace LightSwitch
         {
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (wand == null || UnityEngine.XR.XRSettings.isDeviceActive) return;
-            var grab = wand.GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
-            if (grab == null) return;
-            var at = new GameObject("Desktop hold pose").transform;
-            at.SetParent(wand.transform, false);
-            at.localPosition = new Vector3(-0.22f, 0.02f, -0.10f);                       // the wand ends up 0.22 m right of the hand and a little forward: at the right side of the picture, above the chambers
-            at.localRotation = Quaternion.Inverse(Quaternion.Euler(-16f, -22f, 0f));        // pointing a little up and towards the middle
-            grab.attachTransform = at;
+            wand.gameObject.AddComponent<BenchWandTransformer>();       // the wand is held like a tool in the hand (desktop only), see BenchWandTransformer
             gameObject.AddComponent<BenchViewLock>();
 #endif
         }
@@ -111,18 +112,24 @@ namespace LightSwitch
 
         void OnDestroy() { if (lab != null) lab.Changed -= Sync; }
 
-        void LateUpdate()
+        // the volumes the hands and the wand must not enter (bench, chambers, walls)
+        void SetupSolids()
         {
-#if UNITY_EDITOR || UNITY_STANDALONE
-            if (ModelsVisible || UnityEngine.XR.XRSettings.isDeviceActive || Time.time < nextModelCheck) return;
-            nextModelCheck = Time.time + 0.2f;
-            foreach (var n in new[] { "Left Controller Visual", "Right Controller Visual" })
-            {
-                var go = GameObject.Find(n);
-                if (go == null) continue;
-                foreach (var r in go.GetComponentsInChildren<Renderer>(false)) if (!(r is LineRenderer)) r.enabled = false;
-            }
-#endif
+            BenchSolids.Clear();
+            var bt = GameObject.Find("Bench top"); if (bt != null) BenchSolids.AddBench(bt.GetComponent<Collider>());
+            BenchSolids.AddCollider(monitor.LearnedChamber.GetComponent<Collider>());
+            BenchSolids.AddCollider(monitor.ControlChamber.GetComponent<Collider>());
+            var inner = new Bounds(); inner.SetMinMax(new Vector3(-3f, 0f, -2.55f), new Vector3(3f, 3f, 2.14f));
+            BenchSolids.SetRoom(inner);
+        }
+
+        // Hover feedback: tools that can be touched or grabbed grow a little and glow softly while pointed at.
+        void AddHover()
+        {
+            BenchHover.Add(dial.gameObject, 1.06f, "Knob", "Plate");
+            BenchHover.Add(bell.gameObject, 1.08f, "Base");
+            foreach (var c in FindObjectsByType<BenchCard>(FindObjectsSortMode.None)) { BenchHover.Add(c.gameObject, 1.10f, "Card"); c.gameObject.AddComponent<BenchSolidTransformer>(); }
+            if (wand != null) BenchHover.Add(wand.gameObject, 1.04f);
         }
 
         void Update()

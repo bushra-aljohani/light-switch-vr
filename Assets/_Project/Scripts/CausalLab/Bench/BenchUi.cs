@@ -59,6 +59,9 @@ namespace LightSwitch
             canvas.renderMode = RenderMode.WorldSpace;
             go.AddComponent<CanvasScaler>().dynamicPixelsPerUnit = 3f;
             go.AddComponent<TrackedDeviceGraphicRaycaster>();      // lets rays and fingertips use the buttons
+            // A plain raycaster too: the XR Interaction Simulator (point and click) finds buttons through it and then presses the trigger, and a desktop mouse can click them
+            canvas.worldCamera = Camera.main;
+            go.AddComponent<GraphicRaycaster>();
             return rt;
         }
 
@@ -111,6 +114,7 @@ namespace LightSwitch
             go.transform.SetParent(parent, false);
             var img = go.GetComponent<Image>();
             img.sprite = BenchIcons.Rounded; img.type = Image.Type.Sliced; img.color = ButtonBlue;
+            go.AddComponent<BenchButtonFx>();
             var btn = go.GetComponent<Button>();
             btn.targetGraphic = img;
             var c = btn.colors;

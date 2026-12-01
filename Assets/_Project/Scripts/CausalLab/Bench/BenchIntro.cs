@@ -93,6 +93,7 @@ namespace LightSwitch
 
             // Beat 2: the story of the mouse (only the learned chamber and the bell)
             Show(partner.OrbRoot, false);
+            WandSet(false);                                  // the wand and its stand sit at the edge of this view: shown again in the wand beat
             View(5, 1.6f);
             Focus(monitor.LearnedChamber.transform.position + new Vector3(0.1f, 0.1f, 0f));
             yield return Wait(1.2f);
@@ -139,8 +140,11 @@ namespace LightSwitch
             yield return Line("This mouse never learned fear. Compare with it.", 4.2f);
             guide.Suspend(true, guide.SlotAnchor); Focus(guide.SlotAnchor);
             yield return Line("Predict before each test.", 3.0f);
+            WandSet(true);
+            View(0, 1.2f);                                   // the wand stands at the back right: the wide view shows all of it
+            yield return Wait(1.0f);
             guide.Suspend(true, guide.WandAnchor); Focus(guide.WandAnchor);
-            yield return Line("Aim and fire.", 2.6f);
+            yield return Line("Aim and fire.", 2.8f);
             guide.Suspend(true, null);
 
             // Beat 6: the mission: the whole scene goes dark, one centred card
@@ -303,6 +307,13 @@ namespace LightSwitch
         Light spot; Vector3 spotTarget; bool spotOn;
 
         /// <summary>Hide (or bring back) a part of the scene: its renderers and canvases are switched off and later restored to their previous state.</summary>
+        void WandSet(bool on)
+        {
+            var w = FindFirstObjectByType<LightWand>();
+            if (w != null) Show(w.gameObject, on);
+            foreach (var n in new[] { "Wand stand post", "Wand stand foot", "Wand holder cradle" }) { var g = GameObject.Find(n); if (g != null) Show(g, on); }
+        }
+
         void Show(GameObject root, bool on)
         {
             if (root == null) return;
@@ -326,6 +337,7 @@ namespace LightSwitch
 
         void EnterCinema()
         {
+            WandSet(false);                                  // the wand and its stand are shown again in the wand beat (they sit at the edge of most story views)
             cinema = true;
             Show(circuit.gameObject, false);
             if (Board != null) Show(Board.gameObject, false);

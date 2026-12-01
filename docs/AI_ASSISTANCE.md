@@ -135,3 +135,8 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 - **Claude Code:** the framing and lighting changes, the wand guard, hiding the models, the claim and case-file changes, the mesh merging, the retaken screenshots and their inspection, the tests and the docs.
 - **Bushra:** the review of the screenshots, the list of fixes, the performance target (under 120), the timeline (freeze on the evening of Dec 2, tag `pre-travel`, headset testing after Dec 6).
 - **Not verified by Claude Code:** the feel of the intro and the wand guard with a real mouse-driven hand, F3, Quest performance.
+
+## Hand test 3 follow-up (2026-12-01)
+- **Claude Code:** the simulator driver and the walk-through, collisions, slot, keys, captions, partner position, classic panel, typed questions, hands and hover, wand, views, tests and docs.
+- **Bushra:** the hand test and the list of problems; the rule that interactions must be tested with simulated input.
+- **Not verified by Claude Code:** feel with a real mouse, F keys on the laptop, sound and haptics, OpenRouter with a key, the VR keyboard, Quest.

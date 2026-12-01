@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using UnityEngine.InputSystem;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,7 +16,7 @@ namespace LightSwitch
     {
         [SerializeField] Material orbMaterial, eyeMaterial;
 
-        const float BW = 780f, BH = 420f;
+        const float BW = 780f, BH = 500f, Scale = 0.0013f;
         CausalLabController lab;
         Transform orb, eyeL, eyeR;
         Renderer orbRenderer;
@@ -33,6 +34,20 @@ namespace LightSwitch
         public GameObject BubbleRoot { get; private set; }
         public GameObject OrbRoot { get; private set; }
         public void Speak(string text) { if (said != null) Say(text); }
+        // ---- reading position: after it speaks the partner flies in front of the player (about 0.85 m, a little to the right) and stays until dismissed
+        /// <summary>Set by the controller: false during the story (the partner then stays at the wall).</summary>
+        public System.Func<bool> CanFly;
+        public bool Reading { get; private set; }
+        public bool Typing { get; private set; }
+        string typed = "";
+        string stateAtSay;
+        float fly;                         // 0 = at the wall, 1 = in front of the player
+        Vector3 lazy; bool lazyInit;
+        Vector3 lazyVel;
+        Vector3 bubbleHomeLocal;
+        TMP_Text typedLabel;
+        Button dismissBtn, typeBtn;
+        const float ReadDistance = 0.80f, ReadSide = 0.22f, ReadScale = 0.6f;
         float glow, nextBlink = 2f, blink;
         static readonly int BaseId = Shader.PropertyToID("_BaseColor");
         MaterialPropertyBlock block;
@@ -63,8 +78,9 @@ namespace LightSwitch
             var bubbleGo = new GameObject("Bubble", typeof(RectTransform));
             BubbleRoot = bubbleGo;
             bubbleGo.transform.SetParent(transform, false);
-            bubbleGo.transform.localPosition = new Vector3(0f, 0.22f - 0.5f * BH * 0.0013f, 0f);     // top of the bubble 0.22 m under the orb's centre line
-            var root = BenchUi.World(bubbleGo, BW, BH, 0.0013f);
+            bubbleHomeLocal = new Vector3(0f, 0.22f - 0.5f * BH * Scale, 0f);                          // top of the bubble 0.22 m under the orb's centre line
+            bubbleGo.transform.localPosition = bubbleHomeLocal;
+            var root = BenchUi.World(bubbleGo, BW, BH, Scale);
             BenchUi.Card(root, "Paper", Color.white, 0f, 0f, BW, 262f);
             BenchUi.Panel(root, "Accent", BenchUi.ButtonBlue, 0f, 24f, 8f, 214f, false);
             title = BenchUi.Text(root, "Title", lab.Partner.Name, 26f, BenchUi.ButtonBlue, 28f, 12f, BW - 56f, 34f, TextAlignmentOptions.TopLeft, FontStyles.Bold);
@@ -74,12 +90,20 @@ namespace LightSwitch
                 int k = i;
                 suggest[i] = BenchUi.Button(root, "Suggest " + i, "", 34f, i * 270f, 290f, 240f, 100f, () => Ask(k));
             }
+            // second row: type your own question (desktop: keyboard + Enter) and dismiss the bubble
+            typeBtn = BenchUi.Button(root, "Type", "Type a question", 30f, 0f, 400f, 520f, 76f, BeginTyping, BenchIcons.Lucide("message-circle"));
+            dismissBtn = BenchUi.Button(root, "Dismiss", "Got it", 30f, 540f, 400f, 240f, 76f, Dismiss, BenchIcons.Lucide("check"));
+            BenchUi.SetColor(dismissBtn, BenchUi.ButtonChosen);
+            typedLabel = BenchUi.Text(root, "Typed", "", 32f, BenchUi.Ink, 28f, 400f, BW - 56f, 76f, TextAlignmentOptions.MidlineLeft, FontStyles.Normal);
+            typedLabel.gameObject.SetActive(false);
             Say("Ask me a question. I only use the lab facts and your tests.", false);
 
+            lab.TestStarted += _ => Dismiss();
             lab.TestFinished += OnTest;
             lab.FeedbackGiven += OnFeedback;
             lab.PartnerAnswered += OnAnswer;
             lab.Changed += OnChanged;
+            lab.Changed += CheckNextAction;
             OnChanged();
         }
 
@@ -96,7 +120,8 @@ namespace LightSwitch
         void OnDestroy()
         {
             if (lab == null) return;
-            lab.TestFinished -= OnTest; lab.FeedbackGiven -= OnFeedback; lab.PartnerAnswered -= OnAnswer; lab.Changed -= OnChanged;
+            lab.TestFinished -= OnTest; lab.FeedbackGiven -= OnFeedback; lab.PartnerAnswered -= OnAnswer; lab.Changed -= OnChanged; lab.Changed -= CheckNextAction;
+            EndTyping(false);
         }
 
         // ------------------------------------------------------------------ what it says
@@ -138,6 +163,140 @@ namespace LightSwitch
             if (!announce) return;
             glow = 1f;
             if (chime != null) AudioSource.PlayClipAtPoint(chime, orb.position, 0.5f);
+            if (CanFly != null && CanFly() && Camera.main != null) { Reading = true; stateAtSay = StateKey(); }
+        }
+
+        // ------------------------------------------------------------------ reading position
+        string StateKey()
+        {
+            var m = lab.Model;
+            // only what the player chooses counts (the cards going home after a test is not a new action)
+            return m == null ? "" : $"{m.SelectedLight}|{m.ToneOn}|{m.SelectedGroup}|{m.ControlMouseSelected}|{m.InStageB}|{lab.ClaimIsOpen}";
+        }
+
+        /// <summary>The player starts the next action (another tool, a test, the claim): the partner goes back to the wall.</summary>
+        void CheckNextAction()
+        {
+            if (Reading && !Typing && stateAtSay != null && StateKey() != stateAtSay) Dismiss();
+        }
+
+        /// <summary>"Got it" (or Escape): the partner returns to the wall. The text stays in the bubble there.</summary>
+        public void Dismiss() { if (Typing) EndTyping(false); Reading = false; }
+
+        // ------------------------------------------------------------------ typing a question (desktop: keyboard + Enter)
+        public void BeginTyping()
+        {
+            if (Typing || lab == null || lab.Model.Finished) return;
+            if (UnityEngine.XR.XRSettings.isDeviceActive && BeginVrKeyboard()) return;
+            Typing = true; typed = ""; Reading = CanFly == null || CanFly();
+            stateAtSay = StateKey();
+            typedLabel.gameObject.SetActive(true); typeBtn.gameObject.SetActive(false);
+            RefreshTyped();
+            SetSimulator(false);
+            if (Keyboard.current != null) Keyboard.current.onTextInput += OnChar;
+        }
+
+        public void EndTyping(bool send)
+        {
+            if (!Typing) return;
+            Typing = false;
+            if (Keyboard.current != null) Keyboard.current.onTextInput -= OnChar;
+            SetSimulator(true);
+            if (typedLabel != null) typedLabel.gameObject.SetActive(false);
+            if (typeBtn != null) typeBtn.gameObject.SetActive(true);
+            string q = typed.Trim(); typed = "";
+            if (send && q.Length > 0) lab.AskFree(q);
+        }
+
+        // In a headset the official XRI Spatial Keyboard sample (Assets/Samples, imported from the XR Interaction Toolkit package) is used.
+        // It is not testable on the desktop: the keyboard manager prefab is in the scene, but it is only opened when a headset is active.
+        bool BeginVrKeyboard()
+        {
+            var vr = UnityEngine.XR.Interaction.Toolkit.Samples.SpatialKeyboard.GlobalNonNativeKeyboard.instance;
+            if (vr == null || vr.keyboard == null) return false;
+            vr.keyboard.onTextSubmitted.RemoveListener(OnVrSubmitted);
+            vr.keyboard.onTextSubmitted.AddListener(OnVrSubmitted);
+            vr.ShowKeyboard(string.Empty);
+            return true;
+        }
+
+        void OnVrSubmitted(UnityEngine.XR.Interaction.Toolkit.Samples.SpatialKeyboard.KeyboardTextEventArgs args)
+        {
+            var vr = UnityEngine.XR.Interaction.Toolkit.Samples.SpatialKeyboard.GlobalNonNativeKeyboard.instance;
+            if (vr != null && vr.keyboard != null) { vr.keyboard.onTextSubmitted.RemoveListener(OnVrSubmitted); vr.HideKeyboard(); }
+            string text = args.keyboardText;
+            if (!string.IsNullOrWhiteSpace(text) && lab != null) { Reading = true; stateAtSay = StateKey(); lab.AskFree(text); }
+        }
+
+        /// <summary>Types text as if from the keyboard (used by tests and the on-screen path). Desktop and VR keyboards both end here.</summary>
+        public void TypeText(string text) { foreach (var c in text) OnChar(c); }
+        public string TypedText => typed;
+
+        void OnChar(char c)
+        {
+            if (!Typing || c < 32 || c == 127 || typed.Length >= 140) return;
+            typed += c; RefreshTyped();
+        }
+
+        void RefreshTyped()
+        {
+            if (typedLabel != null) typedLabel.text = typed + (Mathf.FloorToInt(Time.unscaledTime * 2f) % 2 == 0 ? "|" : " ") + (typed.Length == 0 ? "<color=#8896ab>  Type your question, then press Enter</color>" : "");
+        }
+
+        // The simulator reads W A S D, H, R and more: while the player types, its key bindings are switched off (the action asset), not the simulator
+        // itself (switching that off resets the head pose).
+        static void SetSimulator(bool on)
+        {
+#if UNITY_EDITOR || UNITY_STANDALONE
+            var sim = FindFirstObjectByType<UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation.XRInteractionSimulator>(FindObjectsInactive.Include);
+            var asset = sim != null && sim.toggleManipulateHeadInput != null && sim.toggleManipulateHeadInput.inputActionReferenceValue != null
+                        ? sim.toggleManipulateHeadInput.inputActionReferenceValue.asset : null;
+            if (asset != null) { if (on) asset.Enable(); else asset.Disable(); }
+#endif
+        }
+
+        void LateUpdate()
+        {
+            if (orb == null) return;
+            var cam = Camera.main;
+            bool want = Reading && cam != null;
+            fly = Mathf.MoveTowards(fly, want ? 1f : 0f, Time.unscaledDeltaTime * 2.2f);
+            if (Typing)
+            {
+                var kb = Keyboard.current;
+                if (kb != null)
+                {
+                    if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) EndTyping(true);
+                    else if (kb.escapeKey.wasPressedThisFrame) EndTyping(false);
+                    else if (kb.backspaceKey.wasPressedThisFrame && typed.Length > 0) typed = typed.Substring(0, typed.Length - 1);
+                }
+                if (Typing) RefreshTyped();
+            }
+            else if (Reading && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Dismiss();
+            if (cam == null) return;
+
+            // the spot in front of the player: yaw only (no head tilt), 0.85 m ahead, 0.30 m to the right, a little below the eyes. It follows lazily.
+            Vector3 fwd = cam.transform.forward; fwd.y = 0f;
+            if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.forward;
+            fwd.Normalize();
+            Vector3 right = Vector3.Cross(Vector3.up, fwd);
+            Vector3 goal = cam.transform.position + fwd * ReadDistance + right * ReadSide + Vector3.up * 0.04f;      // the centre of the bubble: about eye height, above the chambers
+            if (!lazyInit) { lazy = goal; lazyInit = true; }
+            lazy = Vector3.SmoothDamp(lazy, goal, ref lazyVel, want ? 0.55f : 0.2f);
+            float e = Mathf.SmoothStep(0f, 1f, fly);
+
+            var orbHome = transform.TransformPoint(new Vector3(0f, 0.40f + Mathf.Sin(Time.time * 1.4f) * 0.012f, 0f) + OrbOffset);
+            var orbFly = lazy + right * -0.20f + Vector3.up * 0.27f;                  // the orb floats above the bubble's top left corner
+            orb.position = Vector3.Lerp(orbHome, orbFly, e);
+            float sc = Mathf.Lerp(1f, ReadScale, e);
+            var bubbleHome = transform.TransformPoint(bubbleHomeLocal);
+            var bubbleFly = lazy;
+            BubbleRoot.transform.position = Vector3.Lerp(bubbleHome, bubbleFly, e);
+            BubbleRoot.transform.localScale = Vector3.one * (Scale * sc);
+            var face = bubbleFly - cam.transform.position; face.y = 0f;
+            var flyRot = face.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(face.normalized, Vector3.up) : transform.rotation;
+            BubbleRoot.transform.rotation = Quaternion.Slerp(transform.rotation, flyRot, e);
+            if (dismissBtn != null && dismissBtn.gameObject.activeSelf != Reading) dismissBtn.gameObject.SetActive(Reading);
         }
 
         // ------------------------------------------------------------------ suggested questions
@@ -182,7 +341,6 @@ namespace LightSwitch
         {
             if (orb == null) return;
             glow = Mathf.MoveTowards(glow, 0f, Time.deltaTime * 0.45f);
-            orb.localPosition = new Vector3(0f, 0.40f + Mathf.Sin(Time.time * 1.4f) * 0.012f, 0f) + OrbOffset;
             float pulse = 1f + glow * (1.2f + 0.4f * Mathf.Sin(Time.time * 8f));
             orbRenderer.GetPropertyBlock(block); block.SetColor(BaseId, OrbColor * pulse); orbRenderer.SetPropertyBlock(block);
             var c = ring.color; c.a = 0.45f + 0.55f * glow; ring.color = c;

@@ -13,6 +13,7 @@ namespace LightSwitch
         [SerializeField] XRSocketInteractor socket;
         [SerializeField] BenchCard freezeCard, noFreezeCard;
         [SerializeField] Renderer slotGlow;
+        [SerializeField] Renderer slotHolder;
 
         public event Action<bool> Placed;       // true = "Freeze" card
         BenchCard current;
@@ -24,6 +25,8 @@ namespace LightSwitch
         {
             socket.selectEntered.AddListener(OnIn);
             socket.selectExited.AddListener(OnOut);
+            socket.hoverEntered.AddListener(OnNear);
+            socket.hoverExited.AddListener(OnFar);
             if (freezeCard != null) freezeCard.Activated += Snap;
             if (noFreezeCard != null) noFreezeCard.Activated += Snap;
         }
@@ -32,8 +35,47 @@ namespace LightSwitch
         {
             socket.selectEntered.RemoveListener(OnIn);
             socket.selectExited.RemoveListener(OnOut);
+            socket.hoverEntered.RemoveListener(OnNear);
+            socket.hoverExited.RemoveListener(OnFar);
             if (freezeCard != null) freezeCard.Activated -= Snap;
             if (noFreezeCard != null) noFreezeCard.Activated -= Snap;
+        }
+
+
+        // A card near the slot (held by a hand or a ray): the slot lights up softly so the player sees it will catch the card.
+        int nearCount;
+        public bool CardNear => nearCount > 0;
+        void OnNear(HoverEnterEventArgs a) { if (a.interactableObject.transform.GetComponent<BenchCard>() != null) nearCount++; }
+        void OnFar(HoverExitEventArgs a) { if (a.interactableObject.transform.GetComponent<BenchCard>() != null) nearCount = Mathf.Max(0, nearCount - 1); }
+
+        void Update()
+        {
+            Wire();
+            if (current != null) return;
+            bool near = nearCount > 0 || HeldNear(freezeCard) || HeldNear(noFreezeCard);
+            BenchGlow.Emit(slotGlow, near ? new Color(0.25f, 0.55f, 1f) * (1.2f + 0.5f * Mathf.Sin(Time.time * 9f)) : Color.black);
+            BenchGlow.Emit(slotHolder, near ? new Color(0.10f, 0.24f, 0.55f) : Color.black);
+        }
+
+        // Snap assist: a card held within this distance of the slot lights it up; releasing the card there puts it in the slot.
+        const float SnapRadius = 0.34f;
+        bool wired;
+        bool HeldNear(BenchCard c) => c != null && c.Grab != null && c.Grab.isSelected && !(c.Grab.firstInteractorSelecting is XRSocketInteractor)
+                                      && (c.transform.position - socket.transform.position).sqrMagnitude < SnapRadius * SnapRadius;
+
+        void Start() { Wire(); }
+        void Wire()
+        {
+            if (wired || freezeCard == null || freezeCard.Grab == null || noFreezeCard == null || noFreezeCard.Grab == null) return;
+            wired = true;
+            freezeCard.Grab.selectExited.AddListener(a => { if (!(a.interactorObject is XRSocketInteractor)) OnReleased(freezeCard); });
+            noFreezeCard.Grab.selectExited.AddListener(a => { if (!(a.interactorObject is XRSocketInteractor)) OnReleased(noFreezeCard); });
+        }
+
+        void OnReleased(BenchCard card)
+        {
+            if (card == current || card.Grab.isSelected) return;
+            if ((card.transform.position - socket.transform.position).sqrMagnitude < SnapRadius * SnapRadius) Put(card);
         }
 
         void OnIn(SelectEnterEventArgs a)
@@ -42,8 +84,15 @@ namespace LightSwitch
             if (card == null) return;
             current = card;
             BenchGlow.Emit(slotGlow, new Color(0.25f, 0.55f, 1f) * 1.2f);
-            if (!syncing) Placed?.Invoke(card.freeze);
+            BenchGlow.Emit(slotHolder, Color.black);
+            if (!syncing)
+            {
+                BenchSound.PlayAt(BenchSound.Snap, socket.transform.position, 0.7f);
+                if (card.LastHand != null && Time.time - card.LastHandTime < 2f) HapticsHelper.Pulse(card.LastHand, 0.6f, 0.12f);
+                Placed?.Invoke(card.freeze);
+            }
         }
+
 
         void OnOut(SelectExitEventArgs a)
         {

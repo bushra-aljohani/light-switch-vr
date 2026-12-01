@@ -86,13 +86,19 @@ namespace LightSwitch
         {
             var kb = Keyboard.current;
             if (kb == null) return;
-            if (kb.f1Key.wasPressedThisFrame) { hintVisible = !hintVisible; RefreshHint(); }
-            if (kb.f2Key.wasPressedThisFrame && autoplay == null) SetView(F2Resets ? 0 : (ViewIndex + 1) % Views.Length);
+            if (KeysBlocked) return;                                  // a text box has the keyboard (the bench question box)
+            if (kb.f1Key.wasPressedThisFrame || AltKey(kb, 1)) { hintVisible = !hintVisible; RefreshHint(); }
+            if ((kb.f2Key.wasPressedThisFrame || AltKey(kb, 2)) && autoplay == null) SetView(F2Resets ? 0 : (ViewIndex + 1) % Views.Length);
             if (hintLabel != null) { string want = HintText + HintSuffix; if (hintLabel.text != want) hintLabel.text = want; }
-            if (kb.f3Key.wasPressedThisFrame && autoplay == null) ToggleHands();
+            if ((kb.f3Key.wasPressedThisFrame || AltKey(kb, 3)) && autoplay == null) ToggleHands();
             if (kb.pKey.wasPressedThisFrame) { if (autoplay != null) StopAutoplay(); else StartAutoplay(); }
             if (autoplay == null) OnKey(kb);
         }
+
+        /// <summary>True while a text box has the keyboard: no Demo Mode key is read.</summary>
+        protected virtual bool KeysBlocked => false;
+        /// <summary>A second key for F1 (1), F2 (2) and F3 (3), for keyboards where the F row needs the Fn key. Default: none.</summary>
+        protected virtual bool AltKey(Keyboard kb, int n) => false;
 
         /// <summary>F3. Default: hide / show the simulated controllers. A scene can change what F3 does (the lab bench hides only the models).</summary>
         protected virtual void ToggleHands() { SetControllersHidden(!ControllersHidden); }

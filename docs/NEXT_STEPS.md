@@ -61,3 +61,7 @@ Working folder: `C:\Users\Bushr\CS732_Final` only. Another agent is working on L
 | T-168 | hand test of the clean intro (timing, subtitle size, Skip and Start by mouse, Space) | Bushra |
 | T-166 | draw calls about 156 in the widest view (goal 150): merge the chamber frame edges and room boxes | Claude Code (needs approval) |
 | - | retake `pres_bench_beam`, `_chambers`, `_wand_held` in the new design | Claude Code |
+
+| - | Hand test of: card into the slot with a real mouse, wand firing, typing a question, classic panel, partner flying in front, F keys / 6 7 8 | Bushra |
+| - | Priority 4 not done: room props from CC0 sources (shelf, plant, poster, sink) and a tighter 60 degree layout | Claude Code (after approval) |
+| - | VR keyboard and everything else only a headset can show | Bushra after Dec 6 |

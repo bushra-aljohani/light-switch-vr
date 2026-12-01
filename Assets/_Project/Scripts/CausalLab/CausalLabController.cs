@@ -308,7 +308,13 @@ namespace LightSwitch
             if (wand == null || Busy || Model.Finished || Model.SelectedGroup == null) return;
             var node = circuit.Node(Model.SelectedGroup);
             if (node == null) return;
-            wand.transform.rotation = Quaternion.LookRotation(node.transform.position - wand.Tip.position);
+            if (benchMode)
+            {
+                // the wand sits in its holder at the side of the bench: shine it from straight in front of the node (pointing straight at it), so the beam cannot cross another group first
+                wand.transform.rotation = Quaternion.LookRotation(Vector3.forward);
+                wand.transform.position += node.transform.position + Vector3.back * 0.45f - wand.Tip.position;
+            }
+            else wand.transform.rotation = Quaternion.LookRotation(node.transform.position - wand.Tip.position);
             StartCoroutine(WandFlash());
         }
 
@@ -559,6 +565,13 @@ namespace LightSwitch
         }
 
         // ------------------------------------------------------------------ lab partner
+        /// <summary>The learner typed a question. It goes to the same partner (offline or OpenRouter) with the same grounding and safety checks as the presets.</summary>
+        public void AskFree(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return;
+            StartCoroutine(AskRoutine(PartnerQuery.Free(text.Trim())));
+        }
+
         public void AskPreset(string id)
         {
             StartCoroutine(AskRoutine(PartnerQuery.Preset(id)));

@@ -505,3 +505,43 @@ Format: **Decision**, reason, alternatives considered.
 ## D-096 Draw calls: merge the static boxes at start
 - **Decision:** `BenchBatching.MergeScene` (run by `BenchController.Start`) merges, by material, the room walls and the bench boxes into one mesh each, and the 12 frame edges of each chamber into one mesh per chamber. The original renderers are only switched off (colliders stay), so nothing changes visually. The chamber's frame glow now acts on the merged renderer.
 - **Numbers (Editor `UnityStats`, wide view):** before 156 draw calls and 33.5k triangles; after about 115 to 117 draw calls and about 20k triangles. 23 of the saved calls come from the controller models (hidden now, D-094), about 22 from the merged frames, the rest from the merged room. Quest not measured.
+
+## D-097 Solid bench: hands, held cards and the wand stop at surfaces
+- **Decision:** `BenchSolids` holds the solid volumes (bench from the floor to its top, both chambers, the room box). `BenchHandGuard` (desktop only, on both simulated controllers) pushes a hand out of them, `BenchSolidTransformer` does the same for a held card (a grab transformer that runs after the normal one), the wand keeps its own guard (`BenchWandGuard`). Walls, ceiling and bench body got real colliders in the builder.
+- **Reason:** Bushra's hand test: hands and held cards went under the table. A first version moved the card in `LateUpdate`; the grab interactable moves it again later in the same frame, so only a transformer in the grab pipeline works.
+- **Not done:** in a headset nothing blocks a real hand (that is normal in VR).
+
+## D-098 Prediction slot: generous catch area, snap assist, feedback
+- **Decision:** catch sphere radius 0.15 m (was 0.06), on the Ignore Raycast layer (otherwise the simulator's aiming ray stopped on it). A card held (hand or ray) within 0.34 m of the slot lights the slot groove softly; released there it snaps in with a soft click and a haptic pulse on the hand that held it. The two cards now lie in front of the slot (z 0.50), so the ray from the player reaches them without a chamber in the way. J/K still work.
+- **Reason:** a far-held card hangs at the end of the ray at a fixed distance, so it rarely ends within 6 cm of the slot.
+
+## D-099 Keys: F1-F3 also on 6, 7, 8; Tab is not used
+- **Decision:** F1/F2/F3 also work as 6 (hint), 7 (reset view), 8 (hand models). Classic controls = 5 (and the board's "Panel" button), type a question = `.`, Escape = dismiss the partner / cancel typing. No Demo Mode key is read while a text box has the keyboard. The XR Interaction Simulator uses Tab (switches between head and controllers), so Tab is NOT used for the classic panel (it would also switch the simulator).
+- **Reason for F keys:** with a simulated keyboard F1, F2, F3 work in Play mode (tested). The most likely cause on Bushra's laptop is the Fn row (F keys then need Fn). Not proven: open.
+
+## D-100 Names on the bench were half hidden: the text sank into the bench top
+- **Cause:** the caption (a tilted text) had its centre on the bench surface, so its lower half was inside the bench top mesh.
+- **Decision:** captions raised 17 mm and moved to z 0.41, the "SELECTED" label to z 0.34. Checked in a screenshot of the whole row.
+
+## D-101 The partner flies in front of the player
+- **Decision:** when the partner speaks (after a test, a wrong claim, an answer) the orb and the bubble fly to about 0.8 m in front of the head, 0.28 m to the right, at eye height (yaw only, lazy follow, bubble 60 % size). They stay until "Got it", Escape, a test or another action (tool, claim opened), then fly back to the wall; the text stays in the wall bubble. Not during the story.
+- **Reason:** Bushra had to turn away from the bench to read.
+
+## D-102 Classic controls, UI reachable by a plain mouse
+- **Decision:** `BenchClassicPanel`: group A-D, Freeze / No freeze, Off / Blue / Amber, Stage B, Tone, Learned / Control, Fire, Make a claim. It calls the same methods as the keys. World canvases got a plain `GraphicRaycaster` next to the XR one, so the simulator (point and click) can see a button and press the trigger, and a mouse can click.
+- **Found by the walk-through:** a button's transform is its top left corner, so aiming at `transform.position` missed or hit the edge.
+
+## D-103 Ask your own question
+- **Decision:** the partner bubble has "Type a question" (key `.`): the player types, Enter sends it through the same pipeline as the preset buttons (`CausalLabController.AskFree` -> `ILabPartner.AskAsync` with `PartnerQuery.Free`): same grounding, same safety checks, offline fallback unchanged (the offline partner answers "I can't answer that from the lab facts." for free text it cannot match). While typing the simulator's key bindings are switched off (switching the simulator itself off resets the head pose, found by testing). In a headset the official XRI Spatial Keyboard sample (imported with the Package Manager into `Assets/Samples`) is opened; its manager prefab is in the scene. **Not tested in a headset.**
+
+## D-104 Hands, rays, hover
+- **Decision:** the simulated controller models are shown small (60 %) and see-through; F3 / 8 switches them off. The pointer ray is only drawn while it points at something usable. Tools that can be grabbed or touched (dial, bell, cards, wand) grow 6-10 % and glow softly while hovered (`BenchHover`); buttons grow when pointed at and shrink while pressed (`BenchButtonFx`); the bell dome moves down when pressed.
+
+## D-105 Wand
+- **Decision:** the holder moved to the back right of the bench (x 0.80, z 1.16), inside the picture. On the desktop a held wand is carried like a tool in the hand (beside and below the ray, turned so its beam meets the ray's end), not at the far end of the ray. It returns to the holder 0.8 s after it is let go. Demo Mode's wand shot (`WandFire`, bench only) first moves the wand straight in front of the node: from the side its beam hit another group first (found when the autoplay test failed).
+
+## D-106 Camera views
+- **Decision:** the default view is pitched 12 degrees down with a 86 degree field of view (the captions at the bench front and the board both fit), the board and the partner were lowered 0.1 m. Mouse alert pose: 14 degree rise instead of 38 (it looked like standing on the hind legs).
+
+## D-107 How the interactions were tested (rule from Bushra: no direct method calls)
+- `BenchSimDriver` (Editor only) drives the XR Interaction Simulator: virtual keyboard events for keys and typing; the simulator's "mouse point" and "mouse click" inputs switched to manual values, so the simulator itself aims its right controller and presses grip (object) or trigger (button); the wand trigger is a manual value on the right interactor's activate input (the simulator's Space toggle did not reach the controller). Everything after that is the normal XRI path (ray, hover, grab, socket, UI). The driver never calls a lab method.

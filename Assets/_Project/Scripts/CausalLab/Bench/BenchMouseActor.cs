@@ -82,7 +82,7 @@ namespace LightSwitch
             }
 
             // pose targets (smoothed so the change is visible but not jumpy)
-            float tPitch = action == MouseAction.Alert ? -38f : action == MouseAction.Freeze ? 7f : action == MouseAction.Fast ? 4f : 0f;
+            float tPitch = action == MouseAction.Alert ? -14f : action == MouseAction.Freeze ? 7f : action == MouseAction.Fast ? 4f : 0f;
             float tCrouch = action == MouseAction.Freeze ? 0.85f : 1f;
             float tStretch = action == MouseAction.Fast ? 1.15f : 1f;
             float tEar = action == MouseAction.Alert ? 1.6f : action == MouseAction.Freeze ? 0.65f : 1f;
