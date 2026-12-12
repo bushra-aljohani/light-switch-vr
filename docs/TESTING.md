@@ -341,3 +341,37 @@ All steps below were done through `BenchSimDriver` (keyboard events, simulated m
 | T-190 | Autoplay | bench autoplay reaches Success (4 tests, 1 correct) after the wand fix; old `CausalLab` autoplay Success (4 tests, 1 correct); old scene file unchanged (checked out after opening) | Pass |
 | T-191 | Draw calls, wide view (Editor `UnityStats`) | 122 draw calls, 18.4k triangles (target was under 120; it was about 116 before this pass: the see-through hand models and the classic panel canvases added a few). Quest not measured | **2 over the target** |
 | T-192 | Intro after the changes | hands and rays hidden in the story, the wand and its stand hidden in the story except the "Aim and fire" beat (wide view), everything back after Skip | Pass (screenshots `pres_bench_intro_*`) |
+
+
+## Controlled polish baseline (2026-12-02, Codex, PC Editor)
+
+New baseline before redesign: Unity 6000.6.4f1, CLI 1.0.0-beta.12, existing Pipeline 1.0.0. No builder, scene save, package install or production source change. The old CausalLab was not opened/replayed. T-189's historical "Pass as before" means 25/26, not all-green.
+
+| ID | Steps / expected | Actual | Result |
+|---|---|---|---|
+| T-193 | Request script compilation and read status; no compiler errors | up_to_date, failed=false, errors=[], compilationFailed=false. Not a clean player build | Pass (Editor compilation status) |
+| T-194 | Run existing RuleCheck (Check Diagnosis Rules); 21 pass, 0 fail | 21 pass, 0 fail | Pass |
+| T-195 | In CausalLabBench Play mode run existing Bench Self Test | 25 pass, 1 fail: "a second press turns it off". Same failure recorded in T-148/T-178/T-189; this run did not independently establish whether its cause is solely the harness | **Partial: 25/26; bell hand test open** |
+| T-196 | Drive P through existing BenchSimDriver; observe Success before waiting for autoplay to end | Success, Correct 1, Tests 4. Full autoplay completed, then returned to Testing with 0 tests by existing reset behavior | Pass (script-driven) |
+| T-197 | Let intro reach mission card; capture bench, tools, chambers, companion | Intro reached mission card; 11 images captured and inspected in screenshots/baseline_2026-12-02/. First ten use existing ScreenshotTool to render main player camera at 1920x1080; image 11 is Pipeline's actual Game-view screen capture including overlays. Native Game-view scaling affects its sharpness | Pass for capture; visual findings below |
+| T-198 | Sample wide-view UnityStats; original budget <=150 calls / <=500k triangles; later target <=120 calls | 123 draw calls, 18,732 triangles in PC Editor. Previous T-191: 122 / about 18.4k. View/editor state can affect a single sample | Pass for original budget; **3 over tighter target**. Quest 72 fps unmeasured |
+| T-199 | Stop Play; read Application.isPlaying, scene dirty state, file hashes | isPlaying=false; active bench clean, 11 roots. Both scenes, causal model, diagnosis, graph/data, partner code, packages and cloud settings match pre-test hashes. Three already-dirty dynamic Inter SDF assets changed again during rendering | Pass for protected files / cleanup; font churn retained |
+| T-200 | Read Console without clearing | Final 2 errors: pre-existing ArgumentOutOfRangeException in Unity Assistant TableRenderer.Write (TableRenderer.cs:64), and Bench Self Test failure summary. Three warnings: unavailable eye tracking and haptic capability for both simulated controllers. Initial probe also observed an Assistant performance-log sharing warning | **Not a clean Console**; no compiler errors |
+| T-201 | Observe in-game partner without changing configuration | Title "Lab partner (AI)" visible; autoplay's existing question path ran. No fresh free-text, grounding/refusal suite, fallback, human UX, headset or haptic tests | AI mode observed; comprehensive AI tests not repeated |
+
+Visual findings, left unchanged: speaking companion temporarily covers circuit/results text (image 10, consistent with D-101); desktop key hint covers a lower caption (actual Game view, image 11); wide-view board text is small and room material contrast is limited. Intro mission card is readable in its dedicated shot. Bushra must judge comfort and presentation.
+
+Local ignored evidence: Logs/polish_baseline_2026-12-02/ contains rulecheck.txt, bench_self_test.txt, runtime_report.json, console_after_tests.json, anonymous test reasoning logs and pretest_snapshot.zip. Temporary evaluation files are under ignored Temp/PolishBaseline/, outside Assets. They invoked existing checks, intro/view methods and virtual P; this was not a repeat of T-179's full mouse-driven interaction walk-through. Console was not cleared. Background ticking was disabled again with persist=false after Play stopped.
+
+Reproduce: open saved CausalLabBench, run Check Diagnosis Rules, enter Play, run Bench Self Test, then P and watch for Success before the 60-second reset. Stop Play and confirm it is off. Still open: real simulator mouse feel, bell release/repress, audio/haptics, headset comfort/keyboard, Quest build/fps and fresh comprehensive AI tests.
+
+## Submission cleanup (2026-12-12, Codex)
+
+| ID | Check | Actual |
+|---|---|---|
+| T-202 | Remove Assistant and recovery; restore manifest/lock/fonts from handoff-claude | Assistant unloaded; recovery/settings removed. Inference 2.6.1 retained because it is committed. Fonts restored again after rendering |
+| T-203 | Compilation and diagnosis rules after cleanup | Editor compilation up_to_date, no compiler errors; RuleCheck 21 pass, 0 fail |
+| T-204 | Bench desktop autoplay | Frames advanced; observed Success, tests 4, correct 1; full autoplay ended with expected reset. Play then verified off, XR initialization restored |
+| T-205 | Console / before-polish wide sample | 0 Console errors; 3 current capability warnings. Wide 141 draw calls, 33,476 triangles in this Editor state. Images: screenshots/submission_2026-12-12/before/. PC/Quest Link fps not yet measured |
+
+Foundation had unsaved Editor state; it was preserved using a temporary bench Play-start scene. Test artifacts under ignored Temp/Submission_2026-12-12; existing logging code and logs were not edited. New test reasoning output was redirected to Temp after startup. Bench Self Test was not rerun in this cleanup step (historical second-bell issue still open).

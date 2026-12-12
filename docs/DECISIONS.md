@@ -545,3 +545,11 @@ Format: **Decision**, reason, alternatives considered.
 
 ## D-107 How the interactions were tested (rule from Bushra: no direct method calls)
 - `BenchSimDriver` (Editor only) drives the XR Interaction Simulator: virtual keyboard events for keys and typing; the simulator's "mouse point" and "mouse click" inputs switched to manual values, so the simulator itself aims its right controller and presses grip (object) or trigger (button); the wand trigger is a manual value on the right interactor's activate input (the simulator's Space toggle did not reach the controller). Everything after that is the normal XRI path (ray, hover, grab, socket, UI). The driver never calls a lab method.
+
+
+## D-108 Controlled baseline before Unity Assistant visual work (2026-12-02)
+
+- Decision for this assessment: run existing checks and capture current interior without rebuilding/redesigning. Preserve existing dirty state, recovery files, core logic and old scene; record 25/26 honestly.
+- Reason: builder rewrites scene and some material fields; runtime factories create much of UI/companion. Direct edits to generated objects can disappear.
+- Proposed next decision, pending Bushra: explicit visual prefab/theme references preserving interaction roots and causal/AI behavior (ARCHITECTURE ownership/workflow). No implementation or laboratory redesign approved by this entry.
+- Checkpoint recommendation: review Assistant package/settings and separate recovery/font churn; then narrowly stage a baseline commit, optionally tag baseline-before-polish-2026-12-02. No commit/tag created. Existing handoff-claude remains; selected-file pre-test ZIP preserves dirty files meanwhile. Do not create pre-travel.

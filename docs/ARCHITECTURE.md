@@ -225,3 +225,35 @@ flowchart LR
 - Layout (metres, user at the origin looking along +Z): bench top at y 0.92 from z 0.40 to 1.15; tools at z 0.62; hologram centre (0, 1.26, 1.05); back wall z 2.14, evidence board (-1.0, 2.03, 2.06), partner (1.05, 1.90, 2.04).
 
 - **Clarity pass (2026-11-30):** `BenchIntro` (story, subtitles, letterbox, music) locks the lab through `CausalLabController.SetInputLocked`, flies the partner orb with `BenchPartner.OrbOffset`, points with the guide arrow through `BenchGuide.Suspend`, and uses the same `BenchRoles` (names and jobs of the four possible roles) as the case files on `BenchBoard`. `BenchViewLock` (desktop only) freezes the simulator's mouse look while a tool is held. `CircuitView.benchLayout` moves the unrelated group apart.
+
+
+## Visual ownership audit before polish (2026-12-02)
+
+Verified by reading builder and runtime scripts; the builder was not run.
+
+| Owner | Current responsibility | Persistence consequence |
+|---|---|---|
+| Editor/BenchBuilder.cs | Copies Foundation into bench scene; creates room/bench primitives, dial, bell, cards/slot, chamber shells/frames, captions, stand, controller roots, board/partner/circuit anchors and references | Build Lab Bench replaces saved scene; manual edits to generated objects can be lost |
+| Existing prefabs/assets | Foundation rig, LightWand.prefab, Mouse.prefab, official XRI keyboard manager; Bench materials, BenchPalette, BenchVolume, Inter fonts, Lucide images | Assets persist, but overrides win: wand pose/beam settings are overridden, mice receive runtime materials. No saved companion-orb prefab owns its geometry |
+| Builder material/look helpers | Mat loads existing materials, reapplies setup and dirties them; BenchPalette reapplies blue; BuildLook resets lighting, floor/camera and enables HDR if needed | Manual edits to controlled material/palette fields are overwritten. Existing BenchVolume is reused, created only if missing; builder assigns shared profile |
+| BenchController.Start and factories | Builds board, partner, guide, intro, classic controls, hover/hands and font pass. BenchBoard creates evidence/claim/results; BenchPartner creates orb/eyes/ring/bubble; BenchIntro creates story UI | Play-mode edits disappear. Many colors/layout values are in BenchUi/factories rather than prefabs |
+| CircuitView, BenchMouseMonitor | Generate cells/edges/labels; instantiate/pose mice from existing model | Preserve graph roles, state signals and behavior; change only approved presentation references |
+| BenchBatching.MergeScene | Merges room/bench/chamber frame meshes, disables original renderers, retains colliders | Merged runtime meshes are outputs, not persistent art sources |
+
+```mermaid
+flowchart LR
+    Builder[BenchBuilder and Foundation] --> Saved[Saved CausalLabBench]
+    Assets[Prefabs, materials, fonts, icons, volume] --> Builder
+    Saved --> Runtime[BenchController and visual factories]
+    Assets --> Runtime
+    Runtime --> Output[Runtime UI, orb, mice, circuit and merged meshes]
+    Model[Existing causal model and AI interfaces] -->|unchanged state and events| Runtime
+```
+
+### Proposed asset-preservation workflow (not implemented; approval pending)
+
+1. First add a small reviewed presentation extension point: explicit prefab/theme references consumed by builder and runtime factories. Keep interaction roots, colliders, sockets, event wiring and guide anchors intact. A standalone prefab is insufficient if the generators never load it.
+2. Give Unity Assistant one bounded asset task at a time in Edit mode, in a dedicated _Project art/prefab folder with .meta files. Assets own the look; builder owns placement/wiring and must stop resetting the selected artist-owned fields. Use bench-specific wand/mouse variants to avoid affecting other scenes.
+3. Keep causal model, ReasoningDiagnosis, KG/data, ILabPartner/grounding/backend and old CausalLab out of scope. Preserve resting/no-emission, blue activation, amber silencing and active-state material updates. Unity Assistant is an Editor tool separate from the in-game OpenRouter/offline partner.
+4. After approval, validate one asset through reload and deliberate regeneration in a disposable scene/worktree. Compare interior screenshots, run RuleCheck, Bench Self Test and autoplay, recheck performance. Do not save Play-mode outputs as art sources.
+5. Review/stage only the asset, its integration and evidence. Avoid concurrent Codex/Assistant edits to the same files. Priority 4 props and laboratory redesign remain unapproved.

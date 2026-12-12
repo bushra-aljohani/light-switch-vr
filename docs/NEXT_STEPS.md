@@ -1,4 +1,6 @@
-# Next steps (status 2026-11-27)
+# Next steps (latest baseline 2026-12-02; historical updates below)
+
+The latest baseline and approval checkpoint is at the end of this file. Earlier dated entries are historical.
 
 Working folder: `C:\Users\Bushr\CS732_Final` only. Another agent is working on Lab 8 (separate folder; do not touch).
 
@@ -79,3 +81,14 @@ Working folder: `C:\Users\Bushr\CS732_Final` only. Another agent is working on L
 **How to run the tools**
 - Test menus: `Tools > Light Switch > Check Diagnosis Rules`, `Bench Self Test` (Play mode in CausalLabBench), `Run AI Tests`, `Build > Build Lab Bench` (rebuilds the scene).
 - `BenchSimDriver` (Editor only): in Play mode, `LightSwitch.BenchSimDriver.Ensure()` creates it. Keys: `d.Press(Key.X)`, typing: `d.TypeChars("text")`. Mouse for the simulator: `d.UseManualMouse()`, then `d.MouseMove(screenPos)`, `d.MouseButton(true/false)`; wand trigger: `d.UseManualTrigger()`, `d.TriggerHand(true/false)`. `d.ScreenOf(worldPoint)` gives a screen position. Start coroutines with `d.StartCoroutine(...)`. Aim at the centre of a UI button, not its transform position (that is its top left corner). Wait for `CausalLabController.Busy == false` between tests. Used through `unity ... script eval`; never call lab methods in tests.
+
+
+## Latest checkpoint - 2026-12-02 (supersedes older status above)
+
+- Bushra reports Unity AI Assistant active. Baseline only; no redesign/Priority 4. HEAD and handoff-claude: bc9d527.
+- Compilation status clean; RuleCheck 21/21; Bench Self Test **25/26** (second bell); full autoplay Success (4 tests, 1 correct), expected reset. See T-193 to T-201 and screenshots/baseline_2026-12-02/. Play off, saved bench clean.
+- Wide Editor sample 123 calls / 18,732 triangles: within original 150/500k, three over later 120 target. Quest fps open. Assistant Markdown renderer exception remains; successful sign-in does not mean a clean Console.
+- Review ARCHITECTURE's ownership table/workflow before art: builder replaces scene/resets materials; runtime creates board/companion/intro. Proposed first step is narrow visual prefab/theme reference layer, pending approval.
+- Existing Assistant manifest/lock/settings, font churn, recovery files and handoff document retained. Fonts changed further during rendering. Selected-file pre-test ZIP in ignored Logs. No commit/tag; review intentional setup separately from generated/recovery churn before baseline commit.
+- Await approval before implementation. No pre-travel. Manual simulator feel, bell release/repress, audio/haptics, VR keyboard, Quest build/fps remain open. AI mode title observed; grounding/refusal/free-text suite not repeated.
+- Reconciliation: Nov 27 missing-README/pending AI-test notes are historical. README exists; TESTING records Bushra's Nov 29 T-126 to T-128 results. Nov 27 hub cancellation supersedes older hub plan. Use dated draw-call measurements; old-scene autoplay and human tests were not newly certified here.

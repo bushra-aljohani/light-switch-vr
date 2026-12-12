@@ -50,3 +50,8 @@ The Causal Lab can write an anonymous local log of the learner's steps. Using th
 ## Credits
 Third-party material (Unity template and packages, the NeuroMorpho.Org neuron NMO_113909 under CC BY 4.0, cited papers) is listed with licences in `docs/ASSET_CREDITS.md`.
 Science sources: Nagel et al. 2003; Boyden et al. 2005; Zhang et al. 2007; Chow et al. 2010; Liu et al. 2012; Tovote et al. 2016; Nobel Prize press release (5 October 2026). Details in `docs/ASSET_CREDITS.md`.
+
+
+## Baseline before visual polish (2026-12-02)
+
+Codex verified Editor compilation status, RuleCheck 21/21, Bench Self Test 25/26 (known second-bell check), full autoplay Success and Play mode stopped. No redesign. See [test evidence](docs/TESTING.md#controlled-polish-baseline-2026-12-02-codex-pc-editor), [visual ownership / proposed workflow](docs/ARCHITECTURE.md#visual-ownership-audit-before-polish-2026-12-02), and the latest checkpoint at the end of [NEXT_STEPS](docs/NEXT_STEPS.md). Assistant UI exception and manual/Quest tests remain open.

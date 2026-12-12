@@ -513,3 +513,19 @@ Bushra could not finish the lab. Script-driven tests had missed real interaction
 - Priority 4: not done (room props from CC0 sources, a full 60 degree layout); the board, partner and bench are inside about 110 degrees at eye level in the new default view, not 60.
 - Screenshots retaken after this pass: `pres_bench_intro_1..6` (+ `_5b_wand`), `_start`, `_wand_held`, `_beam`, `_test`, `_chambers`, `_claim_feedback`, `_claim`, `_claim2`, `_claim3`, `_success`, plus new `_classic`, `_typing`, `_partner_front`, `_partner_back`. The wand held in a hand overlaps the circuit label "freezing out" in the picture (not a chamber, card or arrow).
 - Honest limits: Priority 4 not done; draw calls 122 (see T-191); typed text sits under the buttons without its own card (plain); the wide default view shows the bench front and the board, but the whole layout is wider than a 60 degree arc.
+
+
+## 2026-12-02 - Controlled polish baseline (Codex)
+
+- Bushra reported Unity AI Assistant activated. Audited existing dirty state: three dynamic Inter SDF assets, Assistant manifest/lock additions, recovery scene/meta, Assistant settings and untracked handoff document. None staged/reverted/committed. Cloud-link settings unchanged; local projectName is still "My project", so this label alone does not verify the reported Cloud name Light_Switch.
+- HEAD and handoff-claude: bc9d527. Preserved 23 selected pre-test source/config/scene files plus hash/status manifest in ignored Logs/polish_baseline_2026-12-02/pretest_snapshot.zip. Selected-file safety copy, not full repository checkpoint. Recovery 0.unity is a different bench copy; retained, not restored.
+- Compilation status clean; RuleCheck 21/21; Bench Self Test 25/26 (second bell); full autoplay Success (4 tests, 1 correct), then expected reset. Exact scope/limits T-193 to T-201. No fresh comprehensive AI suite or Quest test.
+- Captured and inspected 11 interior images in docs/screenshots/baseline_2026-12-02/: intro/mission, wide bench, tools, chambers, companion, Success and actual Game-view overlays. Editor wide sample 123 calls / 18,732 triangles; Quest fps unmeasured. Recorded companion/results and key-hint/caption overlaps, left unchanged.
+- Final Console errors: pre-existing Unity Assistant Markdown TableRenderer exception and self-test failure summary. Three simulator capability warnings; no compiler errors. Play verified off, saved bench clean, background ticking disabled without persistence.
+- Both scenes, core causal/reasoning/KG/AI files, package files and cloud settings match pre-test hashes. Rendering changed three already-dirty dynamic font assets; preserved current files and pre-test ZIP copies. No builder, production source, package or scene edits.
+- Updated README and TESTING, ARCHITECTURE, DECISIONS, DEVLOG, NEXT_STEPS, AI_ASSISTANCE, ASSET_CREDITS. Temporary orchestration only in ignored Temp; local evidence/snapshot in ignored Logs. No third-party art, redesign, Priority 4 work, commit or tag.
+- Await Bushra's review of baseline and proposed narrow visual reference layer. After approval, create a reviewed durable checkpoint before one bounded asset task.
+
+## 2026-12-12 - Submission cleanup
+
+Restored package manifest/lock and three Inter SDF assets from handoff-claude; removed untracked Assistant settings and recovery scene/meta. Inference retained because already committed. Assistant confirmed unloaded, Editor compilation clean, RuleCheck 21/21, full bench autoplay Success (4 tests, 1 correct); Console 0 errors, Play off. Before-polish wide: 141 calls / 33,476 triangles. Existing dirty Foundation scene preserved. No causal model, R1-R14, KG, AI partner or logging implementation edits. Cleanup checkpoint precedes Quest Link / approved visual work; Kimi models not yet supplied. See T-202 to T-205.

@@ -140,3 +140,16 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 - **Claude Code:** the simulator driver and the walk-through, collisions, slot, keys, captions, partner position, classic panel, typed questions, hands and hover, wand, views, tests and docs.
 - **Bushra:** the hand test and the list of problems; the rule that interactions must be tested with simulated input.
 - **Not verified by Claude Code:** feel with a real mouse, F keys on the laptop, sound and haptics, OpenRouter with a key, the VR keyboard, Quest.
+
+
+## Controlled polish baseline (2026-12-02)
+
+- Bushra reported successful Unity AI Assistant activation and requested baseline/workflow before visual changes.
+- Codex audited Git/package/recovery/cloud state, read visual ownership, preserved selected-file snapshot, queried compilation, ran existing RuleCheck/Self Test, drove existing autoplay with virtual P, captured/inspected 11 images, checked Console and hashes, updated docs. Temporary eval scripts outside Assets in ignored Temp; intro/view methods used for capture. Not a fresh full mouse-driven walk-through.
+- Existing Claude Code implementation retained: no causal rules, KG, AI architecture, builder, production source or scene assets edited. Rendering updated three already-dirty dynamic fonts; pre-test copies retained.
+- Unity Assistant package/settings inspected; no art task issued to it. Editor Assistant is separate from in-game partner.
+- Not verified: Quest build/fps, human interaction/comfort/audio/haptics, fresh grounding/refusal/free-text tests, preservation through actual rebuild. Proposed visual extension point unimplemented, approval pending.
+
+## Submission cleanup (2026-12-12)
+
+Bushra authorized removal of Unity Assistant and bounded Quest Link / visual polish work for Dec 14. Codex performed the exact cleanup, retained committed Inference, ran existing rules/autoplay and captured before images. No causal/AI/logging code changed. Kimi models have not arrived; no Kimi assets credited as used. Later visual work will be recorded separately.

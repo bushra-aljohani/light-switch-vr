@@ -89,3 +89,6 @@ The circuit, the tone and the amber silencing light are a simplified teaching mo
 - **Polish pass (2026-11-30):** no new third-party assets. `BenchBatching.cs` and `BenchWandGuard.cs` are own work. The only icon set is Lucide (see above).
 
 - **Hand test 3 (2026-12-01):** no third-party art. The XRI **Spatial Keyboard** sample (Unity, from the XR Interaction Toolkit package via the Package Manager, under `Assets/Samples/XR Interaction Toolkit/3.6.1/Spatial Keyboard`) was imported for typing in a headset. It is an official Unity package sample. No CC0 props were added (Priority 4 not done).
+
+
+- Controlled baseline (2026-12-02): no new art, audio, fonts, third-party code or packages installed. Baseline PNGs capture existing project. Unity AI Assistant 2.23.0-pre.1 and package/config changes were already present, inspected and retained. Priority 4 assets unstarted.
