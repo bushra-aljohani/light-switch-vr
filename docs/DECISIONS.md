@@ -586,3 +586,17 @@ Source: https://openrouter.ai/openai/gpt-4.1-mini/providers
 ## D-115 — explicit exit directions and simpler travel
 
 First-time headset users did not know the bench was behind them. After story/Skip, place a short world-space direction panel once in front of the current position; do not attach it to the head. Keep the gentle floor route and offer Go to bench as an explicit button teleport preserving height and facing the board. Hide directions at the bench. Pedestal shows the controls. Right stick sideways snaps 30°, forward holds teleport aim and release completes. This supersedes D-110's smooth movement/B modifier/click mapping at Bushra's request. Real walking and normal trigger/grip inputs remain. No automatic camera turn or travel.
+
+## D-116 — requested replies have a visible lifecycle
+
+An explicit question acknowledges the currently shown message. Show Thinking immediately, then its answer directly; retain unrelated queued messages. Keep only one request active to avoid Send/Enter duplication. VR Typing now owns keyboard shortcuts, and the same-frame close consumes Enter so it cannot open a claim. Use the existing provider/offline interface; bench controller has a 10 s request deadline and ignores late results. Do not change prompts, grounding, filtering or log schema.
+
+## D-117 — plain progress and rule-preserving claims
+
+Display four workflow steps while preserving the actual eight-test budget. Add a read-only actual-test recap before the three existing rule questions; visible steps 2/3/4 map to diagnosis screens 1/2/3. Bushra approved the wording after being told that observed control behavior cannot substitute for controlNeeded and that Hearing is not a separate RoleKind. Keep actual control outcome as a note, and grade Yes/No on whether it was needed. Result lines state action, mouse and outcome directly.
+
+## D-118 — physical tool feedback and reliable press detection
+
+Play the existing procedural warning tone and a gentle ring pulse on every bell press, independent of stage. Only the existing Stage B callback changes the tone condition in the causal model. The dial labels Stage A's amber lock and Stage B availability; actual positions/markers remain. The tool ray hit/hover was correct, but transient InputAction performed-frame flags were not visible to the tool Update in the simulator; read held state and detect its rising edge instead. Preserve colliders, bindings, one-hand use and model gates.
+
+D-118 verification: the grip diagnostic also had held=true and edge=false with no XRI selection at a valid amber angle. Use local held-grip tracking for the existing stationary dial, keeping normal selection and both original stage gates. Final ray/grip/tool tests passed.

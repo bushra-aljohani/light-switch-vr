@@ -123,3 +123,7 @@ All six Kimi entries above retain the requested credit: **AI-generated with Kimi
 ### Post-story guidance
 
 Turn-around text, Go to bench button and right-stick pedestal hint are project-generated uGUI/TextMeshPro presentation following Bushra's exact instruction. Existing path/materials reused. No additional third-party asset or package.
+
+## Headset-feedback UI/audio fixes
+
+No new third-party assets or packages. Bell press reuses the project's procedurally generated ProceduralAudio.WarningTone. Availability/meaning plaques, plain result rows, Thinking/Send text and claim recap are project-generated uGUI/TextMeshPro. Existing Inter fonts remain OFL; generated atlas changes are not staged in this fix.

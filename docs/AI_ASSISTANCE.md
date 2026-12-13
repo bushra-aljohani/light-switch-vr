@@ -172,3 +172,7 @@ All six hero/room models: **AI-generated with Kimi 3D by Bushra, edited in Blend
 ## December 13 travel feedback
 
 Bushra tested in the headset and confirmed selected-group lighting and crystal placement. She requested clearer post-story directions and simpler right-stick travel, and explicitly left AI/claim tests pending. Codex added the directions/path/Go to bench integration and control hint; no partner/model/rule/graph/logger changes in this follow-up. No human test results were invented.
+
+## December 13 final headset feedback
+
+Bushra supplied the issue list and approved exact four-screen text after Codex explained two mappings that the unchanged rules cannot represent. Codex traced the hidden tutor replies in the live Editor, repaired submission/display/deadline behavior, simplified results/progress, and fixed bell/dial feedback/input. Two requested questions were exercised against the existing live OpenRouter provider; timeout/late-result tests used temporary test doubles in ignored Temp only. No provider/model prompt, causal rules, graph or logger changes. Fixed positions preserved. No reset, clean, checkout/restore or file deletion used; pre-existing font/handoff work is kept outside the commit.

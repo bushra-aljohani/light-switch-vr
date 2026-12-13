@@ -462,3 +462,29 @@ Final Console ground truth: **0 errors**, 4 warnings, compilationFailed=false. E
 Go to bench was exercised via the simulated controller UI, not by calling its callback directly. Final visual check froze the desktop head pose and disabled locomotion providers temporarily in Play mode to capture a stable 1.6 m standing camera: before/after eye Y=1.6, destination Z=-0.26, facing +Z, guide hidden. This camera-capture setup is not a hardware physics/fps test and is removed when Play stops. Earlier unstable simulator pose captures were replaced, not presented as headset evidence. New travel controls and AI/claim still need Bushra's Link test.
 
 Play stopped; Application.isPlaying=false, auto tick off, Standalone XR initialization true and bench Play-start retained. Old CausalLab/Neuron/Gate scene assets unchanged. Original submission-candidate-2 preserved; follow-up checkpoint submission-candidate-2.1. No package/font changes are staged. Unrelated handoff document stays untracked.
+
+## Final headset-feedback regression checks — 2026-12-13
+
+| ID | Check | Actual / result |
+|---|---|---|
+| T-234 | Live session diagnosis | 37 requests completed; older visible answer, 8 queued. Reply queue was hiding requested answers |
+| T-235 | Typed requested questions through spatial Enter, Send and physical Enter | PASS: three single submissions, Thinking then matching visible reply; physical Enter did not open claim. Existing live model gpt-4.1-mini |
+| T-236 | Stalled partner and late completion | PASS: offline blue/ChR2 answer visible at 10.01371 s; late reply ignored |
+| T-237 | Plain results / display-only budget change | Real Budget remains 8; main board uses four-step display and plain one-line action/outcome entries; visual review below |
+| T-238 | Approved four-screen claim mapping | Read-only recap selects no answer; Both maps to original ClaimKind.Both, Yes to original controlNeeded=true; R2 feedback displays visible step 2. Rule screens remain 1–3 internally |
+| T-239 | Bell repeated right-trigger presses, A and B | Final focused tool results recorded below; no stage gate changes to the model |
+| T-240 | Stage B dial, right hand only | Final ray/grab/off-blue-amber results recorded below; amber refused in Stage A |
+| T-241 | Compilation, RuleCheck, autoplay, Console | Final results recorded below |
+| T-242 | Human fixed-position headset acceptance | OPEN: follow QUEST_LINK checklist for new tutor/tool/claim fixes |
+
+Initial trigger checks were failures, not passes: the intended collider was hit/hovered but WasPerformedThisFrame never became true while the held action was Performed. A read-only timing probe confirmed the difference; production input now detects the held state's rising edge. All test doubles, virtual input drivers and static 1.6 m screenshot-camera setup are temporary in ignored Temp / Play mode, not features or headset acceptance. No hardware fps claim.
+
+### Final result of headset-feedback fix pass
+
+PASS: compilation; RuleCheck **21/21**; final bench autoplay **Success at 4 tests**, full completion; Console **0 errors / 4 warnings**. Ten AI submission/deadline checks passed, followed by all final tool/claim checks. Spatial Enter, physical Enter and controller UI Send each submitted once and displayed the requested reply. No-reply fallback appeared at **10.01371 s**, with late completion ignored. Actual live request metadata/replies are in screenshots/feedback_2026-12-13/verification.json.
+
+Final right-controller checks passed: Stage A amber refused; bell repeated audio in A; Stage B entry; amber, blue, off and return to amber by normal ray; grip/sweep to amber; bell on/off state and repeated sound in B. Grip originally showed held=true, edge=false, isSelected=false despite a 43.9-degree amber aim; local held-grip tracking now supplies the intended stationary knob interaction when XRI misses that edge. Existing XRI selection remains.
+
+Four-screen preview/Continue and original Both/Yes enum mapping passed; R2 feedback still points at the correct existing rule screen, displayed as step 2. Model budget remains eight. Original causal model, R1–R14, KG, provider/prompt/filter, logging code and old CausalLab scene were not changed. Fixed positions/locomotion untouched. Human headset checklist remains pending; no audio-hearing or hardware fps result is fabricated. Historical full Bench Self Test 25/26 was not rerun; focused bell regressions above passed.
+
+Play is off (Application.isPlaying=false), auto tick off and original Standalone XR initialization enabled. Package/sample files are untouched. Existing/generated font atlas changes and the unrelated handoff document are excluded from the commit. No git reset/clean/checkout/restore, file deletion, Console clear, installation or CLI update was used.

@@ -1,0 +1,188 @@
+{
+  "mode": "Editor simulated right-controller input; human headset checks pending",
+  "aiChecks": [
+    {
+      "name": "spatial keyboard opens in typing state",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "spatial Enter submits exactly once and shows Thinking",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "spatial_enter answer visible",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "desktop text reaches editor",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Send submits once",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "send answer visible",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "physical Enter submits without opening claim",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "physical_enter answer visible",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "10-second offline fallback visible",
+      "pass": true,
+      "detail": {
+        "elapsed": 10.01371,
+        "answer": "Blue light opens ChR2, a tiny gate in the cell, letting positive ions in to start a nerve signal."
+      }
+    },
+    {
+      "name": "late response ignored",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "toolAndClaimChecks": [
+    {
+      "name": "Stage A amber remains locked",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Stage A bell plays sound",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Stage A repeated bell press plays again",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blue/control unlock unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Stage B entered via UI",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "right ray selects amber in Stage B",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "right ray selects blue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "right ray selects off in Stage B",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "right grip sweep reaches amber",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "right ray returns to amber",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Stage B bell sound and tone on",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Stage B second press sound and tone off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "claim starts with actual-tests review",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "summary Continue does not choose rule answer",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "effect choice maps to Both",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "control Yes maps unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "real budget remains eight",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "existing R2 feedback maps to visible step 2",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "autoplay Success and completes",
+      "pass": true,
+      "detail": {
+        "tests": 4
+      }
+    }
+  ],
+  "liveQuestions": {
+    "answer_spatial_enter": {
+      "question": "What does blue light do?",
+      "answer": "Blue light opens ChR2, a tiny gate in nerve cells, letting positive ions in and starting a nerve signal. This makes the nerve cell active. You could try shining blue light on one cell group to see what the mouse does next.",
+      "visible": "Blue light opens ChR2, a tiny gate in nerve cells, letting positive ions in and starting a nerve signal. This makes the nerve cell active. You could try shining blue light on one cell group to see what the mouse does next.",
+      "decision": "accepted by the safety filter",
+      "model": "openai/gpt-4.1-mini",
+      "costUsd": 0.0007916
+    },
+    "answer_send": {
+      "question": "Which group should I test next?",
+      "answer": "Try testing one more group with blue light to see if turning it on makes the mouse freeze. Freezing means the mouse recalls fear. Which group do you think might cause freezing when activated?",
+      "visible": "Try testing one more group with blue light to see if turning it on makes the mouse freeze. Freezing means the mouse recalls fear. Which group do you think might cause freezing when activated?",
+      "decision": "accepted by the safety filter",
+      "model": "openai/gpt-4.1-mini",
+      "costUsd": 0.0007744
+    },
+    "answer_physical_enter": {
+      "question": "What does blue light do?",
+      "answer": "Blue light opens ChR2, a tiny gate in nerve cells, letting positive ions in and starting a nerve signal. This makes the cell send a message. You could test what happens when you shine blue light on one cell group.",
+      "visible": "Blue light opens ChR2, a tiny gate in nerve cells, letting positive ions in and starting a nerve signal. This makes the cell send a message. You could test what happens when you shine blue light on one cell group.",
+      "decision": "accepted by the safety filter",
+      "model": "openai/gpt-4.1-mini",
+      "costUsd": 0.0002892
+    }
+  },
+  "rules": "21 pass, 0 fail",
+  "consoleErrors": 0,
+  "consoleWarnings": 4,
+  "oldCausalLabSceneUnchanged": true,
+  "realBudgetUnchanged": 8
+}

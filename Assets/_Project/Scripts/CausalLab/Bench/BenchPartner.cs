@@ -26,6 +26,8 @@ namespace LightSwitch
         TMP_Text queueLabel;
         readonly Queue<string> messages=new Queue<string>();
         bool awaitingAcknowledgement,vrPinned;
+        bool questionPending,usingVrKeyboard;
+        Keyboard typingKeyboard;
         Quaternion vrPanelRotation;
         readonly Button[] suggest = new Button[3];
         readonly string[] suggestIds = new string[3];
@@ -44,6 +46,8 @@ namespace LightSwitch
         public System.Func<bool> CanFly;
         public bool Reading { get; private set; }
         public bool Typing { get; private set; }
+        int typingClosedFrame=-1;
+        public bool BlocksShortcuts => Typing || typingClosedFrame==Time.frameCount;
         string typed = "";
         string stateAtSay;
         float fly;                         // 0 = at the wall, 1 = in front of the player
@@ -51,7 +55,7 @@ namespace LightSwitch
         Vector3 lazyVel;
         Vector3 bubbleHomeLocal;
         TMP_Text typedLabel;
-        Button dismissBtn, typeBtn;
+        Button dismissBtn, typeBtn,nextStepBtn;
         const float ReadDistance = 0.80f, ReadSide = 0.22f, ReadScale = 0.6f;
         float glow, nextBlink = 2f, blink;
         static readonly int BaseId = Shader.PropertyToID("_BaseColor");
@@ -101,18 +105,19 @@ namespace LightSwitch
                 suggest[i] = BenchUi.Button(root, "Suggest " + i, "", 34f, i * 270f, 290f, 240f, 100f, () => Ask(k));
             }
             // second row: type your own question (desktop: keyboard + Enter) and dismiss the bubble
-            typeBtn = BenchUi.Button(root, "Type", "Type a question", 30f, 0f, 400f, 520f, 76f, BeginTyping, BenchIcons.Lucide("message-circle"));
+            typeBtn = BenchUi.Button(root, "Type", "Type a question", 30f, 0f, 400f, 520f, 76f, () => { if(typingClosedFrame==Time.frameCount)return;if(Typing)EndTyping(true);else BeginTyping(); }, BenchIcons.Lucide("message-circle"));
             dismissBtn = BenchUi.Button(root, "Dismiss", "Got it", 30f, 540f, 400f, 240f, 76f, Dismiss, BenchIcons.Lucide("check"));
             BenchUi.SetColor(dismissBtn, BenchUi.ButtonChosen);
-            typedLabel = BenchUi.Text(root, "Typed", "", 32f, BenchUi.Ink, 28f, 400f, BW - 56f, 76f, TextAlignmentOptions.MidlineLeft, FontStyles.Normal);
+            typedLabel = BenchUi.Text(root, "Typed", "", 32f, BenchUi.Ink, 28f, 290f, BW - 56f, 100f, TextAlignmentOptions.MidlineLeft, FontStyles.Normal, true);
             typedLabel.gameObject.SetActive(false);
             queueLabel=BenchUi.Text(root,"Queued messages","",24f,BenchUi.ButtonBlue,540f,478f,240f,30f,TextAlignmentOptions.Center);
-            BenchUi.Button(root,"Next step","What should I do next?",30f,0f,515f,780f,76f,()=>lab.AskPreset("q_next"));
+            nextStepBtn=BenchUi.Button(root,"Next step","What should I do next?",30f,0f,515f,780f,76f,()=>lab.AskPreset("q_next"));
             Say("Ask me a question. I only use the lab facts and your tests.", false);
 
             lab.TestFinished += OnTest;
             lab.FeedbackGiven += OnFeedback;
             lab.PartnerAnswered += OnAnswer;
+            lab.PartnerQuestionStarted += OnQuestionStarted;
             lab.Changed += OnChanged;
             OnChanged();
         }
@@ -130,7 +135,7 @@ namespace LightSwitch
         void OnDestroy()
         {
             if (lab == null) return;
-            lab.TestFinished -= OnTest; lab.FeedbackGiven -= OnFeedback; lab.PartnerAnswered -= OnAnswer; lab.Changed -= OnChanged;
+            lab.TestFinished -= OnTest; lab.FeedbackGiven -= OnFeedback; lab.PartnerAnswered -= OnAnswer; lab.PartnerQuestionStarted -= OnQuestionStarted; lab.Changed -= OnChanged;
             EndTyping(false);
         }
 
@@ -143,7 +148,17 @@ namespace LightSwitch
             Say(first ? "The wiring gives you a guess; a test checks it. " + Regex.Split(AfterTest(r),@"(?<=[.!?])\s+")[0] : AfterTest(r));
         }
         void OnFeedback(string text) { Say(TwoSentences(text)); }
-        void OnAnswer(PartnerAnswer a) { Say(TwoSentences(a.text)); }
+        void OnQuestionStarted()
+        {
+            // Sending a question explicitly acknowledges the current reply. Other queued messages stay queued.
+            questionPending=true;awaitingAcknowledgement=false;Reading=true;
+            Say("Thinking...",false);OnChanged();
+        }
+        void OnAnswer(PartnerAnswer a)
+        {
+            if(questionPending){questionPending=false;awaitingAcknowledgement=false;}
+            Say(TwoSentences(a.text));OnChanged();
+        }
 
         public static string AfterTest(TestResult r)
         {
@@ -170,7 +185,7 @@ namespace LightSwitch
         void Say(string text, bool announce = true)
         {
             text=TwoSentences(text);
-            if(announce && awaitingAcknowledgement)
+            if(announce && (awaitingAcknowledgement || questionPending))
             {
                 if(messages.Count==0 || !messages.Contains(text))messages.Enqueue(text);
                 RefreshQueue();return;
@@ -201,7 +216,8 @@ namespace LightSwitch
         /// <summary>"Got it" (or Escape): the partner returns to the wall. The text stays in the bubble there.</summary>
         public void Dismiss()
         {
-            if(Typing)EndTyping(false);
+            if(Typing){EndTyping(false);return;}
+            if(questionPending)return;
             awaitingAcknowledgement=false;Reading=false;
             if(messages.Count>0)Say(messages.Dequeue());
             RefreshQueue();
@@ -211,25 +227,49 @@ namespace LightSwitch
         // ------------------------------------------------------------------ typing a question (desktop: keyboard + Enter)
         public void BeginTyping()
         {
-            if (Typing || lab == null || lab.Model.Finished) return;
-            if (UnityEngine.XR.XRSettings.isDeviceActive && BeginVrKeyboard()) return;
+            if (Typing || lab == null || lab.Model.Finished || lab.PartnerThinking) return;
+            if ((GetComponent<BenchQuestLinkSupport>()?.HeadsetActive==true || UnityEngine.XR.XRSettings.isDeviceActive) && BeginVrKeyboard()) return;
             Typing = true; typed = ""; Reading = CanFly == null || CanFly();
             stateAtSay = StateKey();
-            typedLabel.gameObject.SetActive(true); typeBtn.gameObject.SetActive(false);
+            ShowTypingControls();
             RefreshTyped();
             SetSimulator(false);
-            if (Keyboard.current != null) Keyboard.current.onTextInput += OnChar;
+            typingKeyboard=Keyboard.current;
+            if (typingKeyboard != null) typingKeyboard.onTextInput += OnChar;
+        }
+
+        void ShowTypingControls()
+        {
+            if(typedLabel!=null)typedLabel.gameObject.SetActive(Typing);
+            if(typeBtn!=null)BenchUi.SetLabel(typeBtn,Typing?"Send":"Type a question");
+            if(dismissBtn!=null)BenchUi.SetLabel(dismissBtn,Typing?"Cancel":"Got it");
+            foreach(var button in suggest)if(button!=null)button.gameObject.SetActive(!Typing);
+            if(nextStepBtn!=null)nextStepBtn.interactable=!Typing && !questionPending;
         }
 
         public void EndTyping(bool send)
         {
             if (!Typing) return;
+            var vr=UnityEngine.XR.Interaction.Toolkit.Samples.SpatialKeyboard.GlobalNonNativeKeyboard.instance;
+            if(usingVrKeyboard && vr!=null && vr.keyboard!=null)typed=vr.keyboard.text;
+            string q = typed.Trim();
             Typing = false;
-            if (Keyboard.current != null) Keyboard.current.onTextInput -= OnChar;
-            SetSimulator(true);
-            if (typedLabel != null) typedLabel.gameObject.SetActive(false);
-            if (typeBtn != null) typeBtn.gameObject.SetActive(true);
-            string q = typed.Trim(); typed = "";
+            typingClosedFrame=Time.frameCount;
+            if (typingKeyboard != null) typingKeyboard.onTextInput -= OnChar;
+            typingKeyboard=null;
+            if(usingVrKeyboard)
+            {
+                usingVrKeyboard=false;
+                if(vr!=null && vr.keyboard!=null)
+                {
+                    vr.keyboard.onTextSubmitted.RemoveListener(OnVrSubmitted);
+                    vr.keyboard.onTextUpdated.RemoveListener(OnVrUpdated);
+                    vr.keyboard.onClosed.RemoveListener(OnVrClosed);
+                    vr.HideKeyboard();
+                }
+            }
+            else SetSimulator(true);
+            ShowTypingControls();typed = "";
             if (send && q.Length > 0) lab.AskFree(q);
         }
 
@@ -239,19 +279,28 @@ namespace LightSwitch
         {
             var vr = UnityEngine.XR.Interaction.Toolkit.Samples.SpatialKeyboard.GlobalNonNativeKeyboard.instance;
             if (vr == null || vr.keyboard == null) return false;
+            Typing=true;usingVrKeyboard=true;typed="";Reading=true;stateAtSay=StateKey();
             vr.keyboard.onTextSubmitted.RemoveListener(OnVrSubmitted);
             vr.keyboard.onTextSubmitted.AddListener(OnVrSubmitted);
+            vr.keyboard.onTextUpdated.RemoveListener(OnVrUpdated);
+            vr.keyboard.onTextUpdated.AddListener(OnVrUpdated);
+            vr.keyboard.onClosed.RemoveListener(OnVrClosed);
+            vr.keyboard.onClosed.AddListener(OnVrClosed);
+            vr.keyboard.submitOnEnter=true;
+            ShowTypingControls();RefreshTyped();
             vr.ShowKeyboard(string.Empty);
             return true;
         }
 
         void OnVrSubmitted(UnityEngine.XR.Interaction.Toolkit.Samples.SpatialKeyboard.KeyboardTextEventArgs args)
         {
-            var vr = UnityEngine.XR.Interaction.Toolkit.Samples.SpatialKeyboard.GlobalNonNativeKeyboard.instance;
-            if (vr != null && vr.keyboard != null) { vr.keyboard.onTextSubmitted.RemoveListener(OnVrSubmitted); vr.HideKeyboard(); }
-            string text = args.keyboardText;
-            if (!string.IsNullOrWhiteSpace(text) && lab != null) { Reading = true; stateAtSay = StateKey(); lab.AskFree(text); }
+            if(!Typing)return;
+            typed=args.keyboardText;EndTyping(true);
         }
+        void OnVrUpdated(UnityEngine.XR.Interaction.Toolkit.Samples.SpatialKeyboard.KeyboardTextEventArgs args)
+        {if(Typing && usingVrKeyboard){typed=args.keyboardText;RefreshTyped();}}
+        void OnVrClosed(UnityEngine.XR.Interaction.Toolkit.Samples.SpatialKeyboard.KeyboardTextEventArgs args)
+        {if(Typing && usingVrKeyboard)EndTyping(false);}
 
         /// <summary>Types text as if from the keyboard (used by tests and the on-screen path). Desktop and VR keyboards both end here.</summary>
         public void TypeText(string text) { foreach (var c in text) OnChar(c); }
@@ -303,6 +352,8 @@ namespace LightSwitch
         {
             title.text = lab.Partner.Name;
             var m = lab.Model;
+            if(questionPending && !lab.PartnerThinking)
+            {questionPending=false;awaitingAcknowledgement=false;messages.Clear();Say("Ask me a question. I only use the lab facts and your tests.",false);RefreshQueue();}
             string[] ids;
             if (lab.ClaimIsOpen) ids = new[] { "q_control", "q_freeze", "q_light" };
             else if (m.InStageB) ids = new[] { "q_tone", "q_amber", "q_where" };
@@ -313,8 +364,11 @@ namespace LightSwitch
             {
                 suggestIds[i] = ids[i];
                 BenchUi.SetLabel(suggest[i], ShortLabel(ids[i]));
-                suggest[i].interactable = !m.Finished && !lab.InputLocked;
+                suggest[i].interactable = !m.Finished && !lab.InputLocked && !questionPending;
             }
+            typeBtn.interactable=!m.Finished && !questionPending;
+            dismissBtn.interactable=!questionPending;
+            nextStepBtn.interactable=!Typing && !questionPending && !m.Finished;
         }
 
         static string ShortLabel(string id)

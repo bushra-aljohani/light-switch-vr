@@ -31,6 +31,8 @@ namespace LightSwitch
         public event System.Action<TestResult> TestStarted, TestFinished;
         /// <summary>The partner answered a question (the same answer that the classic partner panel shows).</summary>
         public event System.Action<PartnerAnswer> PartnerAnswered;
+        public event System.Action PartnerQuestionStarted;
+        public bool PartnerThinking { get; private set; }
         /// <summary>A wrong-claim scaffold question (R1-R14), also again when the AI has put it in simpler words.</summary>
         public event System.Action<string> FeedbackGiven;
         public string Message => message;
@@ -99,6 +101,7 @@ namespace LightSwitch
         RoleKind chosenRole = RoleKind.Memory; bool roleChosen;
         string message = "";
         PartnerAnswer lastAnswer;
+        OfflineLabPartner offlinePartner;
         AudioClip toneClip;
         bool claimOpen;
 
@@ -110,7 +113,8 @@ namespace LightSwitch
         {
             Model = new CausalLabModel(KnowledgeGraph.Load(kgJson));
             // The AI partner only works when OPENROUTER_API_KEY is set outside the project; otherwise (or on any error) the offline partner answers.
-            Partner = new OpenRouterLabPartner(Model, new OfflineLabPartner(Model, presetsJson), llmModel);
+            offlinePartner = new OfflineLabPartner(Model, presetsJson);
+            Partner = new OpenRouterLabPartner(Model, offlinePartner, llmModel);
             toneClip = ProceduralAudio.WarningTone();
             circuit.Build(Model);
             circuit.GroupClicked += SelectGroup;
@@ -525,6 +529,7 @@ namespace LightSwitch
         public void Restart(int? seed = null)
         {
             StopAllCoroutines();
+            PartnerThinking = false;
             Busy = false; claimOpen = false;
             startPanel.gameObject.SetActive(false);
             SetPlayAreaVisible(true);
@@ -581,12 +586,40 @@ namespace LightSwitch
 
         IEnumerator AskRoutine(PartnerQuery q)
         {
+            if (benchMode && PartnerThinking) yield break;
+            PartnerThinking = true;
+            PartnerQuestionStarted?.Invoke();
             Model.AiQuestions++;
             Model.Log.AddQuestion(q.presetId ?? "free_text");
-            Task<PartnerAnswer> task = Partner.AskAsync(q, Model.Snapshot(), CancellationToken.None);
-            while (!task.IsCompleted) yield return null;
-            if (task.IsFaulted) { partnerPanel.SetContent(Partner.Name, "Sorry, I could not answer that."); yield break; }
-            lastAnswer = task.Result;
+            var state = Model.Snapshot();
+            Task<PartnerAnswer> task = null;
+            using (var cancellation = new CancellationTokenSource())
+            {
+                try { task = Partner.AskAsync(q, state, cancellation.Token); }
+                catch (System.Exception) { }
+                float deadline = benchMode ? Time.realtimeSinceStartup + 10f : float.PositiveInfinity;
+                while (task != null && !task.IsCompleted && Time.realtimeSinceStartup < deadline) yield return null;
+                bool failed = task == null || !task.IsCompleted || task.IsFaulted || task.IsCanceled;
+                if (!failed) lastAnswer = task.Result;
+                else
+                {
+                    cancellation.Cancel();
+                    if (task != null)
+                    {
+                        if (task.IsFaulted) _ = task.Exception;
+                        else if (!task.IsCompleted) _ = task.ContinueWith(t => { _ = t.Exception; }, TaskContinuationOptions.OnlyOnFaulted);
+                    }
+                    if (!benchMode)
+                    {
+                        PartnerThinking = false;
+                        partnerPanel.SetContent(Partner.Name, "Sorry, I could not answer that."); yield break;
+                    }
+                    lastAnswer = offlinePartner.AskAsync(q, state, CancellationToken.None).GetAwaiter().GetResult();
+                }
+            }
+            if (lastAnswer == null || string.IsNullOrWhiteSpace(lastAnswer.text))
+                lastAnswer = offlinePartner.AskAsync(q, state, CancellationToken.None).GetAwaiter().GetResult();
+            PartnerThinking = false;
             LastAnswerText = lastAnswer.text;
             string path = string.IsNullOrEmpty(lastAnswer.pathText) ? "" : $"\n<size=65%><color=#7fe>Path: {lastAnswer.pathText}</color></size>";
             partnerPanel.SetContent(Partner.Name, lastAnswer.text + path);

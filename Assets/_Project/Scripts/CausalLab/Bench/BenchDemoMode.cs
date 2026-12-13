@@ -45,7 +45,7 @@ namespace LightSwitch
         };
 
         protected override bool F2Resets => true;
-        protected override bool KeysBlocked => partnerRef != null && partnerRef.Typing;
+        protected override bool KeysBlocked => partnerRef != null && partnerRef.BlocksShortcuts;
         // F1, F2, F3 also on 6, 7, 8 (laptops where the F row needs the Fn key; the simulator does not use these digits)
         protected override bool AltKey(Keyboard kb, int n) => (n == 1 && kb.digit6Key.wasPressedThisFrame) || (n == 2 && kb.digit7Key.wasPressedThisFrame) || (n == 3 && kb.digit8Key.wasPressedThisFrame);
         public void SetClassic(BenchClassicPanel panel) { classic = panel; }

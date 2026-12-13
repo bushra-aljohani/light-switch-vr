@@ -318,3 +318,26 @@ BenchCrystalBall.Close now reveals the path and a fixed, once-placed Story exit 
 BenchRightHandComfort still owns real-headset input only. It feeds horizontal stick to the existing 30° SnapTurnProvider and forward-hold/release to the existing teleport interactor. ContinuousMoveProvider is disabled/restored with other owned providers. Desktop simulator behavior and the model API are unchanged. Existing movement vignette remains available for snap turn; no new package.
 
 Core/DemoMode.ReleaseCameraView only releases desktop camera ownership before the explicit Go to bench teleport. Existing scene behavior changes only when this new API is called by the bench; the call is guarded for Editor/Standalone. No Android certification is claimed.
+
+## Typed questions and simplified bench UI
+
+```mermaid
+flowchart LR
+  Keyboard[Spatial keyboard Enter / desktop Enter / Send] --> Submit[BenchPartner unified typing submission]
+  Submit --> Ask[CausalLabController AskRoutine: one active bench request]
+  Ask --> Thinking[PartnerQuestionStarted: show Thinking immediately]
+  Ask --> Provider[Existing OpenRouterLabPartner]
+  Provider --> Reply[PartnerAnswered: show this answer directly]
+  Ask -->|failure or 10 s deadline| Offline[Existing OfflineLabPartner]
+  Offline --> Reply
+  Reply --> Queue[Other messages remain queued for Got it]
+  Model[Unchanged causal model and R1–R14] --> Results[Plain result lines and four-step display]
+  Results --> Recap[Claim step 1: actual-test recap]
+  Recap --> Rules[Steps 2–4: original three rule answers]
+```
+
+VR keyboard onTextUpdated/onTextSubmitted/onClosed are subscribed/unsubscribed by BenchPartner; no sample changes. Typing and its closing frame block Demo Mode shortcuts. Request timeout/fault goes through the same offline answer format and normal answer event; late tasks cannot publish another reply. Question logging still happens once with the existing event/schema.
+
+Bell sound/pulse is local feedback; the existing BenchController Stage B callback still owns Model.ToneOn. Dial label changes with AmberUnlocked, which still comes from Model.InStageB. Right-trigger edge detection uses existing XRI action readers; dial geometry reads the normal curve origin. No locomotion/fixed-position/scene changes.
+
+The stationary dial also tracks a right-hand grip that begins while hovered, then follows the normal pointer plane until release. This preserves grip/sweep behavior if XRI misses the performed-frame flag; it does not move the tool body, alter bindings or change model gates.

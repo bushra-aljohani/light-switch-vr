@@ -1,5 +1,15 @@
 # Next steps (latest baseline 2026-12-02; historical updates below)
 
+## Latest headset-feedback fixes — 2026-12-13
+
+Scope: typed tutor replies, simpler display/claim wording, readable results, bell feedback and amber availability only. Fixed positions, locomotion, crystal-ball layout/video, causal model, R1–R14, real eight-test budget, graph and logger are unchanged. Bushra approved the four-screen wording and explicitly prohibited git reset/clean/checkout/restore or file deletion without approval; none is needed for this work. Preserve the pre-existing uncommitted font changes and unrelated handoff document.
+
+Typed questions now show Thinking immediately, use the same Send/Enter submission path, display that request's reply before unrelated queued messages, and fall back offline after at most ten seconds. Real tests of both requested questions passed; spatial Enter, physical Enter and the Send button submitted once each. A stalled-task test displayed the offline blue-light answer at 10.01 s; late completion did not replace it.
+
+Main board shows Your results so far and one plain result line per test. The large eight-test counter is replaced by Step 1–4 presentation; model budget and checks stay intact. Claim screens: actual tests (Continue), What happened? (approved blue/amber/both/neither/insufficient choices), Did you need the control mouse to reach your answer? (actual control-result note, Yes/No), What does this group do? (memory / passes the freeze signal / not part of fear response). No separate hearing-role claim was invented.
+
+Bell sound/short ring cue runs in both stages; Stage A sound is a preview and does not enable the experiment's tone condition. Stage B preserves the existing tone on/off condition. Dial explains Amber unlocks in Stage B; board and dial announce when available. Trigger polling uses the sustained pressed state plus a local edge: the simulator reported pressed=true but its one-frame performed flag stayed false on these tools. Final tool/grab verification is recorded in TESTING.
+
 ## Latest checkpoint correction — 2026-12-13
 
 Bushra reported in-headset that the wand now lights the selected group and the crystal-ball position is good. She has not tested the AI partner or claim in this revision. These remain pending, along with actual Left Eye captures and focused fps; no complete human A–D sequence is inferred from the qualitative report.
@@ -140,3 +150,13 @@ Compilation completed with no compiler errors; RuleCheck 21/21, autoplay Success
 Final human Link test and Left Eye captures remain OPEN: runtime Oculus, loader initialized, display.running=false, no native XR devices; a direct subsystem start also did not activate a display. No headset pass or sustained fps is claimed. Two retained Pipeline transport errors remain visible; zero compiler errors. Console was not cleared. Play was stopped and Application.isPlaying read false; auto tick off, Standalone XR initialization enabled, bench-only Play-start retained to preserve unsaved Foundation state. Unrelated docs/HANDOFF_Light_Switch_CS732.md is excluded from the commit. Save the requested submission-candidate-2 as a code/evidence checkpoint with these manual checks pending.
 
 Final travel check: desktop controller UI Go to bench passed (position/facing/height preserved, instructions hidden); standing capture used fixed 1.6 m desktop pose, not a headset test. Final RuleCheck 21/21, autoplay Success/full completion, compilation passed, Console 0 errors / 4 warnings. Play off and auto tick off; XR initialization restored. Core/DemoMode adds only ReleaseCameraView so an explicit desktop navigation button can release the recording camera. Optional scenes/core causal logic are unchanged. Save submission-candidate-2.1 separately and wait for Bushra to enable Link for AI/claim and new control acceptance.
+
+### Final result of headset-feedback fix pass
+
+PASS: compilation; RuleCheck **21/21**; final bench autoplay **Success at 4 tests**, full completion; Console **0 errors / 4 warnings**. Ten AI submission/deadline checks passed, followed by all final tool/claim checks. Spatial Enter, physical Enter and controller UI Send each submitted once and displayed the requested reply. No-reply fallback appeared at **10.01371 s**, with late completion ignored. Actual live request metadata/replies are in screenshots/feedback_2026-12-13/verification.json.
+
+Final right-controller checks passed: Stage A amber refused; bell repeated audio in A; Stage B entry; amber, blue, off and return to amber by normal ray; grip/sweep to amber; bell on/off state and repeated sound in B. Grip originally showed held=true, edge=false, isSelected=false despite a 43.9-degree amber aim; local held-grip tracking now supplies the intended stationary knob interaction when XRI misses that edge. Existing XRI selection remains.
+
+Four-screen preview/Continue and original Both/Yes enum mapping passed; R2 feedback still points at the correct existing rule screen, displayed as step 2. Model budget remains eight. Original causal model, R1–R14, KG, provider/prompt/filter, logging code and old CausalLab scene were not changed. Fixed positions/locomotion untouched. Human headset checklist remains pending; no audio-hearing or hardware fps result is fabricated. Historical full Bench Self Test 25/26 was not rerun; focused bell regressions above passed.
+
+Play is off (Application.isPlaying=false), auto tick off and original Standalone XR initialization enabled. Package/sample files are untouched. Existing/generated font atlas changes and the unrelated handoff document are excluded from the commit. No git reset/clean/checkout/restore, file deletion, Console clear, installation or CLI update was used.
