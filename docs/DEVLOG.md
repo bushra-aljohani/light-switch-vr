@@ -599,3 +599,8 @@ Final right-controller checks passed: Stage A amber refused; bell repeated audio
 Four-screen preview/Continue and original Both/Yes enum mapping passed; R2 feedback still points at the correct existing rule screen, displayed as step 2. Model budget remains eight. Original causal model, R1–R14, KG, provider/prompt/filter, logging code and old CausalLab scene were not changed. Fixed positions/locomotion untouched. Human headset checklist remains pending; no audio-hearing or hardware fps result is fabricated. Historical full Bench Self Test 25/26 was not rerun; focused bell regressions above passed.
 
 Play is off (Application.isPlaying=false), auto tick off and original Standalone XR initialization enabled. Package/sample files are untouched. Existing/generated font atlas changes and the unrelated handoff document are excluded from the commit. No git reset/clean/checkout/restore, file deletion, Console clear, installation or CLI update was used.
+
+
+## 2026-12-13 — checkpoint before automated submission recording
+
+Starting from 2fc8f63: preserve the current lab, layout, rules, AI provider and old CausalLab scene. Bushra approved official Unity Recorder and an Editor-only automated recording run, with two live model answers, eight genuine tests and correct four-screen claim. Recordings/ is already ignored. Pre-existing Inter Regular atlas changes and the unrelated handoff document remain uncommitted. No reset, clean, checkout/restore or deletion is authorized.
