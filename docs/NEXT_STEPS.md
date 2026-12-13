@@ -1,6 +1,16 @@
 # Next steps (latest baseline 2026-12-02; historical updates below)
 
-The latest baseline and approval checkpoint is at the end of this file. Earlier dated entries are historical.
+## Current submission revision — 2026-12-13
+
+This entry supersedes the December 12 physical-wand and primitive-intro notes below. Bushra stopped that diagnosis and requested the normal controller UI ray. The bench now uses controller hover/trigger, desktop click, or keys 1–4 to select and fire; a prediction card is still required. The wand is a visual beam source only. No causal model, diagnosis rule, graph or logging changes.
+
+The ball is 3 m behind the bench centre, near the opposite wall. Spawn is 1.2 m in front, facing the ball with the bench behind. The idle exhibit shows only the ball, pedestal and touch hint. Its fixed 1.6 m screen plays Bushra's 72 s video, then only the scientist and mission cards; full playback took 80.80 s including transitions. B/Space skips, Replay restarts during playback, leaving/reapproaching replays afterward. See [top-down proof](screenshots/submission_2026-12-13/layout_top_down.png).
+
+Automated checks: compilation succeeded, RuleCheck 21/21, autoplay reached Success with 4 tests and completed. Fresh simulated controller UI A:A/B:B/C:C/D:D; desktop clicks and number keys also A:A/B:B/C:C/D:D. Latest wide Editor sample: 130 draw calls, 62,062 triangles (before polish: 141 / 33,476). Human Quest acceptance and focused Link frame rate remain open until recorded; desktop evidence is not Left Eye evidence.
+
+Tutor default: openai/gpt-4.1-mini, concept glossary and progress guidance, at most three short sentences. Existing no-answer-leak filter and offline fallback remain. Live T-126–T-128 passed; five actual replies cost $0.0007792–$0.0008004 each. Full replies are in [AI_EXAMPLES.md](AI_EXAMPLES.md). Cleanup checkpoint is bdd530e / pre-polish; submission-candidate-2 is the requested final tag, pending final review/commit.
+
+Use the Current submission revision section above. Older dated entries below are historical and do not override Bushra's December 13 instructions.
 
 Working folder: `C:\Users\Bushr\CS732_Final` only. Another agent is working on Lab 8 (separate folder; do not touch).
 
@@ -92,3 +102,29 @@ Working folder: `C:\Users\Bushr\CS732_Final` only. Another agent is working on L
 - Existing Assistant manifest/lock/settings, font churn, recovery files and handoff document retained. Fonts changed further during rendering. Selected-file pre-test ZIP in ignored Logs. No commit/tag; review intentional setup separately from generated/recovery churn before baseline commit.
 - Await approval before implementation. No pre-travel. Manual simulator feel, bell release/repress, audio/haptics, VR keyboard, Quest build/fps remain open. AI mode title observed; grounding/refusal/free-text suite not repeated.
 - Reconciliation: Nov 27 missing-README/pending AI-test notes are historical. README exists; TESTING records Bushra's Nov 29 T-126 to T-128 results. Nov 27 hub cancellation supersedes older hub plan. Use dated draw-call measurements; old-scene autoplay and human tests were not newly certified here.
+
+
+## Latest authorized scope — 2026-12-12 (supersedes earlier pending-work notes)
+
+Bushra explicitly authorized Kimi visual props, Quest Link corrections, tutor wording/queue/dock and the crystal-ball intro. These approvals supersede the older "Priority 4 not approved" notes for these specific supplied props; no unrelated features are planned. Cleanup was committed as bdd530e and tagged pre-polish.
+
+Before submission, complete human Quest Link acceptance: aim and trigger at A–D; confirm correct direct group before propagated activity, comfortable motion and stable height, right-hand-only tools/claim/keyboard, fixed partner readability and queued messages, crystal-ball proximity/replay/skip and floor path. Take actual Left Eye captures, not camera renders labelled as headset tests. Confirm focused 72-Hz Link delivery on the actual PC/headset; Editor update rate is not headset fps.
+
+Keep the historical 25/26 Bench Self Test second-bell harness issue open until physically checked; no fabricated all-green result. No Android build or pre-travel tag. Arabic is optional only after required checks pass; currently deferred. Stop after the reviewed commit/report and wait for Bushra.
+
+
+### Final checkpoint status — 2026-12-12
+
+Visual-polish art work froze at the three-hour limit. Required follow-up input/acknowledgement corrections are documented separately. Latest wide sample: **144 draw calls / 62,846 triangles** (before 141 / 33,476; Editor view/pose differ). Crystal gate opening/ions and neuron, mission, floor path, plain claim and docked tutor were captured and inspected at 1920x1080; these are **desktop camera captures**, not Left Eye evidence.
+
+Final autoplay after the glass-ray correction: Success, tests 4, correct 1, completed and returned to Testing. RuleCheck 21/21. Simulator investigation: first grab harness did not acquire the wand; mouse-driven harness acquired it and recorded three aimed groups correctly, but the low group missed. After glass-ray correction the low position still missed in the repeated run when letters shuffled. The ray-isolation A-D checks passed; full simulator A-D aiming is **not passed**. Under AGENTS.md's two-failure rule, no more aiming retries are made in this checkpoint. Aimed lower-group geometry/input must be inspected before acceptance.
+
+Latest Link probes reported no active display. Human A-D aiming, Left Eye screenshots, all-right-hand reach/keyboard, comfort after movement and focused 72-Hz delivery remain OPEN. No submission-candidate tag until these blockers are resolved. Arabic deferred. The latest tutor policy is acknowledgement-only: new actions/questions queue messages instead of replacing the message being read. Stand now reaches the floor beside the left bench end.
+
+No protected model, diagnosis, graph, grounding-fact, logging or optional-scene file changes; the CausalLabController difference is only the headset guard on desktop U. Cleanup package/font versions will be restored again after rendering. Unrelated handoff document remains unstaged. Existing unsaved Foundation state is preserved; a bench-only Play-start target prevents duplicate rigs during the next review.
+
+### Candidate 2 final audit — 2026-12-13
+
+Compilation completed with no compiler errors; RuleCheck 21/21, autoplay Success, fresh simulated controller UI A–D, desktop mouse/keys and live AI T-126–T-128 passed. Protected-file hash audit passed with only the explicitly authorized input/partner/glossary exceptions; original model, R1–R14, KG and logger and old scenes are unchanged. Packages/manifest.json, packages-lock.json and all three Inter SDF files were restored to bc9d527 after rendering. Credential-pattern scan found none in the reviewed candidate files.
+
+Final human Link test and Left Eye captures remain OPEN: runtime Oculus, loader initialized, display.running=false, no native XR devices; a direct subsystem start also did not activate a display. No headset pass or sustained fps is claimed. Two retained Pipeline transport errors remain visible; zero compiler errors. Console was not cleared. Play was stopped and Application.isPlaying read false; auto tick off, Standalone XR initialization enabled, bench-only Play-start retained to preserve unsaved Foundation state. Unrelated docs/HANDOFF_Light_Switch_CS732.md is excluded from the commit. Save the requested submission-candidate-2 as a code/evidence checkpoint with these manual checks pending.

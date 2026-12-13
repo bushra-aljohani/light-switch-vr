@@ -28,7 +28,7 @@ namespace LightSwitch
             board = FindFirstObjectByType<BenchBoard>();
             intro = FindFirstObjectByType<BenchIntro>();
             partnerRef = FindFirstObjectByType<BenchPartner>();
-            if (!UnityEngine.XR.XRSettings.isDeviceActive) SetView(0, true);
+            if (!UnityEngine.XR.XRSettings.isDeviceActive && intro.crystal==null) SetView(0, true);
         }
 
         // index 1 is where the autoplay starts, 2 = claim form, 3 = partner, 4 = results (the classic autoplay uses these numbers)
@@ -82,6 +82,7 @@ namespace LightSwitch
             if (kb.periodKey.wasPressedThisFrame && partnerRef != null) { partnerRef.BeginTyping(); return; }
             if (kb.enterKey.wasPressedThisFrame) { board.OpenClaimForLastTested(); return; }       // the claim is about the group tested last
             if (kb.iKey.wasPressedThisFrame) { intro.Play(); return; }
+            for(int i=0;i<4;i++)if(kb[NumberKeys[i]].wasPressedThisFrame){benchLab.SelectGroup(benchLab.Model.IdOfLetter(BenchRoles.Letters[i]));benchLab.FireNow();return;}
             base.OnKey(kb);
         }
 

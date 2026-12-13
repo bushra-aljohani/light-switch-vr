@@ -1,0 +1,5 @@
+Source: https://polyhaven.com/a/granite_tile
+License: CC0 1.0 Universal (Public Domain Dedication)
+https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded 2026-12-12. 1K diffuse and OpenGL normal maps; no source scripts.

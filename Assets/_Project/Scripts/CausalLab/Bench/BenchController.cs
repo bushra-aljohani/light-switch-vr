@@ -119,7 +119,7 @@ namespace LightSwitch
             var bt = GameObject.Find("Bench top"); if (bt != null) BenchSolids.AddBench(bt.GetComponent<Collider>());
             BenchSolids.AddCollider(monitor.LearnedChamber.GetComponent<Collider>());
             BenchSolids.AddCollider(monitor.ControlChamber.GetComponent<Collider>());
-            var inner = new Bounds(); inner.SetMinMax(new Vector3(-3f, 0f, -2.55f), new Vector3(3f, 3f, 2.14f));
+            var inner = new Bounds(); inner.SetMinMax(new Vector3(-3f, 0f, -3.05f), new Vector3(3f, 3f, 2.14f));
             BenchSolids.SetRoom(inner);
         }
 

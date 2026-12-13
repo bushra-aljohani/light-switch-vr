@@ -21,6 +21,7 @@ namespace LightSwitch
         readonly KnowledgeGraph kg;
         readonly PresetsData presets;
         readonly List<PresetQuestion> questions = new List<PresetQuestion>();
+        readonly Dictionary<string,int> hintLevels=new Dictionary<string,int>();
 
         public OfflineLabPartner(CausalLabModel model, TextAsset presetsJson)
         {
@@ -28,6 +29,7 @@ namespace LightSwitch
             kg = model.Kg;
             presets = JsonUtility.FromJson<PresetsData>(presetsJson.text);
             foreach (var q in presets.questions) questions.Add(new PresetQuestion { id = q.id, text = q.text });
+            questions.Add(new PresetQuestion{id="q_next",text="What should I do next?"});
         }
 
         public string Name => "Lab partner (offline)";
@@ -37,6 +39,10 @@ namespace LightSwitch
         public Task<PartnerAnswer> AskAsync(PartnerQuery query, ExperimentState state, CancellationToken ct)
         {
             string id = query.presetId;
+            string words=(query.freeText??"").ToLowerInvariant();
+            if(id==null && (words.Contains("next") || words.Contains("hint")))id="q_next";
+            if(id==null && words.Contains("sufficient"))id="q_sufficient";
+            if(id==null && words.Contains("necessary"))id="q_necessary";
             if (id == null && !string.IsNullOrWhiteSpace(query.freeText)) id = MatchPreset(query.freeText);
             PartnerAnswer a;
             if (id == null)
@@ -48,8 +54,9 @@ namespace LightSwitch
             if (state.ShowControlHint)
             {
                 a.hint = presets.method_hint;
-                a.text += " " + presets.method_hint;
+                a.text = System.Text.RegularExpressions.Regex.Split(a.text,@"(?<=[.!?])\s+")[0]+" "+presets.method_hint;
             }
+            a.text=OpenRouterLabPartner.Clean(a.text);
             return Task.FromResult(a);
         }
 
@@ -58,6 +65,12 @@ namespace LightSwitch
         {
             switch (id)
             {
+                case "q_next":
+                    string progress=model.TestsUsed+"|"+model.InStageB+"|"+model.ControlDoneFor(model.SelectedGroup??"");
+                    hintLevels.TryGetValue(progress,out int level);hintLevels[progress]=level+1;
+                    return new PartnerAnswer{text=PlainPartnerText.NextStep(model,level),grounded=true};
+                case "q_sufficient":return new PartnerAnswer{text="Sufficient means that turning the group ON is enough to make the mouse freeze. Can you compare the same blue test in both mice?",grounded=true};
+                case "q_necessary":return new PartnerAnswer{text="Necessary means the mouse needs that group to freeze to the tone. Does turning the group OFF stop freezing compared with the tone alone?",grounded=true};
                 case "q_freeze": return Freeze(s);
                 case "q_control": return Control(s);
                 case "q_light": return Light();
@@ -72,6 +85,8 @@ namespace LightSwitch
 
         string T(string qid, string key)
         {
+            string plain=PlainPartnerText.Template(qid,key);
+            if(plain!=null)return plain;
             foreach (var q in presets.questions)
                 if (q.id == qid) foreach (var a in q.answers) if (a.key == key) return a.text;
             return "";

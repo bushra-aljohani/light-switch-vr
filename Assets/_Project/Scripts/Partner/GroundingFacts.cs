@@ -13,6 +13,17 @@ namespace LightSwitch
         {
             var kg = m.Kg;
             var facts = new List<string>();
+            facts.Add("Glossary - control: the mouse that never learned fear; use the same light test in both mice to check whether learning matters.");
+            facts.Add("Glossary - sufficient: turning a group ON is enough to produce an outcome in the tested conditions.");
+            facts.Add("Glossary - necessary: the outcome needs that group in the tested conditions; turning it OFF stops the outcome.");
+            facts.Add("Glossary - blue light / ChR2: blue opens ChR2, a tiny gate in nerve cells; positive ions (tiny charged particles) enter and start a nerve signal.");
+            facts.Add("Glossary - amber silencing: amber keeps the targeted cells quiet in this simplified model; compare tone alone with tone plus amber.");
+            facts.Add("Glossary - freezing: the mouse keeps its body still; this is the behavior measured by this experiment.");
+            facts.Add("Glossary - fear memory: a learned link between the tone and danger that can be recalled later.");
+            facts.Add("Teaching guidance: explain concepts freely in simple words, suggest an experiment or comparison, but never identify the answer group or claim the learner has evidence they did not collect.");
+            facts.Add("Bench controls: after placing a prediction card, point the right controller's normal UI ray at a group and press the trigger to select it and run the test. The wand only shows the test's light beam.");
+            facts.Add("Current progress: " + (m.InStageB?"Stage B is open.":m.StageAComplete?"Blue/control comparison done; Stage B is available.":"Stage A: compare a blue-light test with its control."));
+            facts.Add("Current method suggestion: " + PlainPartnerText.NextStep(m,0));
 
             foreach (var n in kg.Nodes)
             {

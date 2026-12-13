@@ -18,7 +18,7 @@ namespace LightSwitch
     {
         const float W = 1300f, H = 740f;
         const int Rows = CausalLabModel.Budget;
-        static readonly string[] Questions = { "What can you conclude?", "Was a control needed?", "What is this group's role?" };
+        static readonly string[] Questions = { "What did turning this group ON or OFF show?", "Did you need to compare with the control mouse?", "What does this group do?" };
         static readonly ClaimKind[] Claims = { ClaimKind.Sufficient, ClaimKind.Necessary, ClaimKind.Both, ClaimKind.Neither, ClaimKind.CannotConclude };
 
         CausalLabController lab;
@@ -36,6 +36,9 @@ namespace LightSwitch
         readonly Button[] roleBtn = new Button[4];
         readonly int[] roleNote = new int[4];            // 0 = no idea yet, 1..4 = BenchRoles index + 1
         bool roleWasChosenBefore;
+        bool vrClaimPlaced;
+        Vector3 wallPosition,wallScale;
+        Quaternion wallRotation;
 
         /// <summary>The learner asked to see the story again.</summary>
         public event Action ReplayRequested, ClassicRequested;
@@ -53,6 +56,7 @@ namespace LightSwitch
             lab = controller;
             root = BenchUi.World(gameObject, W, H, 0.00115f);
             if (hasPose) transform.localPosition = poseLocal;
+            wallPosition=transform.position;wallRotation=transform.rotation;wallScale=transform.localScale;
             BenchUi.Card(root, "Board", BenchUi.Paper, 0f, 0f, W, H, 22f);
             BenchUi.Panel(root, "Mission band", BenchUi.Ink, 0f, 0f, W, 70f);
             BenchUi.Panel(root, "Mission band fill", BenchUi.Ink, 0f, 30f, W, 40f, false);      // square lower edge
@@ -205,6 +209,19 @@ namespace LightSwitch
             var m = lab.Model;
             bool showResults = m.Finished;
             bool showClaim = !showResults && lab.ClaimIsOpen;
+            bool vr=FindAnyObjectByType<BenchQuestLinkSupport>()?.HeadsetActive==true;
+            if(vr && showClaim && !vrClaimPlaced && Camera.main!=null)
+            {
+                var cam=Camera.main.transform;var forward=Vector3.ProjectOnPlane(cam.forward,Vector3.up).normalized;
+                // World canvas keeps its centre pivot; place it once, rather than following the head.
+                transform.localScale=Vector3.one*0.00048f;
+                transform.rotation=Quaternion.LookRotation(forward);
+                var centre=cam.position+forward*0.6f-Vector3.up*0.28f;
+                transform.position=centre;
+                vrClaimPlaced=true;
+            }
+            else if(vrClaimPlaced && (!showClaim || !vr))
+            {transform.SetPositionAndRotation(wallPosition,wallRotation);transform.localScale=wallScale;vrClaimPlaced=false;}
             evidence.gameObject.SetActive(!showResults && !showClaim);
             claim.gameObject.SetActive(showClaim);
             results.gameObject.SetActive(showResults);
@@ -283,9 +300,9 @@ namespace LightSwitch
             }
             string[][] labels =
             {
-                new[] { "1 · Sufficient for freezing", "2 · Necessary for freezing to the tone", "3 · Both" },
-                new[] { "1 · Control needed", "2 · No control needed", "" },
-                new[] { "1 · Holds the memory", "2 · Passes it on", "3 · Not involved" },
+                new[] { "ON makes it freeze", "OFF stops tone freezing", "Both of these" },
+                new[] { "Yes, compare both mice", "No comparison needed", "" },
+                new[] { "Remembers the fear", "Passes the freeze order", "Not involved" },
             };
             int chosen = screen == 1 ? (lab.ClaimKindChosen ? (int)lab.ChosenClaimKind : -1)
                        : screen == 2 ? (lab.ClaimControlChosen ? (lab.ChosenControlNeeded ? 0 : 1) : -1)
@@ -303,6 +320,7 @@ namespace LightSwitch
             extra[0].gameObject.SetActive(screen == 1); extra[1].gameObject.SetActive(screen == 1);
             BenchUi.SetColor(extra[0], screen == 1 && lab.ClaimKindChosen && lab.ChosenClaimKind == ClaimKind.Neither ? BenchUi.ButtonChosen : BenchUi.ButtonBlue);
             BenchUi.SetColor(extra[1], screen == 1 && lab.ClaimKindChosen && lab.ChosenClaimKind == ClaimKind.CannotConclude ? BenchUi.ButtonChosen : BenchUi.ButtonBlue);
+            BenchUi.SetLabel(extra[0],"Neither of these");BenchUi.SetLabel(extra[1],"Not enough evidence yet");
             BenchUi.SetLabel(backBtn, screen == 1 ? "Back to tests" : "Back");
             BenchUi.SetLabel(nextBtn, screen == 3 ? "Submit" : "Next");
             bool answered = screen == 1 ? lab.ClaimKindChosen : screen == 2 ? lab.ClaimControlChosen : lab.ClaimRoleChosen;

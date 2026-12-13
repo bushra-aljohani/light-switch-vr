@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d33cdf7a0e7ae744958d0dbc8bda2aa, type: 3}
+  m_Name: BenchPresentation
+  m_EditorClassIdentifier: Assembly-CSharp::LightSwitch.BenchPresentationSettings
+  benchTop: {fileID: 2100000, guid: b1171b9ee9a2f094aa44a38c4cd3ad1e, type: 2}
+  floor: {fileID: 2100000, guid: 31cc8435e5b6c3b408f5470bd5055705, type: 2}
+  wall: {fileID: 2100000, guid: fc92c86c89fa397498a634bd8bb48674, type: 2}
+  metal: {fileID: 2100000, guid: 18c0f826ad6a59b4b93d3b7fe7054c88, type: 2}
+  brass: {fileID: 2100000, guid: 7a8c5d23141bb864981bdeb0641b5dda, type: 2}
+  rubber: {fileID: 2100000, guid: 770ff627e0a16a243ad76f7f334a6788, type: 2}
+  glass: {fileID: 2100000, guid: 88b1a445ca673d14bbfd7fa4a1a23a67, type: 2}
+  fur: {fileID: 2100000, guid: f8618c127b4cde849acf91a116a24114, type: 2}
+  channelPrefab: {fileID: 2147922840552169902, guid: c9b541e93b0b39f4ca881be1c3a81bd7, type: 3}
+  neuronPrefab: {fileID: 3727652667393876352, guid: 03f9f5c2e72cf7a4da10a0bf40993c50, type: 3}
+  storyVideo: {fileID: 32900000, guid: b4949bc7f10389e4fa71ee5ecc5dc864, type: 3}
+  volume: {fileID: 11400000, guid: 54cdc7c2a667ff745a62ee57f7b3e396, type: 2}
+  pcPipeline: {fileID: 11400000, guid: f1ca5997b02385b4e97fd54146e18852, type: 2}
+  kimiMouse: {fileID: 919132149155446097, guid: d43a258ab43b73c449f085a72155c23a, type: 3}
+  kimiDial: {fileID: 919132149155446097, guid: 59c5c6b341d5e234a9dd74cf81b81f13, type: 3}
+  kimiBell: {fileID: 919132149155446097, guid: 8c4ca6ee54d990a408bea968cec8d2a4, type: 3}
+  kimiShelf: {fileID: 919132149155446097, guid: 224d676c38ff8fa498af880b6707db43, type: 3}
+  kimiPlant: {fileID: 919132149155446097, guid: ff97080e09ee1a8448066a9a83a91294, type: 3}
+  kimiSink: {fileID: 919132149155446097, guid: cfe7557b3986fb04db61c4c7234c961c, type: 3}

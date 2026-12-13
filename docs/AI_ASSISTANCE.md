@@ -153,3 +153,18 @@ Honest record of what Claude Code (AI) produced versus what Bushra did. Updated 
 ## Submission cleanup (2026-12-12)
 
 Bushra authorized removal of Unity Assistant and bounded Quest Link / visual polish work for Dec 14. Codex performed the exact cleanup, retained committed Inference, ran existing rules/autoplay and captured before images. No causal/AI/logging code changed. Kimi models have not arrived; no Kimi assets credited as used. Later visual work will be recorded separately.
+
+
+## 2026-12-12 — Codex submission pass
+
+Bushra supplied and checked the six FBXs and source files: **AI-generated with Kimi 3D by Bushra, edited in Blender** — Cute_Lab_Mouse, Lab_Control_Knob, Brass_Service_Bell, Modern_Lab_Wall_Shelf, Potted_Lab_Plant and Modern_Lab_Sink. Bushra performed the Quest Link tests and reported comfort, targeting, layout and accessibility problems.
+
+Codex removed the approved Assistant/recovery churn, created the pre-polish checkpoint, remapped source materials to URP, integrated visual children/room props, added bench-only lighting/material presentation, adapted real-headset input/comfort, changed claim and partner wording/queue/docking at Bushra's request, and replaced the floating intro with the requested crystal-ball exhibit. Codex ran Editor checks and captured/inspected screenshots. Scripted ray checks are identified separately from human/controller tests; no manual acceptance was invented.
+
+The existing Claude-built causal model, R1-R14, knowledge graph, grounding facts, logging architecture and optional scenes were retained. A single input guard in CausalLabController prevents desktop U from redirecting a headset-held wand. Partner changes are presentation and method-hint wording explicitly authorized by Bushra; safety/no-leak checks remain. No Arabic integration was attempted while required tests remained open. No secrets, credentials or unrelated handoff document were staged.
+
+## 2026-12-13 — owner-directed submission corrections
+
+Bushra supplied Light_Switch_Story.mp4, chose the simpler normal-controller selection flow, specified exact ball/spawn placement and the two final cards, and requested a stronger tutor with concept explanations. Codex integrated the existing video, replaced bench target input, added glossary/progress grounding, tested real OpenRouter replies, and updated documentation/evidence. No claim is made that Codex authored Bushra's video.
+
+All six hero/room models: **AI-generated with Kimi 3D by Bushra, edited in Blender**. Their source FBX/Blender assets and colours are retained. Claude's original causal model, R1–R14 diagnosis, knowledge graph and logger remain unchanged. Existing no-answer-leak filter retained. AI answers are generated live only if the existing external key is available; deterministic offline text remains the fallback. No credentials recorded. No Arabic package installed.

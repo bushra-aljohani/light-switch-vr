@@ -108,7 +108,7 @@ namespace LightSwitch
                 if (m.SelectedLight != LightMode.Blue) { target = dialAnchor; line = "Turn the dial to blue."; return; }
                 if (needControl && !m.ControlMouseSelected) { target = controlAnchor; line = "Touch the control chamber."; return; }
                 if (!needControl && m.ControlMouseSelected) { target = learnedAnchor; line = "Touch the learned chamber."; return; }
-                target = hologramAnchor; line = needControl ? "Aim the wand at the same group." : "Aim the wand, pull the trigger.";
+                target = hologramAnchor; line = needControl ? "Point at the same group and press the trigger." : "Point at a group and press the trigger.";
                 return;
             }
             bool amberDone = false;
@@ -118,7 +118,7 @@ namespace LightSwitch
             if (!m.ToneOn) { target = bellAnchor; line = "Press the bell for the tone."; return; }
             if (m.SelectedLight != LightMode.Amber) { target = dialAnchor; line = "Turn the dial to amber."; return; }
             if (!m.Prediction.HasValue) { target = slotAnchor; line = "Pick a card: freeze or no freeze."; return; }
-            target = hologramAnchor; line = "Aim the wand at a group.";
+            target = hologramAnchor; line = "Point at a group and press the trigger.";
         }
     }
 }

@@ -40,7 +40,8 @@ namespace LightSwitch
 
         void Update()
         {
-            if (UnityEngine.XR.XRSettings.isDeviceActive || Time.time < nextTick) return;
+            var xr=FindAnyObjectByType<BenchQuestLinkSupport>();
+            if ((xr!=null && xr.HeadsetActive) || UnityEngine.XR.XRSettings.isDeviceActive || Time.time < nextTick) return;
             nextTick = Time.time + 0.2f;
             if (demo == null) demo = FindFirstObjectByType<DemoMode>();
             foreach (var n in new[] { "Left Controller", "Right Controller" })

@@ -529,3 +529,45 @@ Bushra could not finish the lab. Script-driven tests had missed real interaction
 ## 2026-12-12 - Submission cleanup
 
 Restored package manifest/lock and three Inter SDF assets from handoff-claude; removed untracked Assistant settings and recovery scene/meta. Inference retained because already committed. Assistant confirmed unloaded, Editor compilation clean, RuleCheck 21/21, full bench autoplay Success (4 tests, 1 correct); Console 0 errors, Play off. Before-polish wide: 141 calls / 33,476 triangles. Existing dirty Foundation scene preserved. No causal model, R1-R14, KG, AI partner or logging implementation edits. Cleanup checkpoint precedes Quest Link / approved visual work; Kimi models not yet supplied. See T-202 to T-205.
+
+
+## 2026-12-12 — submission cleanup, Kimi presentation and Quest Link corrections (Codex)
+
+Cleanup checkpoint: bdd530e, tagged pre-polish. Restored committed packages/fonts; removed Assistant settings and recovery copies. Committed inference 2.6.1 remains. No system proxy/security/credential changes.
+
+Bench-only presentation uses persistent settings, URP materials/profile, one reflection probe, active-only circuit accents and visual child swaps for all six supplied Kimi models. Source FBX scale is 1, collider generation off; original scripts, colliders and interaction roots remain. Mouse is unrigged: existing whole-body crouch/tilt/walk is retained; separate animated feet/ears are not supplied by the new mesh. BenchBuilder reapplies the presentation hook after regeneration.
+
+Bushra's live Link feedback expanded the approved scope: real-floor pose ownership, simulator hand-off, A calibration, right-hand movement with XRI tunneling vignette, 30-degree snap turn, held teleport aim, reachable claim UI, simpler tutor wording and queued messages. Subsequent feedback replaced all partner flying with a fixed left-end stand and replaced the floating story with the entrance crystal-ball exhibit. These are explicit user-requested corrections, not a change to the experiment model.
+
+Wand correction: bench uses an exact tip ray, rather than the broad sphere cast; U cannot redirect a physical headset wand. A–D physical-ray checks all passed despite another preselected group. Full simulator grab harness initially failed to acquire the wand; that run is not a wand interaction pass. Manual headset A–D verification is still required.
+
+Measured desktop regression: RuleCheck 21/21; autoplay observed Success (4 tests, 1 correct), completed and reset; mice remain within chamber bounds; current wide 141 calls / 62,658 triangles; crystal story reached mission at 43.93 s. Final retest details and unresolved manual checks are in TESTING. No Android build. Arabic deferred until required headset checks pass.
+
+Changed areas: Bench presentation/Quest/intro/UI scripts; precise-ray option in LightWand; one headset guard in CausalLabController.WandFire; partner wording/presentation only; bench scene; own art/data/prefab/shader assets; licensed Poly Haven textures; Kimi source art; docs/screenshots. CausalLabModel, ReasoningDiagnosis, KnowledgeGraph/kg.json, GroundingFacts, ReasoningLog and optional scenes are preserved.
+
+
+### Final checkpoint status — 2026-12-12
+
+Visual-polish art work froze at the three-hour limit. Required follow-up input/acknowledgement corrections are documented separately. Latest wide sample: **144 draw calls / 62,846 triangles** (before 141 / 33,476; Editor view/pose differ). Crystal gate opening/ions and neuron, mission, floor path, plain claim and docked tutor were captured and inspected at 1920x1080; these are **desktop camera captures**, not Left Eye evidence.
+
+Final autoplay after the glass-ray correction: Success, tests 4, correct 1, completed and returned to Testing. RuleCheck 21/21. Simulator investigation: first grab harness did not acquire the wand; mouse-driven harness acquired it and recorded three aimed groups correctly, but the low group missed. After glass-ray correction the low position still missed in the repeated run when letters shuffled. The ray-isolation A-D checks passed; full simulator A-D aiming is **not passed**. Under AGENTS.md's two-failure rule, no more aiming retries are made in this checkpoint. Aimed lower-group geometry/input must be inspected before acceptance.
+
+Latest Link probes reported no active display. Human A-D aiming, Left Eye screenshots, all-right-hand reach/keyboard, comfort after movement and focused 72-Hz delivery remain OPEN. No submission-candidate tag until these blockers are resolved. Arabic deferred. The latest tutor policy is acknowledgement-only: new actions/questions queue messages instead of replacing the message being read. Stand now reaches the floor beside the left bench end.
+
+No protected model, diagnosis, graph, grounding-fact, logging or optional-scene file changes; the CausalLabController difference is only the headset guard on desktop U. Cleanup package/font versions will be restored again after rendering. Unrelated handoff document remains unstaged. Existing unsaved Foundation state is preserved; a bench-only Play-start target prevents duplicate rigs during the next review.
+
+## 2026-12-13 — submission correction requested by Bushra
+
+Replaced bench physical-wand targeting with the existing XRI UI-button route. BenchGroupSelection creates one transparent UI target per sphere; GroupNode keeps view-only hover state. Selection feeds the existing SelectGroup/FireNow API; recorded TestStarted drives the visual-only wand beam. LightWand and BenchSolids return to the committed behavior for other scenes. CausalLabController changes are bench input/help guards only. Fresh controller input tests recorded A:A, B:B, C:C, D:D; desktop clicks/keys also passed. Earlier reused simulator/mouse-point harness failures are retained in ignored Temp and not counted as passes.
+
+Replaced primitive story with VideoPlayer reading Bushra's existing Light_Switch_Story.mp4, audio disabled. Two final title cards only; 72 s clip, 80.80 s whole sequence measured. Moved entrance pedestal to z=-2.125 (bench centre z=0.875), spawn z=-0.925 facing -Z; widened entrance wall clearance for the screen. Added top-down geometry proof and desktop captures. No forced headset motion.
+
+Upgraded bench/default provider to openai/gpt-4.1-mini and added plain concept glossary/progress facts without hidden roles. Kept the same safety filter and graph traversal. Input prompt capped at 16,000 UTF-8 bytes plus protocol overhead, output at 180 tokens; observed replies below $0.001 each. T-126–T-128 all passed; five real examples saved in docs/AI_EXAMPLES.md.
+
+Changed bench presentation/input/UI/editor scripts and bench scene; authorized partner wording/grounding/provider files; user video import; docs and screenshots. CausalLabModel, ReasoningDiagnosis R1–R14, KnowledgeGraph/kg.json, ReasoningLog and original CausalLab/Neuron/Gate scene files remain protected. No package installs, Arabic, pre-travel tag or unrelated features. Final headset acceptance remains a separate recorded check.
+
+### Candidate 2 final audit — 2026-12-13
+
+Compilation completed with no compiler errors; RuleCheck 21/21, autoplay Success, fresh simulated controller UI A–D, desktop mouse/keys and live AI T-126–T-128 passed. Protected-file hash audit passed with only the explicitly authorized input/partner/glossary exceptions; original model, R1–R14, KG and logger and old scenes are unchanged. Packages/manifest.json, packages-lock.json and all three Inter SDF files were restored to bc9d527 after rendering. Credential-pattern scan found none in the reviewed candidate files.
+
+Final human Link test and Left Eye captures remain OPEN: runtime Oculus, loader initialized, display.running=false, no native XR devices; a direct subsystem start also did not activate a display. No headset pass or sustained fps is claimed. Two retained Pipeline transport errors remain visible; zero compiler errors. Console was not cleared. Play was stopped and Application.isPlaying read false; auto tick off, Standalone XR initialization enabled, bench-only Play-start retained to preserve unsaved Foundation state. Unrelated docs/HANDOFF_Light_Switch_CS732.md is excluded from the commit. Save the requested submission-candidate-2 as a code/evidence checkpoint with these manual checks pending.

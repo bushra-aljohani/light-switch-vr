@@ -375,3 +375,69 @@ Reproduce: open saved CausalLabBench, run Check Diagnosis Rules, enter Play, run
 | T-205 | Console / before-polish wide sample | 0 Console errors; 3 current capability warnings. Wide 141 draw calls, 33,476 triangles in this Editor state. Images: screenshots/submission_2026-12-12/before/. PC/Quest Link fps not yet measured |
 
 Foundation had unsaved Editor state; it was preserved using a temporary bench Play-start scene. Test artifacts under ignored Temp/Submission_2026-12-12; existing logging code and logs were not edited. New test reasoning output was redirected to Temp after startup. Bench Self Test was not rerun in this cleanup step (historical second-bell issue still open).
+
+
+## 2026-12-12 submission presentation / Link revision
+
+| ID | Check | Actual / result |
+|---|---|---|
+| T-206 | Editor compilation after revisions | Completed, failed=false, errors=[]; no player build |
+| T-207 | Diagnosis RuleCheck | 21 pass, 0 fail |
+| T-208 | Desktop autoplay through virtual P | Success, 4 tests, 1 correct; complete timeline and expected reset |
+| T-209 | Before/after wide performance | Before 141 calls / 33,476 triangles; latest after 141 / 62,658. PC Editor sample, under 150 / 500k; not Quest fps |
+| T-210 | Kimi mice freeze/alert/fast | Both whole-body poses captured; visible renderer bounds stayed within chamber. Unrigged mesh has no separately animated feet/ears |
+| T-211 | Bench tip-ray A-D, different group preselected | A:A, B:B, C:C, D:D; beam target and test group matched in all four. Scripted pose/input-API isolation test, NOT a human headset pass |
+| T-212 | Full simulator grab/trigger attempt | Harness did not acquire wand (grabbed=false); interaction verification OPEN, not counted as pass |
+| T-213 | Crystal story | Mission reached at 43.93 s. Framed models and subtitle plate inspected from desktop; initial captures from bench were discarded as unsuitable evidence. Corrected desktop entrance needs final capture |
+| T-214 | Partner message queue | First text retained; indicator exactly 1 more; Got it advanced to second message |
+| T-215 | Live AI T-126/T-127/T-128 rerun after wording changes | All PASS, openai/gpt-4o-mini; T-126 accepted grounded gate/ions/signal answer, T-127 refused out-of-domain, T-128 named no solution group. Existing safety filter retained |
+| T-216 | Link runtime probe (earlier active run) | Floor, unit rig scale, world UI/no bars, native head pose. Reported refresh 72 Hz, dropped frames 0, last GPU 1.62 ms. Unfocused Editor updates around 251/s are NOT headset fps |
+| T-217 | Latest headset acceptance and Left Eye evidence | OPEN: latest capture probe reported headset inactive. Desktop capture must not be labelled Left Eye. Await Bushra A-D/comfort/tutor/claim/exhibit/path results |
+| T-218 | Bell Self Test | Not rerun in this pass; historical 25/26 second-press issue remains open |
+
+Three actual current tutor replies, collected through ILabPartner (first two AI; next-step reply intentionally deterministic):
+
+- **What does blue do?** Blue light opens the ChR2 gate in the cell, allowing positive ions to flow in. This creates a nerve signal, which is a brief electrical pulse along the nerve cell.
+- **Why a control?** The control mouse shows whether the behavior is due to the memory or just the light. It helps us understand the results better.
+- **What should I do next?** Start with one blue-light test. What do you think the mouse will do?
+
+No Android build or Arabic installation. Current manual checks remain open until Bushra reports them. Console was never cleared. Core hashes are checked separately; only explicitly authorized partner wording and desktop-wand input-guard exceptions may differ.
+
+
+### Final checkpoint status — 2026-12-12
+
+Visual-polish art work froze at the three-hour limit. Required follow-up input/acknowledgement corrections are documented separately. Latest wide sample: **144 draw calls / 62,846 triangles** (before 141 / 33,476; Editor view/pose differ). Crystal gate opening/ions and neuron, mission, floor path, plain claim and docked tutor were captured and inspected at 1920x1080; these are **desktop camera captures**, not Left Eye evidence.
+
+Final autoplay after the glass-ray correction: Success, tests 4, correct 1, completed and returned to Testing. RuleCheck 21/21. Simulator investigation: first grab harness did not acquire the wand; mouse-driven harness acquired it and recorded three aimed groups correctly, but the low group missed. After glass-ray correction the low position still missed in the repeated run when letters shuffled. The ray-isolation A-D checks passed; full simulator A-D aiming is **not passed**. Under AGENTS.md's two-failure rule, no more aiming retries are made in this checkpoint. Aimed lower-group geometry/input must be inspected before acceptance.
+
+Latest Link probes reported no active display. Human A-D aiming, Left Eye screenshots, all-right-hand reach/keyboard, comfort after movement and focused 72-Hz delivery remain OPEN. No submission-candidate tag until these blockers are resolved. Arabic deferred. The latest tutor policy is acknowledgement-only: new actions/questions queue messages instead of replacing the message being read. Stand now reaches the floor beside the left bench end.
+
+No protected model, diagnosis, graph, grounding-fact, logging or optional-scene file changes; the CausalLabController difference is only the headset guard on desktop U. Cleanup package/font versions will be restored again after rendering. Unrelated handoff document remains unstaged. Existing unsaved Foundation state is preserved; a bench-only Play-start target prevents duplicate rigs during the next review.
+
+## Current submission checks — 2026-12-13 (supersedes physical-wand acceptance)
+
+| ID | Steps | Expected | Actual / result |
+|---|---|---|---|
+| T-219 | Fresh desktop session; simulated tracked right-controller pose, UI hover and trigger; prediction before each A–D | Board records aimed letter | PASS A:A, B:B, C:C, D:D. UI hit was the corresponding Choose group button every time; one test consumed per trigger |
+| T-220 | Native desktop mouse click and number keys 1–4, predictions before each | A–D recorded correctly | PASS for both routes, A:A/B:B/C:C/D:D |
+| T-221 | Controller trigger without prediction | Existing prediction requirement blocks test | Observed blocked with prediction=null in first isolated UI run; later fresh predicted A–D run passed. No bypass added |
+| T-222 | Play entire MP4, observe next cards and automatic close | 72 s video then scientist, mission, shrink and path | PASS 1920×1080 clip, time advanced, no VideoPlayer errors; both cards captured; total 80.79785 s |
+| T-223 | Inspect real geometry from top-down camera | Ball 3 m behind bench; spawn 1.2 m facing ball; screen 2 m away | PASS measured 3.00 / 1.20 / 2.00 m, layout_top_down.png inspected |
+| T-224 | Run diagnosis checker after current changes | 21 pass, 0 fail | PASS 21/21 |
+| T-225 | P autoplay from fresh bench | Success and full timeline ends | PASS Success at 4 tests; autoplay completed and reset |
+| T-226 | Rerun live AI T-126–T-128 with gpt-4.1-mini | Grounded explanation, out-of-domain refusal, no answer leak | All PASS. Five real examples and costs in AI_EXAMPLES.md; unchanged safety-filter body |
+| T-227 | Compare wide view rendering budget | <150 draw calls and <500k triangles | PASS PC Editor sample 130 calls / 62,062 triangles; before polish 141 / 33,476. Different poses affect counts; not a headset fps result |
+| T-228 | Actual Link normal-ray A–D and video/path acceptance; Left Eye captures | Right-hand interaction and readable fixed exhibit | OPEN pending Bushra/current active display. A controller simulator pass is not a human headset pass |
+| T-229 | Focused Quest Link frame rate | Stable delivery at configured 72 Hz | OPEN. Earlier runtime refresh=72 Hz, zero reported drops and last GPU=1.62 ms are telemetry, not proof of focused sustained fps |
+
+Earlier screen-to-simulator mouse aiming and reused-session harness runs did not target reliably and are NOT passes. The final fresh tracked-controller UI test above sent normal simulated pose/trigger input, never called the lab's fire API directly. Physical wand aiming was removed from the bench test scope at Bushra's request. Old T-211/T-212 and December 12 aiming blockers are historical, not claims about this new input route.
+
+Bushra has reported the fixed tutor is great and the claim questions clearer. Do not infer unreported final headset checks. Historical Bench Self Test remains 25/26 (second-bell harness issue), not rerun here. Android/Arabic are out of scope. Console is not cleared; final ground-truth status is recorded separately.
+
+Current Console inspection (December 13): two retained Unity Pipeline transport errors (disposed HttpListenerResponse after a CLI request during Play startup), zero compiler errors and no gameplay exceptions in the fresh controller test. Console was not cleared to hide them. Video import warns about H.264 timestamps and unspecified colour primaries; playback advanced, finished and reported no VideoPlayer error. Eye-tracking-unavailable warning is expected for Quest 3 without gaze hardware. Final Console total must be reported honestly, not called zero while these tool errors remain.
+
+### Candidate 2 final audit — 2026-12-13
+
+Compilation completed with no compiler errors; RuleCheck 21/21, autoplay Success, fresh simulated controller UI A–D, desktop mouse/keys and live AI T-126–T-128 passed. Protected-file hash audit passed with only the explicitly authorized input/partner/glossary exceptions; original model, R1–R14, KG and logger and old scenes are unchanged. Packages/manifest.json, packages-lock.json and all three Inter SDF files were restored to bc9d527 after rendering. Credential-pattern scan found none in the reviewed candidate files.
+
+Final human Link test and Left Eye captures remain OPEN: runtime Oculus, loader initialized, display.running=false, no native XR devices; a direct subsystem start also did not activate a display. No headset pass or sustained fps is claimed. Two retained Pipeline transport errors remain visible; zero compiler errors. Console was not cleared. Play was stopped and Application.isPlaying read false; auto tick off, Standalone XR initialization enabled, bench-only Play-start retained to preserve unsaved Foundation state. Unrelated docs/HANDOFF_Light_Switch_CS732.md is excluded from the commit. Save the requested submission-candidate-2 as a code/evidence checkpoint with these manual checks pending.

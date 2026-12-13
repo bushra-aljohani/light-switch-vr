@@ -1,0 +1,289 @@
+{
+  "items": [
+    {
+      "asset": "Brass_Service_Bell",
+      "name": "MAT_Bell_Underside",
+      "color": {
+        "r": 0.017641954123973846,
+        "g": 0.013702083379030228,
+        "b": 0.012286487966775894,
+        "a": 1
+      },
+      "metallic": 0.10000000149011612,
+      "roughness": 0.6000000238418579,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    },
+    {
+      "asset": "Brass_Service_Bell",
+      "name": "MAT_Bell_SatinBrass",
+      "color": {
+        "r": 0.6795424818992615,
+        "g": 0.3915724754333496,
+        "b": 0.061246052384376526,
+        "a": 1
+      },
+      "metallic": 0.8199999928474426,
+      "roughness": 0.25999999046325684,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    },
+    {
+      "asset": "Brass_Service_Bell",
+      "name": "MAT_Bell_DarkWood",
+      "color": {
+        "r": 0.0423114113509655,
+        "g": 0.017641954123973846,
+        "b": 0.012286487966775894,
+        "a": 1
+      },
+      "metallic": 0,
+      "roughness": 0.47999998927116394,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    },
+    {
+      "asset": "Cute_Lab_Mouse",
+      "name": "MAT_Lab_Mouse_SoftWhitePink",
+      "color": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 1
+      },
+      "metallic": 1,
+      "roughness": 1,
+      "baseMap": "Cute_Mouse_1.jpg",
+      "normalMap": "Cute_Mouse_0.png",
+      "ormMap": "Cute_Mouse_2.jpg"
+    },
+    {
+      "asset": "Lab_Control_Knob",
+      "name": "MAT_Knob_CharcoalBase",
+      "color": {
+        "r": 0.020288562402129173,
+        "g": 0.03189603239297867,
+        "b": 0.045186202973127365,
+        "a": 1
+      },
+      "metallic": 0.15000000596046448,
+      "roughness": 0.41999998688697815,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    },
+    {
+      "asset": "Lab_Control_Knob",
+      "name": "MAT_Knob_BrushedSteel",
+      "color": {
+        "r": 0.520995557308197,
+        "g": 0.5840784311294556,
+        "b": 0.637596845626831,
+        "a": 1
+      },
+      "metallic": 0.8799999952316284,
+      "roughness": 0.3100000023841858,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    },
+    {
+      "asset": "Lab_Control_Knob",
+      "name": "MAT_Knob_Markings",
+      "color": {
+        "r": 0.34670406579971313,
+        "g": 0.6653872728347778,
+        "b": 0.8227857351303101,
+        "a": 1
+      },
+      "metallic": 0.15000000596046448,
+      "roughness": 0.3799999952316284,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    },
+    {
+      "asset": "Modern_Lab_Sink",
+      "name": "MAT_Sink_ToeKickDrain",
+      "color": {
+        "r": 0.05448027700185776,
+        "g": 0.08228270709514618,
+        "b": 0.10461648553609848,
+        "a": 1
+      },
+      "metallic": 0.3499999940395355,
+      "roughness": 0.47999998927116394,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    },
+    {
+      "asset": "Modern_Lab_Sink",
+      "name": "MAT_Sink_CabinetWhite",
+      "color": {
+        "r": 0.7230551242828369,
+        "g": 0.7991027235984802,
+        "b": 0.838798999786377,
+        "a": 1
+      },
+      "metallic": 0.03999999910593033,
+      "roughness": 0.41999998688697815,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    },
+    {
+      "asset": "Modern_Lab_Sink",
+      "name": "MAT_Sink_BrushedMetal",
+      "color": {
+        "r": 0.48514994978904724,
+        "g": 0.5711248517036438,
+        "b": 0.6172065734863281,
+        "a": 1
+      },
+      "metallic": 0.8799999952316284,
+      "roughness": 0.27000001072883606,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    },
+    {
+      "asset": "Modern_Lab_Sink",
+      "name": "MAT_Sink_WhiteCeramic",
+      "color": {
+        "r": 0.8713670969009399,
+        "g": 0.9046611785888672,
+        "b": 0.9215818643569946,
+        "a": 1
+      },
+      "metallic": 0.029999999329447746,
+      "roughness": 0.2800000011920929,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    },
+    {
+      "asset": "Modern_Lab_Wall_Shelf",
+      "name": "MAT_Labware_ClearGlass",
+      "color": {
+        "r": 0.5647115111351013,
+        "g": 0.8227857351303101,
+        "b": 0.9130986332893372,
+        "a": 0.30000001192092896
+      },
+      "metallic": 0,
+      "roughness": 0.11999999731779099,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    },
+    {
+      "asset": "Modern_Lab_Wall_Shelf",
+      "name": "MAT_Labware_BlueLiquid",
+      "color": {
+        "r": 0.12213877588510513,
+        "g": 0.5520114302635193,
+        "b": 0.7681511640548706,
+        "a": 0.7799999713897705
+      },
+      "metallic": 0,
+      "roughness": 0.2199999988079071,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    },
+    {
+      "asset": "Modern_Lab_Wall_Shelf",
+      "name": "MAT_Shelf_CleanWhite",
+      "color": {
+        "r": 0.8468732237815857,
+        "g": 0.8962693810462952,
+        "b": 0.9215818643569946,
+        "a": 1
+      },
+      "metallic": 0.05000000074505806,
+      "roughness": 0.36000001430511475,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    },
+    {
+      "asset": "Modern_Lab_Wall_Shelf",
+      "name": "MAT_Shelf_LightBlue",
+      "color": {
+        "r": 0.26635560393333435,
+        "g": 0.520995557308197,
+        "b": 0.68668532371521,
+        "a": 1
+      },
+      "metallic": 0.18000000715255737,
+      "roughness": 0.3799999952316284,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    },
+    {
+      "asset": "Potted_Lab_Plant",
+      "name": "MAT_Plant_Foliage",
+      "color": {
+        "r": 0.07618538290262222,
+        "g": 0.32314321398735046,
+        "b": 0.11953842639923096,
+        "a": 1
+      },
+      "metallic": 0,
+      "roughness": 0.5400000214576721,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    },
+    {
+      "asset": "Potted_Lab_Plant",
+      "name": "MAT_Plant_WhiteCeramic",
+      "color": {
+        "r": 0.8468732237815857,
+        "g": 0.8879231214523315,
+        "b": 0.8962693810462952,
+        "a": 1
+      },
+      "metallic": 0.029999999329447746,
+      "roughness": 0.3199999928474426,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    },
+    {
+      "asset": "Potted_Lab_Plant",
+      "name": "MAT_Plant_Soil",
+      "color": {
+        "r": 0.03189603239297867,
+        "g": 0.023153366521000862,
+        "b": 0.017641954123973846,
+        "a": 1
+      },
+      "metallic": 0,
+      "roughness": 0.9399999976158142,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    },
+    {
+      "asset": "Potted_Lab_Plant",
+      "name": "MAT_Plant_Stems",
+      "color": {
+        "r": 0.14702726900577545,
+        "g": 0.08865558356046677,
+        "b": 0.0423114113509655,
+        "a": 1
+      },
+      "metallic": 0,
+      "roughness": 0.7200000286102295,
+      "baseMap": "",
+      "normalMap": "",
+      "ormMap": ""
+    }
+  ]
+}

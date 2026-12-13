@@ -249,6 +249,9 @@ namespace LightSwitch.EditorTools
             var rig = Object.FindAnyObjectByType<Unity.XR.CoreUtils.XROrigin>();
             Ref(demo, "cameraRig", rig != null ? rig.transform : null);
 
+            // Persistent, bench-only art references are reapplied after procedural regeneration.
+            BenchPresentationSetup.ApplyToScene(scene);
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AddToBuildSettings();

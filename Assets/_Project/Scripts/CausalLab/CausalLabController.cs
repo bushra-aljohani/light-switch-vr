@@ -305,6 +305,8 @@ namespace LightSwitch
         /// <summary>Demo Mode and tests: aim the wand at the selected group and shine it for a moment (a hand does this by grabbing the wand).</summary>
         public void WandFire()
         {
+            if(benchMode && GetComponent<BenchQuestLinkSupport>()?.HeadsetActive==true)return; // U/autoplay cannot redirect a real hand-held wand.
+            if(benchMode){FireNow();return;} // Bench input selects a group; the wand is now a visual effect only.
             if (wand == null || Busy || Model.Finished || Model.SelectedGroup == null) return;
             var node = circuit.Node(Model.SelectedGroup);
             if (node == null) return;
@@ -619,7 +621,7 @@ namespace LightSwitch
                 if (!learnedDone && m.ControlMouseSelected) { hi = new[] { switchBtn }; return "Switch back to the learned mouse."; }
                 if (!m.Prediction.HasValue) { hi = new[] { predictFreezeBtn, predictNoBtn }; return "Predict: will the mouse freeze?"; }
                 if (m.SelectedLight != LightMode.Blue) { hi = new[] { blueBtn }; return "Choose Blue light."; }
-                hi = new[] { fireBtn }; return "Press FIRE, or aim the wand at it.";
+                hi = new[] { fireBtn }; return benchMode?"Point at a group and press the trigger.":"Press FIRE, or aim the wand at it.";
             }
             bool amberDone = false;
             foreach (var t in m.History) if (t.light == LightMode.Amber && t.tone && t.mouseLearnedFear) amberDone = true;
@@ -629,7 +631,7 @@ namespace LightSwitch
             if (m.SelectedLight != LightMode.Amber) { hi = new[] { amberBtn }; return "Choose Amber light."; }
             if (g == null) return "Click a group to silence.";
             if (!m.Prediction.HasValue) { hi = new[] { predictFreezeBtn, predictNoBtn }; return "Predict: will the mouse freeze?"; }
-            hi = new[] { fireBtn }; return "Press FIRE, or aim the wand at it.";
+            hi = new[] { fireBtn }; return benchMode?"Point at a group and press the trigger.":"Press FIRE, or aim the wand at it.";
         }
 
         // Highlight the next button, dim the others (they stay clickable).

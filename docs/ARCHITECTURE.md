@@ -1,5 +1,32 @@
 # Architecture
 
+## Current bench flow — 2026-12-13
+
+This diagram supersedes the physical-wand/primitive-story diagram in the historical December 12 section.
+
+```mermaid
+flowchart LR
+  Right[Normal right-controller UI ray and trigger] --> Buttons[Four group button faces and hover highlight]
+  Mouse[Desktop click or keys 1–4] --> Select[BenchGroupSelection / BenchDemoMode]
+  Buttons --> Select
+  Select --> API[Existing SelectGroup and FireNow]
+  API --> Model[Unchanged CausalLabModel and R1–R14]
+  Model --> Evidence[Existing evidence board and logs]
+  API --> Event[TestStarted recorded group]
+  Event --> Beam[Visual-only wand beam]
+  Intro[BenchIntro facade] --> Ball[BenchCrystalBall fixed entrance exhibit]
+  Ball --> Video[VideoPlayer: owner MP4, audio off]
+  Video --> Cards[Scientist and mission cards]
+  Cards --> Path[Screen shrinks and floor path lights]
+  Facts[KG observations plus concept glossary and progress] --> AI[OpenRouter gpt-4.1-mini]
+  AI --> Filter[Existing no-answer-leak filter / offline fallback]
+  Filter --> Tutor[Fixed tutor panel and Got it queue]
+```
+
+The right-hand ray uses the same TrackedDeviceGraphicRaycaster, Button and UI press pipeline as other working controls. Each hit face follows its own GroupNode; no ray-target decision is made by the wand. Runtime group colliders use a free layer without editing TagManager. GroupNode's added PointerHovered property is visual state only. Original CausalLab remains on its original interaction path.
+
+Presentation references remain in BenchPresentation.asset and the BenchBuilder presentation hook. Video source remains Assets/_Project/Video/Light_Switch_Story.mp4. Legacy copied gate/neuron assets are inactive in the new intro; original optional scenes are neither moved nor edited. GroundingFacts.Build adds glossary/progress only; hidden-role suppression, graph traversal and safety rules remain.
+
 Updated each phase. Current state: **Phase 4 built (Causal Lab + offline partner)**.
 
 ## Scenes
@@ -257,3 +284,29 @@ flowchart LR
 3. Keep causal model, ReasoningDiagnosis, KG/data, ILabPartner/grounding/backend and old CausalLab out of scope. Preserve resting/no-emission, blue activation, amber silencing and active-state material updates. Unity Assistant is an Editor tool separate from the in-game OpenRouter/offline partner.
 4. After approval, validate one asset through reload and deliberate regeneration in a disposable scene/worktree. Compare interior screenshots, run RuleCheck, Bench Self Test and autoplay, recheck performance. Do not save Play-mode outputs as art sources.
 5. Review/stage only the asset, its integration and evidence. Avoid concurrent Codex/Assistant edits to the same files. Priority 4 props and laboratory redesign remain unapproved.
+
+
+## Submission presentation and Link input ownership (2026-12-12)
+
+```mermaid
+flowchart LR
+  Builder[BenchBuilder] --> Setup[BenchPresentationSetup]
+  Setup --> Settings[BenchPresentation settings and own URP assets]
+  Settings --> Visuals[BenchPresentation / KimiVisuals / CircuitAccents]
+  Link[BenchQuestLinkSupport] --> Native[BenchNativeXRInput]
+  Link --> Comfort[BenchRightHandComfort and XRI vignette]
+  Ray[LightWand exact tip ray] --> Node[GroupNode BeamHit]
+  Node --> Controller[CausalLabController existing input API]
+  Controller --> Model[Unchanged CausalLabModel and R1-R14]
+  Controller --> Board[BenchBoard near claim form]
+  Controller --> Tutor[BenchPartner fixed dock and message queue]
+  Offline[OfflineLabPartner graph traversal] --> Words[PlainPartnerText]
+  AI[OpenRouter grounded answer and existing safety filter] --> Tutor
+  Words --> Tutor
+  Intro[BenchIntro public controls] --> Crystal[BenchCrystalBall entrance exhibit]
+  Crystal --> Copies[Visual copies and BenchNobelVisuals fixed stage]
+```
+
+The new ray option defaults off, preserving other scenes. CausalLabController has only a headset guard on the desktop WandFire shortcut. Model, diagnosis, knowledge graph, grounding facts and logging code are unchanged. New partner text changes only wording and progress-method hints. Shared sample prefabs/action assets are read/reused, not edited. No package installation is required.
+
+Regeneration: author Kimi materials/source prefabs and BenchPresentation.asset; apply via Tools > Light Switch > Polish > Apply Submission Presentation. Builder's explicit hook restores presentation references after rebuild. Avoid editing generated scene children as the sole source of a visual change. Keep old CausalLab/Neuron/Gate scenes unchanged.

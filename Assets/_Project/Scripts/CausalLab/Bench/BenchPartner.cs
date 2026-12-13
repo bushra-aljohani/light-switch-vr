@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using System.Collections.Generic;
 using UnityEngine.InputSystem;
 using TMPro;
 using UnityEngine;
@@ -16,12 +17,16 @@ namespace LightSwitch
     {
         [SerializeField] Material orbMaterial, eyeMaterial;
 
-        const float BW = 780f, BH = 500f, Scale = 0.0013f;
+        const float BW = 780f, BH = 620f, Scale = 0.0013f;
         CausalLabController lab;
         Transform orb, eyeL, eyeR;
         Renderer orbRenderer;
         SpriteRenderer ring;
         TMP_Text title, said;
+        TMP_Text queueLabel;
+        readonly Queue<string> messages=new Queue<string>();
+        bool awaitingAcknowledgement,vrPinned;
+        Quaternion vrPanelRotation;
         readonly Button[] suggest = new Button[3];
         readonly string[] suggestIds = new string[3];
         AudioClip chime;
@@ -56,13 +61,18 @@ namespace LightSwitch
         public void Build(CausalLabController controller)
         {
             lab = controller;
+            transform.SetPositionAndRotation(new Vector3(-1.62f,1.32f,0.72f),Quaternion.Euler(0,-42f,0));
             block = new MaterialPropertyBlock();
             chime = Chime;
 
             // the orb (faces the player, yaw only)
             var orbRoot = new GameObject("Orb"); orbRoot.transform.SetParent(transform, false);
-            orbRoot.transform.localPosition = new Vector3(0f, 0.40f, 0f);
-            orbRoot.AddComponent<BenchBillboard>();
+            orbRoot.transform.localPosition = new Vector3(-0.39f, 0.10f, 0f);
+            var stand=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            stand.name="Partner fixed stand";stand.transform.SetParent(transform,false);
+            stand.transform.localPosition=new Vector3(-0.39f,-0.65f,0);stand.transform.localScale=new Vector3(0.055f,0.65f,0.055f);
+            stand.GetComponent<Renderer>().sharedMaterial=eyeMaterial;
+            Destroy(stand.GetComponent<Collider>());
             orb = orbRoot.transform; OrbRoot = orbRoot;
             var body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Destroy(body.GetComponent<Collider>());
@@ -78,9 +88,9 @@ namespace LightSwitch
             var bubbleGo = new GameObject("Bubble", typeof(RectTransform));
             BubbleRoot = bubbleGo;
             bubbleGo.transform.SetParent(transform, false);
-            bubbleHomeLocal = new Vector3(0f, 0.22f - 0.5f * BH * Scale, 0f);                          // top of the bubble 0.22 m under the orb's centre line
+            bubbleHomeLocal = Vector3.zero;                          // top of the bubble 0.22 m under the orb's centre line
             bubbleGo.transform.localPosition = bubbleHomeLocal;
-            var root = BenchUi.World(bubbleGo, BW, BH, Scale);
+            var root = BenchUi.World(bubbleGo, BW, BH, 0.00082f);
             BenchUi.Card(root, "Paper", Color.white, 0f, 0f, BW, 262f);
             BenchUi.Panel(root, "Accent", BenchUi.ButtonBlue, 0f, 24f, 8f, 214f, false);
             title = BenchUi.Text(root, "Title", lab.Partner.Name, 26f, BenchUi.ButtonBlue, 28f, 12f, BW - 56f, 34f, TextAlignmentOptions.TopLeft, FontStyles.Bold);
@@ -96,14 +106,14 @@ namespace LightSwitch
             BenchUi.SetColor(dismissBtn, BenchUi.ButtonChosen);
             typedLabel = BenchUi.Text(root, "Typed", "", 32f, BenchUi.Ink, 28f, 400f, BW - 56f, 76f, TextAlignmentOptions.MidlineLeft, FontStyles.Normal);
             typedLabel.gameObject.SetActive(false);
+            queueLabel=BenchUi.Text(root,"Queued messages","",24f,BenchUi.ButtonBlue,540f,478f,240f,30f,TextAlignmentOptions.Center);
+            BenchUi.Button(root,"Next step","What should I do next?",30f,0f,515f,780f,76f,()=>lab.AskPreset("q_next"));
             Say("Ask me a question. I only use the lab facts and your tests.", false);
 
-            lab.TestStarted += _ => Dismiss();
             lab.TestFinished += OnTest;
             lab.FeedbackGiven += OnFeedback;
             lab.PartnerAnswered += OnAnswer;
             lab.Changed += OnChanged;
-            lab.Changed += CheckNextAction;
             OnChanged();
         }
 
@@ -120,7 +130,7 @@ namespace LightSwitch
         void OnDestroy()
         {
             if (lab == null) return;
-            lab.TestFinished -= OnTest; lab.FeedbackGiven -= OnFeedback; lab.PartnerAnswered -= OnAnswer; lab.Changed -= OnChanged; lab.Changed -= CheckNextAction;
+            lab.TestFinished -= OnTest; lab.FeedbackGiven -= OnFeedback; lab.PartnerAnswered -= OnAnswer; lab.Changed -= OnChanged;
             EndTyping(false);
         }
 
@@ -130,7 +140,7 @@ namespace LightSwitch
         {
             // D-085: on the very first test the partner adds one fixed teaching sentence (the layout hints, only an experiment proves).
             bool first = lab.Model != null && lab.Model.TestsUsed == 1;
-            Say(first ? WiringLine + " " + AfterTest(r) : AfterTest(r));
+            Say(first ? "The wiring gives you a guess; a test checks it. " + Regex.Split(AfterTest(r),@"(?<=[.!?])\s+")[0] : AfterTest(r));
         }
         void OnFeedback(string text) { Say(TwoSentences(text)); }
         void OnAnswer(PartnerAnswer a) { Say(TwoSentences(a.text)); }
@@ -152,15 +162,23 @@ namespace LightSwitch
         {
             if (string.IsNullOrWhiteSpace(text)) return "";
             string t = Regex.Replace(text.Trim(), @"\s+", " ");
+            t=t.Replace("sufficient","enough on its own").Replace("Sufficient","Enough on its own").Replace("necessary","needed").Replace("Necessary","Needed").Replace("silencing","turning off").Replace("control condition","control-mouse test");
             var parts = Regex.Split(t, @"(?<=[.!?])\s+");
-            return parts.Length > 2 ? parts[0] + " " + parts[1] : t;
+            return parts.Length > 3 ? parts[0] + " " + parts[1]+" "+parts[2] : t;
         }
 
         void Say(string text, bool announce = true)
         {
+            text=TwoSentences(text);
+            if(announce && awaitingAcknowledgement)
+            {
+                if(messages.Count==0 || !messages.Contains(text))messages.Enqueue(text);
+                RefreshQueue();return;
+            }
             said.text = text;
             title.text = lab.Partner.Name;
             if (!announce) return;
+            awaitingAcknowledgement=true;vrPinned=false;
             glow = 1f;
             if (chime != null) AudioSource.PlayClipAtPoint(chime, orb.position, 0.5f);
             if (CanFly != null && CanFly() && Camera.main != null) { Reading = true; stateAtSay = StateKey(); }
@@ -181,7 +199,14 @@ namespace LightSwitch
         }
 
         /// <summary>"Got it" (or Escape): the partner returns to the wall. The text stays in the bubble there.</summary>
-        public void Dismiss() { if (Typing) EndTyping(false); Reading = false; }
+        public void Dismiss()
+        {
+            if(Typing)EndTyping(false);
+            awaitingAcknowledgement=false;Reading=false;
+            if(messages.Count>0)Say(messages.Dequeue());
+            RefreshQueue();
+        }
+        void RefreshQueue(){if(queueLabel!=null)queueLabel.text=messages.Count==0?"":messages.Count+" more";}
 
         // ------------------------------------------------------------------ typing a question (desktop: keyboard + Enter)
         public void BeginTyping()
@@ -257,46 +282,20 @@ namespace LightSwitch
 
         void LateUpdate()
         {
-            if (orb == null) return;
-            var cam = Camera.main;
-            bool want = Reading && cam != null;
-            fly = Mathf.MoveTowards(fly, want ? 1f : 0f, Time.unscaledDeltaTime * 2.2f);
-            if (Typing)
+            if(Typing)
             {
-                var kb = Keyboard.current;
-                if (kb != null)
+                var kb=Keyboard.current;
+                if(kb!=null)
                 {
-                    if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) EndTyping(true);
-                    else if (kb.escapeKey.wasPressedThisFrame) EndTyping(false);
-                    else if (kb.backspaceKey.wasPressedThisFrame && typed.Length > 0) typed = typed.Substring(0, typed.Length - 1);
+                    if(kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)EndTyping(true);
+                    else if(kb.escapeKey.wasPressedThisFrame)EndTyping(false);
+                    else if(kb.backspaceKey.wasPressedThisFrame && typed.Length>0)typed=typed.Substring(0,typed.Length-1);
                 }
-                if (Typing) RefreshTyped();
+                if(Typing)RefreshTyped();
             }
-            else if (Reading && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Dismiss();
-            if (cam == null) return;
-
-            // the spot in front of the player: yaw only (no head tilt), 0.85 m ahead, 0.30 m to the right, a little below the eyes. It follows lazily.
-            Vector3 fwd = cam.transform.forward; fwd.y = 0f;
-            if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.forward;
-            fwd.Normalize();
-            Vector3 right = Vector3.Cross(Vector3.up, fwd);
-            Vector3 goal = cam.transform.position + fwd * ReadDistance + right * ReadSide + Vector3.up * 0.04f;      // the centre of the bubble: about eye height, above the chambers
-            if (!lazyInit) { lazy = goal; lazyInit = true; }
-            lazy = Vector3.SmoothDamp(lazy, goal, ref lazyVel, want ? 0.55f : 0.2f);
-            float e = Mathf.SmoothStep(0f, 1f, fly);
-
-            var orbHome = transform.TransformPoint(new Vector3(0f, 0.40f + Mathf.Sin(Time.time * 1.4f) * 0.012f, 0f) + OrbOffset);
-            var orbFly = lazy + right * -0.20f + Vector3.up * 0.27f;                  // the orb floats above the bubble's top left corner
-            orb.position = Vector3.Lerp(orbHome, orbFly, e);
-            float sc = Mathf.Lerp(1f, ReadScale, e);
-            var bubbleHome = transform.TransformPoint(bubbleHomeLocal);
-            var bubbleFly = lazy;
-            BubbleRoot.transform.position = Vector3.Lerp(bubbleHome, bubbleFly, e);
-            BubbleRoot.transform.localScale = Vector3.one * (Scale * sc);
-            var face = bubbleFly - cam.transform.position; face.y = 0f;
-            var flyRot = face.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(face.normalized, Vector3.up) : transform.rotation;
-            BubbleRoot.transform.rotation = Quaternion.Slerp(transform.rotation, flyRot, e);
-            if (dismissBtn != null && dismissBtn.gameObject.activeSelf != Reading) dismissBtn.gameObject.SetActive(Reading);
+            else if(Reading && Keyboard.current!=null && Keyboard.current.escapeKey.wasPressedThisFrame)Dismiss();
+            // The partner and panel are furniture. Neither follows or flies towards the learner.
+            if(dismissBtn!=null)dismissBtn.gameObject.SetActive(true);
         }
 
         // ------------------------------------------------------------------ suggested questions

@@ -553,3 +553,32 @@ Format: **Decision**, reason, alternatives considered.
 - Reason: builder rewrites scene and some material fields; runtime factories create much of UI/companion. Direct edits to generated objects can disappear.
 - Proposed next decision, pending Bushra: explicit visual prefab/theme references preserving interaction roots and causal/AI behavior (ARCHITECTURE ownership/workflow). No implementation or laboratory redesign approved by this entry.
 - Checkpoint recommendation: review Assistant package/settings and separate recovery/font churn; then narrowly stage a baseline commit, optionally tag baseline-before-polish-2026-12-02. No commit/tag created. Existing handoff-claude remains; selected-file pre-test ZIP preserves dirty files meanwhile. Do not create pre-travel.
+
+
+## D-109 — stable presentation ownership (2026-12-12)
+
+BenchPresentation.asset owns imported visuals, materials, volume and a bench-only PC URP asset. BenchPresentationSetup reapplies these after BenchBuilder. Edit these assets/prefab children, not generated interaction roots. Kimi visuals inherit the existing actor/tool transforms; original physical colliders, XRKnob and bell poke behavior stay in place. Source art lives outside Assets under art_source/Kimi.
+
+## D-110 — right-hand Link comfort and physical targeting
+
+Real head tracking takes ownership from the simulator only while a headset is active. Floor origin, unit rig scale, stable camera-offset calibration; no desktop autoplay glides in a headset. Right stick moves at 1.5 m/s; B + horizontal stick snaps 30 degrees; held stick click aims teleport, release completes; A calibrates height. Grip/trigger stay available for tools and UI. XRI's installed vignette prefab is reused without modifying Samples or installing packages. The exact bench wand tip ray selects the experiment target; desktop U is blocked in a headset.
+
+## D-111 — furniture tutor and entrance story
+
+Bushra rejected the moving companion after headset testing. The orb and panel now stay on one left-end stand; no following, flying or re-anchoring. Messages queue until Got it (or desktop Escape) acknowledges the current message; the fixed progress button gives a small then larger method hint without naming a solution group. Claim choices use plain ON/OFF wording mapped to the same enum values and unchanged diagnosis rules.
+
+Bushra explicitly requested a crystal-ball story at the entrance. Story visuals are copies confined to that fixed framed stage, with a pedestal subtitle plate; existing Gate/Neuron models remain in their original scenes. Proximity or a pointed UI press starts/replays; B/Space skips; a gentle static floor path appears on completion. The mission requires an explicit finish/Start. Optional Arabic is deferred while core headset acceptance remains open.
+
+## D-112 — simple controller group selection (2026-12-13)
+
+Bushra explicitly replaced wand ray targeting before submission. Reuse the normal tracked UI ray/trigger already used by lab buttons. Four independent transparent sphere-sized button faces select and fire through existing controller methods; prediction validation stays in the model. Hover uses the existing cell highlight. Desktop clicks and 1–4 use the same target letters. The ungrabbable wand only animates a beam to TestStarted.groupId, so it cannot choose an end-of-row target. This supersedes D-110's physical-targeting sentence; locomotion/calibration are retained.
+
+## D-113 — owner video in the entrance exhibit
+
+Use the supplied 72-second clip without rebuilding its animation. VideoPlayer renders to a fixed 1.6 m world screen 2 m from spawn, audio off. Only two 3.5 s lab cards follow; observed total 80.80 s, deliberately superseding the old approximately-75-second primitive-intro target. Ball at z=-2.125 is exactly 3 m behind bench centre z=0.875. Spawn at z=-0.925 faces away from the bench toward the ball. Path routes around the left approach. Idle screen/buttons are inactive; skip closes and shrinks; proximity/trigger can replay.
+
+## D-114 — clearer grounded tutor
+
+Default openai/gpt-4.1-mini, verified on OpenRouter at $0.40/M input and $1.60/M output tokens on December 13. A 16 KB prompt-content guard and 180-output-token cap keep ordinary default-model requests under one cent at these rates; explicit environment overrides may have different prices. Glossary explains control, sufficient, necessary, ChR2/blue, amber, freezing and fear memory. Explain observed evidence and guide next experiments without identifying the answer group. Maximum three short sentences; fixed dock, acknowledgement queue and unchanged safety filter. No new AI architecture or causal decisions. Five actual request costs: $0.0007792–$0.0008004.
+
+Source: https://openrouter.ai/openai/gpt-4.1-mini/providers

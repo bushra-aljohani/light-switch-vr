@@ -27,6 +27,7 @@ namespace LightSwitch
         Color glowColor = Color.cyan;
         float glow, glowTarget;
         bool hovered, selected;
+        public bool PointerHovered {get;set;}
 
         public void Init(string id, Renderer[] cells, TMP_Text label)
         {
@@ -57,7 +58,7 @@ namespace LightSwitch
         void Update()
         {
             glow = Mathf.MoveTowards(glow, glowTarget, Time.deltaTime * (glowTarget > glow ? 6f : 1.5f));
-            float shown = Mathf.Max(glow, selected ? 0.28f : 0f, hovered ? 0.18f : 0f);
+            float shown = Mathf.Max(glow, selected ? 0.28f : 0f, hovered || PointerHovered ? 0.18f : 0f);
             Color c = selected && glow < 0.28f ? new Color(0.75f, 0.95f, 1f) * 1.6f : glowColor;
             foreach (var r in renderers)
             {
