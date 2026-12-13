@@ -28,7 +28,7 @@ namespace LightSwitch
         public string VideoError {get;private set;}
         CausalLabController lab;
         Transform exhibit;
-        GameObject storyRoot,hint,titleCard,videoQuad,path;
+        GameObject storyRoot,hint,titleCard,videoQuad,path,exitGuide;
         TMP_Text title;
         VideoPlayer player;
         RenderTexture texture;
@@ -70,6 +70,10 @@ namespace LightSwitch
             hint=new GameObject("Touch the crystal ball hint",typeof(RectTransform));hint.transform.SetParent(exhibit,false);
             var h=BenchUi.World(hint,460,90,0.001f);h.localPosition=new Vector3(0,0.91f,-0.22f);
             BenchUi.Card(h,"Hint plate",BenchUi.Ink,0,0,460,90,8);BenchUi.Text(h,"Hint","Touch the crystal ball",32,Color.white,10,8,440,74,TextAlignmentOptions.Center);
+            var controlsHint=new GameObject("Right controller travel hint",typeof(RectTransform));controlsHint.transform.SetParent(exhibit,false);
+            var travel=BenchUi.World(controlsHint,660,160,0.001f);travel.localPosition=new Vector3(0.65f,1.22f,-0.10f);
+            BenchUi.Card(travel,"Travel plate",BenchUi.Ink,0,0,660,160,8);
+            BenchUi.Text(travel,"Travel controls","RIGHT STICK\nLeft / right: turn 30°\nForward: aim teleport; release: go",26,Color.white,12,8,636,144,TextAlignmentOptions.Center);
             storyRoot=new GameObject("Video screen growing from crystal");storyRoot.transform.SetParent(exhibit,false);storyRoot.transform.localPosition=new Vector3(0,1.12f,0);
             Display=new GameObject("Crystal hologram screen").transform;Display.SetParent(storyRoot.transform,false);Display.localPosition=new Vector3(0,0.63f,0.8f);
             Shape("Video frame",PrimitiveType.Cube,Display,new Vector3(0,0,0.025f),new Vector3(1.68f,0.98f,0.03f),dark);
@@ -92,6 +96,33 @@ namespace LightSwitch
             foreach(var ray in FindObjectsByType<NearFarInteractor>(FindObjectsInactive.Include,FindObjectsSortMode.None))if(ray.transform.parent!=null && ray.transform.parent.name=="Right Controller")right=ray;
             BuildPath();if(clip!=null)player.Prepare();
         }
+        void ShowExitGuide()
+        {
+            if(Camera.main==null || Camera.main.transform.position.z>-0.25f)return;
+            if(exitGuide==null)
+            {
+                exitGuide=new GameObject("Story exit directions",typeof(RectTransform));
+                var panel=BenchUi.World(exitGuide,1100,330,0.0008f);
+                BenchUi.Card(panel,"Directions",BenchUi.Ink,0,0,1100,330,12);
+                BenchUi.Text(panel,"Turn to bench","Your lab bench is behind you.\nTurn around.",44,Color.white,30,16,1040,150,TextAlignmentOptions.Center);
+                BenchUi.Button(panel,"Go to bench","Go to bench",38,150,190,800,110,GoToBench);
+            }
+            var camera=Camera.main.transform;var forward=Vector3.ProjectOnPlane(camera.forward,Vector3.up).normalized;
+            if(forward.sqrMagnitude<0.1f)forward=Facing;
+            exitGuide.transform.SetPositionAndRotation(camera.position+forward*1.5f+Vector3.up*0.22f,Quaternion.LookRotation(forward));
+            exitGuide.SetActive(true); // Placed once in the room; never follows the head.
+        }
+        public void GoToBench()
+        {
+            var origin=FindAnyObjectByType<XROrigin>();if(origin==null || Camera.main==null)return;
+#if UNITY_EDITOR || UNITY_STANDALONE
+            var demo=GetComponent<BenchDemoMode>();if(demo!=null)demo.ReleaseCameraView();
+#endif
+            float eyeHeight=Camera.main.transform.position.y;
+            origin.MatchOriginUpCameraForward(Vector3.up,Vector3.forward);
+            origin.MoveCameraToWorldLocation(new Vector3(0,eyeHeight,-0.26f));
+            if(exitGuide!=null)exitGuide.SetActive(false);
+        }
         void BuildPath()
         {
             path=new GameObject("Soft floor path around to bench");var material=Material("Floor path glow",new Color(0.10f,0.38f,0.43f),true);
@@ -103,6 +134,7 @@ namespace LightSwitch
         void Update()
         {
             if(!ready || Camera.main==null || exhibit==null)return;
+            if(exitGuide!=null && Camera.main.transform.position.z>-0.25f)exitGuide.SetActive(false);
             var link=GetComponent<BenchQuestLinkSupport>();if(link!=null && link.HeadsetActive && !link.OriginReady)return;
             bool showDesktopHints=link?.HeadsetActive!=true && !Playing && Camera.main.transform.position.z>-0.25f;
             foreach(var canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Include,FindObjectsSortMode.None))
@@ -119,7 +151,7 @@ namespace LightSwitch
         public void Play()
         {
             if(Playing || lab==null || lab.Busy)return;lab.SetInputLocked(true);if(!lab.InputLocked)return;
-            closing=false;hint.SetActive(false);path.SetActive(false);storyRoot.SetActive(true);routine=StartCoroutine(Story());
+            closing=false;hint.SetActive(false);path.SetActive(false);if(exitGuide!=null)exitGuide.SetActive(false);storyRoot.SetActive(true);routine=StartCoroutine(Story());
         }
         IEnumerator Scale(float to,float seconds)
         {float from=storyRoot.transform.localScale.x;for(float t=0;t<seconds;t+=Time.deltaTime){storyRoot.transform.localScale=Vector3.one*Mathf.Lerp(from,to,Mathf.SmoothStep(0,1,t/seconds));yield return null;}storyRoot.transform.localScale=Vector3.one*to;}
@@ -141,8 +173,8 @@ namespace LightSwitch
         public void Replay(){if(!Playing)return;StopCoroutine(routine);player.Stop();closing=false;routine=StartCoroutine(Story());}
         public void Skip(){if(!Playing || closing)return;StopCoroutine(routine);player.Stop();routine=StartCoroutine(Close());}
         IEnumerator Close()
-        {closing=true;Stage="Closing";yield return Scale(0,0.55f);storyRoot.SetActive(false);hint.SetActive(true);path.SetActive(true);lab.SetInputLocked(false);closing=false;Stage="Idle";routine=null;}
+        {closing=true;Stage="Closing";yield return Scale(0,0.55f);storyRoot.SetActive(false);hint.SetActive(true);path.SetActive(true);lab.SetInputLocked(false);closing=false;Stage="Idle";routine=null;ShowExitGuide();}
         void OnDestroy()
-        {foreach(var c in desktopOverlays)if(c.Key!=null)c.Key.enabled=c.Value;if(player!=null)player.Stop();if(texture!=null){texture.Release();Destroy(texture);}foreach(var m in materials)if(m!=null)Destroy(m);if(exhibit!=null)Destroy(exhibit.gameObject);if(path!=null)Destroy(path);}
+        {foreach(var c in desktopOverlays)if(c.Key!=null)c.Key.enabled=c.Value;if(player!=null)player.Stop();if(texture!=null){texture.Release();Destroy(texture);}foreach(var m in materials)if(m!=null)Destroy(m);if(exhibit!=null)Destroy(exhibit.gameObject);if(path!=null)Destroy(path);if(exitGuide!=null)Destroy(exitGuide);}
     }
 }

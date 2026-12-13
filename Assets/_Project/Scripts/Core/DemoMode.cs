@@ -130,6 +130,9 @@ namespace LightSwitch
         }
 
         // ------------------------------------------------------------------ camera views
+        /// <summary>Let an explicit navigation action take ownership of the desktop rig.</summary>
+        public void ReleaseCameraView() { haveBase = false; }
+
         /// <summary>Move the desktop camera to a view (smoothly, or at once). Safe to call from Autoplay.</summary>
         public void SetView(int index, bool immediate = false)
         {

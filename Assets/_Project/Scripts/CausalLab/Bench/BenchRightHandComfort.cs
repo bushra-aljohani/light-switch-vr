@@ -39,7 +39,6 @@ namespace LightSwitch
             if(!configured)return;
             var right=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
             right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primary2DAxis,out Vector2 stick);
-            right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primary2DAxisClick,out bool click);
             right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.secondaryButton,out bool b);
             right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out bool a);
             foreach(var device in InputSystem.devices)
@@ -47,13 +46,13 @@ namespace LightSwitch
                 if(!device.enabled || !device.usages.Contains(UnityEngine.InputSystem.CommonUsages.RightHand))continue;
                 var axis=device.TryGetChildControl<Vector2Control>("thumbstick")??device.TryGetChildControl<Vector2Control>("primary2DAxis");
                 if(axis!=null)stick=axis.ReadValue();
-                click|=device.TryGetChildControl<ButtonControl>("thumbstickClicked")?.isPressed==true || device.TryGetChildControl<ButtonControl>("primary2DAxisClick")?.isPressed==true;
                 b|=device.TryGetChildControl<ButtonControl>("secondaryButton")?.isPressed==true;
                 a|=device.TryGetChildControl<ButtonControl>("primaryButton")?.isPressed==true;
             }
             if(a && !previousA)support.Recenter();
             previousA=a;
-            bool nextAim=click && !b;
+            // First-time VR controls: sideways turns; forward aims teleport, releasing travels.
+            bool nextAim=!b && stick.y>(aiming?0.25f:0.6f);
             if(nextAim && !aiming && teleport!=null){teleport.gameObject.SetActive(true);closeTeleportFrame=0;}
             if(!nextAim && aiming)closeTeleportFrame=Time.frameCount+2;
             aiming=nextAim;
@@ -63,9 +62,8 @@ namespace LightSwitch
                 if(closeTeleportFrame>0 && Time.frameCount>=closeTeleportFrame){teleport.gameObject.SetActive(false);closeTeleportFrame=0;}
                 foreach(var line in teleport.GetComponentsInChildren<LineRenderer>(true))line.enabled=aiming;
             }
-            // A modifier prevents sideways walking and snap turning from sharing a gesture.
-            moveInput.manualValue=aiming || b || stick.magnitude<0.18f?Vector2.zero:Vector2.ClampMagnitude(stick,1f);
-            turnInput.manualValue=b && !aiming?new Vector2(stick.x,0):Vector2.zero;
+            moveInput.manualValue=Vector2.zero;
+            turnInput.manualValue=!aiming && !b && Mathf.Abs(stick.y)<0.4f?new Vector2(stick.x,0):Vector2.zero;
         }
 
         void Configure()
@@ -84,7 +82,7 @@ namespace LightSwitch
             oldTurnL=snap.leftHandTurnInput;oldTurnR=snap.rightHandTurnInput;
             move.leftHandMoveInput=Manual();move.rightHandMoveInput=moveInput=Manual();
             snap.leftHandTurnInput=Manual();snap.rightHandTurnInput=turnInput=Manual();
-            move.moveSpeed=1.5f;move.enableFly=false;move.enableStrafe=true;move.forwardSource=Camera.main.transform;move.enabled=true;
+            move.enableFly=false;move.forwardSource=Camera.main.transform;Disable(move);
             snap.turnAmount=30f;snap.enableTurnAround=false;snap.debounceTime=0.35f;snap.enabled=true;
             foreach(var ray in FindObjectsByType<XRRayInteractor>(FindObjectsInactive.Include,FindObjectsSortMode.None))
                 if(ray.gameObject.scene==gameObject.scene && ray.name.Contains("Teleport"))

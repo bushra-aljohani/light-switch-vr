@@ -1,5 +1,15 @@
 # Next steps (latest baseline 2026-12-02; historical updates below)
 
+## Latest checkpoint correction — 2026-12-13
+
+Bushra reported in-headset that the wand now lights the selected group and the crystal-ball position is good. She has not tested the AI partner or claim in this revision. These remain pending, along with actual Left Eye captures and focused fps; no complete human A–D sequence is inferred from the qualitative report.
+
+After the story or Skip, a fixed world-space message says **Your lab bench is behind you. Turn around.** The existing soft floor path lights up. A **Go to bench** button offers an explicit user-chosen teleport to the bench approach, facing the board, preserving eye height. The message stays at its placed position and disappears on arrival. A small pedestal plate explains travel.
+
+Updated right-hand controls supersede earlier smooth-move/B-modifier/stick-click notes: **stick left/right = 30° snap turn; stick forward = aim teleport; release = go**. No B modifier or stick click is needed; continuous stick movement is disabled. A still calibrates, B skips story, normal trigger/group UI and grip/poke remain. Room-scale walking is unchanged. Latest travel controls need Bushra's next Link test.
+
+The original submission-candidate-2 checkpoint is 8bd9d4c. Save this follow-up separately as submission-candidate-2.1; preserve the earlier tag. No additional AI/claim work until Bushra enables Link and says ready.
+
 ## Current submission revision — 2026-12-13
 
 This entry supersedes the December 12 physical-wand and primitive-intro notes below. Bushra stopped that diagnosis and requested the normal controller UI ray. The bench now uses controller hover/trigger, desktop click, or keys 1–4 to select and fire; a prediction card is still required. The wand is a visual beam source only. No causal model, diagnosis rule, graph or logging changes.
@@ -128,3 +138,5 @@ No protected model, diagnosis, graph, grounding-fact, logging or optional-scene 
 Compilation completed with no compiler errors; RuleCheck 21/21, autoplay Success, fresh simulated controller UI A–D, desktop mouse/keys and live AI T-126–T-128 passed. Protected-file hash audit passed with only the explicitly authorized input/partner/glossary exceptions; original model, R1–R14, KG and logger and old scenes are unchanged. Packages/manifest.json, packages-lock.json and all three Inter SDF files were restored to bc9d527 after rendering. Credential-pattern scan found none in the reviewed candidate files.
 
 Final human Link test and Left Eye captures remain OPEN: runtime Oculus, loader initialized, display.running=false, no native XR devices; a direct subsystem start also did not activate a display. No headset pass or sustained fps is claimed. Two retained Pipeline transport errors remain visible; zero compiler errors. Console was not cleared. Play was stopped and Application.isPlaying read false; auto tick off, Standalone XR initialization enabled, bench-only Play-start retained to preserve unsaved Foundation state. Unrelated docs/HANDOFF_Light_Switch_CS732.md is excluded from the commit. Save the requested submission-candidate-2 as a code/evidence checkpoint with these manual checks pending.
+
+Final travel check: desktop controller UI Go to bench passed (position/facing/height preserved, instructions hidden); standing capture used fixed 1.6 m desktop pose, not a headset test. Final RuleCheck 21/21, autoplay Success/full completion, compilation passed, Console 0 errors / 4 warnings. Play off and auto tick off; XR initialization restored. Core/DemoMode adds only ReleaseCameraView so an explicit desktop navigation button can release the recording camera. Optional scenes/core causal logic are unchanged. Save submission-candidate-2.1 separately and wait for Bushra to enable Link for AI/claim and new control acceptance.

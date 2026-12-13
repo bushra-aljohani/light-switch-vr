@@ -310,3 +310,11 @@ flowchart LR
 The new ray option defaults off, preserving other scenes. CausalLabController has only a headset guard on the desktop WandFire shortcut. Model, diagnosis, knowledge graph, grounding facts and logging code are unchanged. New partner text changes only wording and progress-method hints. Shared sample prefabs/action assets are read/reused, not edited. No package installation is required.
 
 Regeneration: author Kimi materials/source prefabs and BenchPresentation.asset; apply via Tools > Light Switch > Polish > Apply Submission Presentation. Builder's explicit hook restores presentation references after rebuild. Avoid editing generated scene children as the sole source of a visual change. Keep old CausalLab/Neuron/Gate scenes unchanged.
+
+### Story exit and travel correction (D-115)
+
+BenchCrystalBall.Close now reveals the path and a fixed, once-placed Story exit directions canvas. Its GoToBench button uses the existing XROrigin to preserve current eye height, face +Z and move to (0, current eye Y, -0.26). Explicit button input is required; no automatic camera motion. Directions hide at the bench or on replay and are destroyed on scene exit. Right-stick travel hint is generated on the pedestal.
+
+BenchRightHandComfort still owns real-headset input only. It feeds horizontal stick to the existing 30° SnapTurnProvider and forward-hold/release to the existing teleport interactor. ContinuousMoveProvider is disabled/restored with other owned providers. Desktop simulator behavior and the model API are unchanged. Existing movement vignette remains available for snap turn; no new package.
+
+Core/DemoMode.ReleaseCameraView only releases desktop camera ownership before the explicit Go to bench teleport. Existing scene behavior changes only when this new API is called by the bench; the call is guarded for Editor/Standalone. No Android certification is claimed.

@@ -119,3 +119,7 @@ Kimi total: 24,191 source triangles, each model below 15k. Source metallic/smoot
 - Crystal pedestal/screen frame, two lab title cards, path and selection/beam visuals: procedurally generated project presentation by Codex following Bushra's layout and text. No new third-party scripts or packages.
 
 All six Kimi entries above retain the requested credit: **AI-generated with Kimi 3D by Bushra, edited in Blender**.
+
+### Post-story guidance
+
+Turn-around text, Go to bench button and right-stick pedestal hint are project-generated uGUI/TextMeshPro presentation following Bushra's exact instruction. Existing path/materials reused. No additional third-party asset or package.

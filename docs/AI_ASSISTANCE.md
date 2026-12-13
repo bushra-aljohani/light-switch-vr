@@ -168,3 +168,7 @@ The existing Claude-built causal model, R1-R14, knowledge graph, grounding facts
 Bushra supplied Light_Switch_Story.mp4, chose the simpler normal-controller selection flow, specified exact ball/spawn placement and the two final cards, and requested a stronger tutor with concept explanations. Codex integrated the existing video, replaced bench target input, added glossary/progress grounding, tested real OpenRouter replies, and updated documentation/evidence. No claim is made that Codex authored Bushra's video.
 
 All six hero/room models: **AI-generated with Kimi 3D by Bushra, edited in Blender**. Their source FBX/Blender assets and colours are retained. Claude's original causal model, R1–R14 diagnosis, knowledge graph and logger remain unchanged. Existing no-answer-leak filter retained. AI answers are generated live only if the existing external key is available; deterministic offline text remains the fallback. No credentials recorded. No Arabic package installed.
+
+## December 13 travel feedback
+
+Bushra tested in the headset and confirmed selected-group lighting and crystal placement. She requested clearer post-story directions and simpler right-stick travel, and explicitly left AI/claim tests pending. Codex added the directions/path/Go to bench integration and control hint; no partner/model/rule/graph/logger changes in this follow-up. No human test results were invented.

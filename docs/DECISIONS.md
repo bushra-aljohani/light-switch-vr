@@ -582,3 +582,7 @@ Use the supplied 72-second clip without rebuilding its animation. VideoPlayer re
 Default openai/gpt-4.1-mini, verified on OpenRouter at $0.40/M input and $1.60/M output tokens on December 13. A 16 KB prompt-content guard and 180-output-token cap keep ordinary default-model requests under one cent at these rates; explicit environment overrides may have different prices. Glossary explains control, sufficient, necessary, ChR2/blue, amber, freezing and fear memory. Explain observed evidence and guide next experiments without identifying the answer group. Maximum three short sentences; fixed dock, acknowledgement queue and unchanged safety filter. No new AI architecture or causal decisions. Five actual request costs: $0.0007792–$0.0008004.
 
 Source: https://openrouter.ai/openai/gpt-4.1-mini/providers
+
+## D-115 — explicit exit directions and simpler travel
+
+First-time headset users did not know the bench was behind them. After story/Skip, place a short world-space direction panel once in front of the current position; do not attach it to the head. Keep the gentle floor route and offer Go to bench as an explicit button teleport preserving height and facing the board. Hide directions at the bench. Pedestal shows the controls. Right stick sideways snaps 30°, forward holds teleport aim and release completes. This supersedes D-110's smooth movement/B modifier/click mapping at Bushra's request. Real walking and normal trigger/grip inputs remain. No automatic camera turn or travel.

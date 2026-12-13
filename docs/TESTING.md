@@ -441,3 +441,24 @@ Current Console inspection (December 13): two retained Unity Pipeline transport 
 Compilation completed with no compiler errors; RuleCheck 21/21, autoplay Success, fresh simulated controller UI A–D, desktop mouse/keys and live AI T-126–T-128 passed. Protected-file hash audit passed with only the explicitly authorized input/partner/glossary exceptions; original model, R1–R14, KG and logger and old scenes are unchanged. Packages/manifest.json, packages-lock.json and all three Inter SDF files were restored to bc9d527 after rendering. Credential-pattern scan found none in the reviewed candidate files.
 
 Final human Link test and Left Eye captures remain OPEN: runtime Oculus, loader initialized, display.running=false, no native XR devices; a direct subsystem start also did not activate a display. No headset pass or sustained fps is claimed. Two retained Pipeline transport errors remain visible; zero compiler errors. Console was not cleared. Play was stopped and Application.isPlaying read false; auto tick off, Standalone XR initialization enabled, bench-only Play-start retained to preserve unsaved Foundation state. Unrelated docs/HANDOFF_Light_Switch_CS732.md is excluded from the commit. Save the requested submission-candidate-2 as a code/evidence checkpoint with these manual checks pending.
+
+## Post-story travel follow-up — 2026-12-13
+
+Bushra's headset report: selected-group light now works and ball placement is good. AI partner and claim have not been tested in this revision. This is qualitative acceptance of those two issues, not a fabricated complete A–D sequence or Left Eye screenshot record.
+
+| ID | Check | Result |
+|---|---|---|
+| T-230 | Turn-around instruction, lit path and Go to bench after Skip/story close | PASS message and path active; desktop capture inspected with no text overlap |
+| T-231 | Use Go to bench through simulated controller UI | PASS Button Go to bench hit, destination z=-0.26, facing +Z, guide hidden, eye height preserved |
+| T-232 | Right stick horizontal snap / forward teleport, no modifier | Implemented with existing XRI providers; final manual Link check OPEN |
+| T-233 | Recompile, RuleCheck and autoplay after travel change | PASS completed compile, 21/21 rules; autoplay Success with 4 tests and full completion |
+
+Earlier smooth-stick/B modifier/stick-click instructions are superseded by D-115. Human AI/claim, final controls/comfort and focused Link fps stay pending. No fresh AI API tests are needed for this travel-only change; existing live T-126–T-128 results remain the relevant provider evidence.
+
+### Navigation checkpoint final result
+
+Final Console ground truth: **0 errors**, 4 warnings, compilationFailed=false. Earlier two Pipeline transport errors are historical; no Console clear command was used. Final RuleCheck rerun 21 pass, 0 fail. Autoplay reached Success with four tests and completed after the desktop camera-release change; final extra edits only guard the desktop-only API and reposition the hint plaque. No Android build was run.
+
+Go to bench was exercised via the simulated controller UI, not by calling its callback directly. Final visual check froze the desktop head pose and disabled locomotion providers temporarily in Play mode to capture a stable 1.6 m standing camera: before/after eye Y=1.6, destination Z=-0.26, facing +Z, guide hidden. This camera-capture setup is not a hardware physics/fps test and is removed when Play stops. Earlier unstable simulator pose captures were replaced, not presented as headset evidence. New travel controls and AI/claim still need Bushra's Link test.
+
+Play stopped; Application.isPlaying=false, auto tick off, Standalone XR initialization true and bench Play-start retained. Old CausalLab/Neuron/Gate scene assets unchanged. Original submission-candidate-2 preserved; follow-up checkpoint submission-candidate-2.1. No package/font changes are staged. Unrelated handoff document stays untracked.

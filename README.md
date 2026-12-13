@@ -1,5 +1,7 @@
 # Light Switch: a VR optogenetics demo (CS732)
 
+Latest December 13 correction: after the video, a fixed turn-around message, glowing floor path and **Go to bench** button guide first-time users. RIGHT stick left/right snaps 30°; forward aims teleport, release travels. This supersedes older movement shortcuts. Bushra confirmed selected-group lighting and ball placement in headset; final travel, AI and claim acceptance remain pending. See [Quest controls](docs/QUEST_LINK.md).
+
 Current submission revision (December 13): Quest Link uses the normal right-controller UI ray to select/fire A–D; the wand is visual only. The entrance ball plays Bushra's 72 s video plus two short lab cards. Tutor default is gpt-4.1-mini with plain glossary/progress guidance. RuleCheck 21/21, desktop/controller A–D and autoplay passed. Final human Link acceptance remains open. See [Quest controls](docs/QUEST_LINK.md), [test evidence](docs/TESTING.md), [top-down layout](docs/screenshots/submission_2026-12-13/layout_top_down.png) and [five real AI replies](docs/AI_EXAMPLES.md).
 
 A short VR experience about the 2026 Nobel Prize in Physiology or Medicine (Deisseroth, Hegemann, Nagel): light-gated ion channels and optogenetics.
