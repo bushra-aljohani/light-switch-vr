@@ -1,0 +1,367 @@
+{
+  "date": "2026-12-13",
+  "beforeCommit": "a2d4e1d",
+  "recording": {
+    "state": "complete",
+    "error": "",
+    "video": "C:/Users/Bushr/CS732_Final/Recordings/Light_Switch_Submission_2026-12-13_201409/Light_Switch_Automated_Demo.mp4",
+    "recorder": "Unity Recorder 5.1.8",
+    "codec": "H.264 High / MP4",
+    "rules": "Diagnosis rules: 21 pass, 0 fail",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "tests": 8,
+    "durationSeconds": 283.2333068847656,
+    "success": true,
+    "recording": false,
+    "actions": [
+      {
+        "seconds": 0.0,
+        "action": "Crystal ball"
+      },
+      {
+        "seconds": 2.500000238418579,
+        "action": "Touch crystal ball"
+      },
+      {
+        "seconds": 25.033334732055664,
+        "action": "Existing scientist and mission title cards"
+      },
+      {
+        "seconds": 35.166664123535156,
+        "action": "Turn and approach bench"
+      },
+      {
+        "seconds": 49.766666412353516,
+        "action": "Live AI question: What does blue light do?"
+      },
+      {
+        "seconds": 52.233333587646484,
+        "action": "Read live AI answer"
+      },
+      {
+        "seconds": 60.766666412353516,
+        "action": "Place prediction card: No freeze"
+      },
+      {
+        "seconds": 65.53333282470703,
+        "action": "Run test 1: group A"
+      },
+      {
+        "seconds": 81.16667175292969,
+        "action": "Place prediction card: Freeze"
+      },
+      {
+        "seconds": 85.93333435058594,
+        "action": "Run test 2: group B"
+      },
+      {
+        "seconds": 102.56666564941406,
+        "action": "Place prediction card: No freeze"
+      },
+      {
+        "seconds": 107.33333587646484,
+        "action": "Run test 3: group C"
+      },
+      {
+        "seconds": 122.93333435058594,
+        "action": "Place prediction card: Freeze"
+      },
+      {
+        "seconds": 127.73333740234375,
+        "action": "Run test 4: group D"
+      },
+      {
+        "seconds": 143.40000915527344,
+        "action": "Choose control mouse"
+      },
+      {
+        "seconds": 148.1666717529297,
+        "action": "Place prediction card: No freeze"
+      },
+      {
+        "seconds": 152.9666748046875,
+        "action": "Run test 5: group B"
+      },
+      {
+        "seconds": 168.56666564941406,
+        "action": "Live AI question: Why do we need the control mouse?"
+      },
+      {
+        "seconds": 171.13333129882812,
+        "action": "Read live AI answer"
+      },
+      {
+        "seconds": 179.6666717529297,
+        "action": "Place prediction card: Freeze"
+      },
+      {
+        "seconds": 184.43333435058594,
+        "action": "Run test 6: group D"
+      },
+      {
+        "seconds": 200.60000610351562,
+        "action": "Open Stage B"
+      },
+      {
+        "seconds": 205.36666870117188,
+        "action": "Choose learned mouse"
+      },
+      {
+        "seconds": 210.13333129882812,
+        "action": "Ring the learned tone"
+      },
+      {
+        "seconds": 213.76666259765625,
+        "action": "Tone-only baseline: light off"
+      },
+      {
+        "seconds": 218.53334045410156,
+        "action": "Place prediction card: Freeze"
+      },
+      {
+        "seconds": 223.3000030517578,
+        "action": "Run test 7: tone only"
+      },
+      {
+        "seconds": 240.03334045410156,
+        "action": "Amber on the memory group"
+      },
+      {
+        "seconds": 245.6999969482422,
+        "action": "Place prediction card: No freeze"
+      },
+      {
+        "seconds": 250.4666748046875,
+        "action": "Run test 8: group B"
+      },
+      {
+        "seconds": 264.066650390625,
+        "action": "Claim immediately after the memory-group test"
+      },
+      {
+        "seconds": 275.2333068847656,
+        "action": "Success"
+      }
+    ],
+    "liveReplies": [
+      {
+        "question": "What does blue light do?",
+        "answer": "Blue light opens tiny gates called ChR2 in nerve cells. This lets positive ions enter, starting a nerve signal or spike. Next, you could test what happens when you shine blue light on one cell group to see the mouse's behavior.",
+        "model": "openai/gpt-4.1-mini",
+        "decision": "accepted by the safety filter",
+        "costUsd": 0.0002932,
+        "visibleSeconds": 6.5
+      },
+      {
+        "question": "Why do we need the control mouse?",
+        "answer": "The control mouse shows what happens when the mouse never learned fear. This helps us know if the behavior is from memory or just from the light turning on cells. Next, compare the same light test in both mice to see if learning matters.",
+        "model": "openai/gpt-4.1-mini",
+        "decision": "accepted by the safety filter",
+        "costUsd": 0.0003252,
+        "visibleSeconds": 6.5
+      }
+    ],
+    "trials": [
+      {
+        "group": "A",
+        "light": "Blue",
+        "mouse": "learned",
+        "tone": false,
+        "froze": false,
+        "prediction": false
+      },
+      {
+        "group": "B",
+        "light": "Blue",
+        "mouse": "learned",
+        "tone": false,
+        "froze": true,
+        "prediction": true
+      },
+      {
+        "group": "C",
+        "light": "Blue",
+        "mouse": "learned",
+        "tone": false,
+        "froze": false,
+        "prediction": false
+      },
+      {
+        "group": "D",
+        "light": "Blue",
+        "mouse": "learned",
+        "tone": false,
+        "froze": true,
+        "prediction": true
+      },
+      {
+        "group": "B",
+        "light": "Blue",
+        "mouse": "control",
+        "tone": false,
+        "froze": false,
+        "prediction": false
+      },
+      {
+        "group": "D",
+        "light": "Blue",
+        "mouse": "control",
+        "tone": false,
+        "froze": true,
+        "prediction": true
+      },
+      {
+        "group": "tone only",
+        "light": "None",
+        "mouse": "learned",
+        "tone": true,
+        "froze": true,
+        "prediction": true
+      },
+      {
+        "group": "B",
+        "light": "Amber",
+        "mouse": "learned",
+        "tone": true,
+        "froze": false,
+        "prediction": false
+      }
+    ]
+  },
+  "mp4": {
+    "path": "C:\\Users\\Bushr\\CS732_Final\\Recordings\\Light_Switch_Submission_2026-12-13_201409\\Light_Switch_Automated_Demo.mp4",
+    "bytes": 276930548,
+    "durationSeconds": 283.2333,
+    "tracks": [
+      {
+        "type": "vide",
+        "codec": "avc1",
+        "width": 1920,
+        "height": 1080,
+        "frames": 8497,
+        "fps": 30.0
+      },
+      {
+        "type": "soun",
+        "codec": "mp4a",
+        "channels": 2,
+        "sampleRate": 48000.0
+      }
+    ],
+    "sha256": "129b6d84111228373304384b195e8fa440a2fcd186d1c2feda983de9a4e2de15"
+  },
+  "nativeDecode": {
+    "state": "complete",
+    "error": null,
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 8496,
+    "seconds": 283.20001220703125,
+    "samples": [
+      {
+        "requestedSeconds": 1.0,
+        "decodedFrame": 30,
+        "actualSeconds": 1.0
+      },
+      {
+        "requestedSeconds": 15.0,
+        "decodedFrame": 450,
+        "actualSeconds": 15.0
+      },
+      {
+        "requestedSeconds": 113.2800048828125,
+        "decodedFrame": 3398,
+        "actualSeconds": 113.26666666666667
+      },
+      {
+        "requestedSeconds": 192.57600830078127,
+        "decodedFrame": 5777,
+        "actualSeconds": 192.56666666666666
+      },
+      {
+        "requestedSeconds": 279.20001220703125,
+        "decodedFrame": 8376,
+        "actualSeconds": 279.2
+      }
+    ]
+  },
+  "stills": [
+    {
+      "path": "Recordings/Light_Switch_Submission_2026-12-13_201409/Stills/01_crystal_ball.png",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "201b0598f7bb98fe5b1108872a4f8b5fd2d358623ed19761dc1e1897676b5fb8"
+    },
+    {
+      "path": "Recordings/Light_Switch_Submission_2026-12-13_201409/Stills/02_bench_wide.png",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "fd5de1d17735814fe010247f1becadde36fd24fabbe3aa4b53e4d9c701988deb"
+    },
+    {
+      "path": "Recordings/Light_Switch_Submission_2026-12-13_201409/Stills/03_blue_light_test.png",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "6f1dc0d3119d391244890dd85ec4c462ac25113586dbd050ef808c433f64c899"
+    },
+    {
+      "path": "Recordings/Light_Switch_Submission_2026-12-13_201409/Stills/04_evidence_board.png",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "5ffe8d71d2d1f87084ec62df3f9bf742c3fe8aaa58e25fc500045d7b450792b9"
+    },
+    {
+      "path": "Recordings/Light_Switch_Submission_2026-12-13_201409/Stills/05_live_AI_answer.png",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "8543f4a80d0336e78117f1761632ab3a24931ab890fc6076388f821fee6179ec"
+    },
+    {
+      "path": "Recordings/Light_Switch_Submission_2026-12-13_201409/Stills/06_success.png",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "bccd2b767192371d10e92126a158b5770109f976b6b026796346227ddb7699d2"
+    }
+  ],
+  "existingAutoplay": {
+    "success": true,
+    "tests": 4,
+    "completed": true
+  },
+  "finalConsole": {
+    "sampledUtc": "2026-12-13T17:25:02.2632156Z",
+    "ageMs": 87,
+    "compilationFailed": false,
+    "compiling": false,
+    "consoleErrors": 0,
+    "consoleWarnings": 19,
+    "consoleLogs": 0,
+    "seeded": true
+  },
+  "finalRuleCheck": "21 pass, 0 fail",
+  "oldSceneMatchesHandoff": true,
+  "protectedTrackedChanges": [],
+  "playModeStopped": true,
+  "standaloneXRStartupRestored": true,
+  "autoTickOff": true,
+  "humanHeadsetAcceptance": "Existing pending checks remain pending; this was a desktop recording.",
+  "notes": [
+    "Unity native playback reported unknown color primaries in Recorder output. Default decoding succeeded; five decoded frames and all stills were visually reviewed.",
+    "No ffmpeg fallback or additional encoder installation was needed.",
+    "Pre-existing Inter Regular font atlas changes and unrelated handoff document remain uncommitted."
+  ],
+  "postPlaybackConsole": {
+    "sampledUtc": "2026-12-13T17:21:37.4005202Z",
+    "ageMs": 241,
+    "compilationFailed": false,
+    "compiling": false,
+    "consoleErrors": 0,
+    "consoleWarnings": 5,
+    "consoleLogs": 4,
+    "seeded": true
+  },
+  "strictLiveUsageGuardCompilationPassed": true
+}

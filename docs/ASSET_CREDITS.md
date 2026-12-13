@@ -127,3 +127,8 @@ Turn-around text, Go to bench button and right-stick pedestal hint are project-g
 ## Headset-feedback UI/audio fixes
 
 No new third-party assets or packages. Bell press reuses the project's procedurally generated ProceduralAudio.WarningTone. Availability/meaning plaques, plain result rows, Thinking/Send text and claim recap are project-generated uGUI/TextMeshPro. Existing Inter fonts remain OFL; generated atlas changes are not staged in this fix.
+
+## Submission video tooling - 2026-12-13
+
+- Unity Recorder **com.unity.recorder 5.1.8**, official Unity Technologies package, explicitly approved by Bushra. Its installed LICENSE.md states Unity Companion License for source and Unity Package Distribution License otherwise. Package Manager also resolves the official OpenImageIO binding and Timeline dependencies. No third-party recording extension or asset was imported.
+- Corner label and automated camera/input script: project-generated Editor tooling by Codex. Story animation remains Bushra's supplied video; all existing Kimi/model/material/font credits continue to apply. No new artwork or music was introduced.

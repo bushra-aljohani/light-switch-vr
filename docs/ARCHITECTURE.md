@@ -341,3 +341,17 @@ VR keyboard onTextUpdated/onTextSubmitted/onClosed are subscribed/unsubscribed b
 Bell sound/pulse is local feedback; the existing BenchController Stage B callback still owns Model.ToneOn. Dial label changes with AmberUnlocked, which still comes from Model.InStageB. Right-trigger edge detection uses existing XRI action readers; dial geometry reads the normal curve origin. No locomotion/fixed-position/scene changes.
 
 The stationary dial also tracks a right-hand grip that begins while hovered, then follows the normal pointer plane until release. This preserves grip/sweep behavior if XRI misses the performed-frame flag; it does not move the tool body, alter bindings or change model gates.
+
+## Submission recording (Editor only)
+
+`Scripts/Editor/SubmissionDemoRecording.cs` owns launch/restore, a guarded coroutine, temporary camera and label, Recorder configuration and still captures. It runs coroutines on the existing BenchSimDriver; no new runtime component is attached to a saved scene. Package Manager installed the approved official Recorder and resolved its dependencies. The runtime lab remains the same.
+
+```mermaid
+flowchart LR
+  Menu[Editor recording menu] --> Driver[SubmissionDemoRecorder / guarded run]
+  Driver --> Input[Existing BenchSimDriver ray and desktop shortcuts]
+  Input --> Lab[Unchanged lab, model, rules and live tutor]
+  Lab --> Board[Existing results and claim presentation]
+  Driver --> Capture[Unity Recorder Game view and camera PNG capture]
+  Capture --> Output[Ignored Recordings folder: MP4, six PNGs, actual metadata]
+```

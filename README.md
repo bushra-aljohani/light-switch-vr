@@ -1,5 +1,7 @@
 # Light Switch: a VR optogenetics demo (CS732)
 
+Submission recording: the Editor-only **Tools > Light Switch > Recording > Record submission demo** command records the existing lab with live AI answers. MP4, six stills and verification metadata are saved under the Git-ignored `Recordings/` folder. See [recording instructions and results](docs/RECORDING.md).
+
 Current headset-feedback revision (December 13): typed tutor questions show Thinking and a visible reply, with offline fallback by 10 s; Send and Enter are supported. Results use plain lines and four-step progress. Four short claim screens preserve the same diagnosis checks. Bell presses give sound/cue in both stages; amber lock/unlock is explained. Fixed positions and the real test budget are unchanged. See [current test results](docs/TESTING.md) and [exact headset checklist](docs/QUEST_LINK.md).
 
 Latest December 13 correction: after the video, a fixed turn-around message, glowing floor path and **Go to bench** button guide first-time users. RIGHT stick left/right snaps 30°; forward aims teleport, release travels. This supersedes older movement shortcuts. Bushra confirmed selected-group lighting and ball placement in headset; final travel, AI and claim acceptance remain pending. See [Quest controls](docs/QUEST_LINK.md).

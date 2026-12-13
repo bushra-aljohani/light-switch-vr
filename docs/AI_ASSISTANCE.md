@@ -176,3 +176,7 @@ Bushra tested in the headset and confirmed selected-group lighting and crystal p
 ## December 13 final headset feedback
 
 Bushra supplied the issue list and approved exact four-screen text after Codex explained two mappings that the unchanged rules cannot represent. Codex traced the hidden tutor replies in the live Editor, repaired submission/display/deadline behavior, simplified results/progress, and fixed bell/dial feedback/input. Two requested questions were exercised against the existing live OpenRouter provider; timeout/late-result tests used temporary test doubles in ignored Temp only. No provider/model prompt, causal rules, graph or logger changes. Fixed positions preserved. No reset, clean, checkout/restore or file deletion used; pre-existing font/handoff work is kept outside the commit.
+
+## December 13 course recording
+
+Bushra specified the complete automated experiment/claim sequence, human pacing, live questions and capture format, and approved official Unity Recorder. Codex wrote Editor-only automation and recording instructions, installed Recorder through Unity Package Manager, rehearsed the genuine input sequence, reviewed camera framing and captured the movie/stills. The source lab, rules, graph, tutor architecture/prompts, logger and scenes are retained. Bushra supplied the story animation and existing models; automation is openly labelled in the video. A recording camera initially entered the crystal replay radius; only the recording route was corrected. Runtime headset performance is not inferred from a desktop recording.

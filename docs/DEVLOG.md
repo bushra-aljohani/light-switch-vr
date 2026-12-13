@@ -604,3 +604,16 @@ Play is off (Application.isPlaying=false), auto tick off and original Standalone
 ## 2026-12-13 — checkpoint before automated submission recording
 
 Starting from 2fc8f63: preserve the current lab, layout, rules, AI provider and old CausalLab scene. Bushra approved official Unity Recorder and an Editor-only automated recording run, with two live model answers, eight genuine tests and correct four-screen claim. Recordings/ is already ignored. Pre-existing Inter Regular atlas changes and the unrelated handoff document remain uncommitted. No reset, clean, checkout/restore or deletion is authorized.
+
+### Automated recording implementation
+
+Pre-recording checkpoint: a2d4e1d. Installed official Recorder 5.1.8 via Pipeline Package Manager; only the approved manifest/lock additions and resolved official dependencies. Added SubmissionDemoRecording.cs under Editor: real prediction/card, group ray, mouse switch, Stage B baseline/amber and four-screen claim; two live suggested questions; temporary 1.6 m eased camera and labelled Game-view capture. Six full-resolution stills and actual trial/reply metadata go to ignored Recordings/.
+
+Initial Editor runner attachment was invalid; the tool now runs its guarded coroutine on the existing simulator helper. First rehearsal's Stage B UI ray did not activate, so the recording uses the existing G/Enter/number shortcuts for stage/claim. A wider camera route then entered the crystal's replay zone; route stays outside that zone now. Successful rehearsal: eight genuine tests, two accepted live answers, Success, RuleCheck 21/21, Console 0 errors. Native H.264 probe decoded correctly: 1920 x 1080, 90 frames / 3 s / 30 fps, AAC audio track. Simulator overlays seen in that probe are hidden during final capture. No source scene, model/rule/graph/provider/logger edit; no deletion or banned Git command. Final capture/validation results follow after recording.
+
+
+### Final course recording result
+
+Saved the full take under Recordings/Light_Switch_Submission_2026-12-13_201409/: **4:43.233**, **1920 x 1080 / 30 fps H.264**, stereo AAC, about **277 MB**, plus all six requested PNGs. Two real gpt-4.1-mini replies were accepted and shown for 6.5 s each. Eight real tests and four visible claim screens ended Success. MP4 metadata, five decoded samples and all six stills reviewed. Final RuleCheck21/21, unchanged P autoplay Success at four tests/full completion, compilation passed, post-playback Console 0 errors / 5 warnings; final compilation 0 errors / 19 API-deprecation warnings.
+
+Recording, UI label, camera/input script, manifest/lock and documentation are the only intended changes. All tracked scenes/runtime scripts/data/XR settings match pre-recording checkpoint; old CausalLab also matches handoff-claude. Play off, auto tick off, XR startup restored; original unsaved Editor scene preserved. Pre-existing font atlas and unrelated handoff work are excluded. Playback has a Windows colour-primaries warning, with successful sampled decoding. No ffmpeg fallback required. No banned Git command or deletion. Detailed evidence is docs/recording_verification.json.

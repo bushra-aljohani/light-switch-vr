@@ -488,3 +488,18 @@ Final right-controller checks passed: Stage A amber refused; bell repeated audio
 Four-screen preview/Continue and original Both/Yes enum mapping passed; R2 feedback still points at the correct existing rule screen, displayed as step 2. Model budget remains eight. Original causal model, R1–R14, KG, provider/prompt/filter, logging code and old CausalLab scene were not changed. Fixed positions/locomotion untouched. Human headset checklist remains pending; no audio-hearing or hardware fps result is fabricated. Historical full Bench Self Test 25/26 was not rerun; focused bell regressions above passed.
 
 Play is off (Application.isPlaying=false), auto tick off and original Standalone XR initialization enabled. Package/sample files are untouched. Existing/generated font atlas changes and the unrelated handoff document are excluded from the commit. No git reset/clean/checkout/restore, file deletion, Console clear, installation or CLI update was used.
+
+
+## Automated course recording - 2026-12-13
+
+| ID | Check | Actual result |
+|---|---|---|
+| T-243 | Full existing lab at human pace | PASS: crystal clip excerpt and two cards; four learned blue tests; both chain controls; tone-only baseline; amber memory test; four approved claim screens; Success, eight tests, one correct/zero wrong |
+| T-244 | Two real suggested-question answers | PASS: openai/gpt-4.1-mini, accepted safety decisions; blue/control answers visible 6.5 s each; actual costs $0.0002932 / $0.0003252; no fallback accepted |
+| T-245 | Movie and six clean stills | PASS: MP4 atom inspection, 1920 x 1080 H.264, 8,497 frames, 30 fps, 283.2333 s; stereo AAC 48 kHz; six PNGs 1920 x 1080, visually reviewed |
+| T-246 | Decode and regression | PASS: five native decoded samples including story and Success, no Editor/simulator UI; existing P autoplay Success at four tests/full completion; compilation passed; final RuleCheck 21/21 |
+| T-247 | Preservation and stopped Editor | PASS: tracked scenes/runtime scripts/data/XR unchanged against a2d4e1d; old CausalLab matches handoff-claude; Play false, auto tick off, XR startup restored; final post-playback Console 0 errors / 5 warnings; final compilation 0 errors / 19 API-deprecation warnings |
+
+Video is `Recordings/Light_Switch_Submission_2026-12-13_201409/Light_Switch_Automated_Demo.mp4`, about 277 MB. Evidence: [recording_verification.json](recording_verification.json); instructions: [RECORDING.md](RECORDING.md). This is desktop automation, not human headset acceptance or a Quest fps measurement.
+
+A probe initially used an invalid Editor-component attachment; coroutine ownership now uses the existing simulator helper. An early Stage B ray click missed and the recording driver now uses the existing stage/claim shortcuts. A wide camera route entered the crystal replay zone and was corrected without changing the lab. Final take completed successfully. Native Windows video playback warns about unknown colour primaries and defaults them; decoded samples were visually checked. Eye-tracking and simulated-haptics warnings remain. No Console clear, file deletion, Git reset/clean/checkout/restore, ffmpeg install or runtime-rule change.

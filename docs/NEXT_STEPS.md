@@ -160,3 +160,10 @@ Final right-controller checks passed: Stage A amber refused; bell repeated audio
 Four-screen preview/Continue and original Both/Yes enum mapping passed; R2 feedback still points at the correct existing rule screen, displayed as step 2. Model budget remains eight. Original causal model, R1–R14, KG, provider/prompt/filter, logging code and old CausalLab scene were not changed. Fixed positions/locomotion untouched. Human headset checklist remains pending; no audio-hearing or hardware fps result is fabricated. Historical full Bench Self Test 25/26 was not rerun; focused bell regressions above passed.
 
 Play is off (Application.isPlaying=false), auto tick off and original Standalone XR initialization enabled. Package/sample files are untouched. Existing/generated font atlas changes and the unrelated handoff document are excluded from the commit. No git reset/clean/checkout/restore, file deletion, Console clear, installation or CLI update was used.
+
+
+## Course video checkpoint - December 13
+
+Automated submission movie is complete: **4:43**, 1080p/30fps H.264 with audio, about 277 MB. Open `Recordings/Light_Switch_Submission_2026-12-13_201409/Light_Switch_Automated_Demo.mp4`; six stills are in `Stills/`. Full eight-test run and two live answers end on Success. See [RECORDING.md](RECORDING.md) to repeat it and [verification](recording_verification.json) for measured results.
+
+RuleCheck 21/21 and original autoplay Success/full completion passed. Lab runtime/scenes are unchanged; old CausalLab is preserved. Existing headset AI/claim usability acceptance remains open; no new feature work is planned. Watch the saved movie before course upload; Unity's native playback reports missing colour-primaries metadata but decoded samples passed visual review. Do not stage unrelated font/handoff changes. Play is off and XR startup is restored.
