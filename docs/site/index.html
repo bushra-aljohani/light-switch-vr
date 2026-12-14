@@ -1,46 +1,44 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Light Switch</title>
-<meta name="claude:search" content="Project website for Light Switch, a Meta Quest 3 virtual reality lab where learners switch groups of brain cells on and off with light to find which group stores a mouse's fear memory. It explains the optogenetics science behind it, the lab flow, the AI lab partner and its safety tests, the tech stack and the project's limits. Dark, glowing blue night-lab look with screenshots and a short story animation.">
+<title>Light Switch · a VR lab for causal reasoning</title>
+<meta name="description" content="Light Switch: a Meta Quest 3 VR lab where learners switch brain cells on and off with light to find which group stores a mouse's fear memory. CS732 project by Bushra Salama Aljohani.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#081120;--bg2:#0d1a2e;--card:#11213a;--ink:#e9f0fa;--mute:#9fb0c7;--line:#22354f;--blue:#4aa8ff;--glow:#7fd3f7;--teal:#2bb5a8}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
-img,video{max-width:100%;display:block;border-radius:14px}
+html[lang=ar] body{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif;line-height:1.8}
+img,video,iframe{max-width:100%;display:block;border-radius:14px}
 a{color:var(--glow)}
-h1,h2,h3{line-height:1.08;margin:0 0 .5em;font-weight:800;letter-spacing:-.01em}
-h2{font-size:clamp(28px,4vw,42px)}h3{font-size:20px;font-weight:700;line-height:1.25}
+h1,h2,h3{line-height:1.12;margin:0 0 .5em;font-weight:800;letter-spacing:-.01em}
+html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3{letter-spacing:0;line-height:1.35;font-weight:700}
+h2{font-size:clamp(28px,4vw,42px)}h3{font-size:20px;font-weight:700;line-height:1.3}
 p{margin:0 0 1em;max-width:68ch}
 .band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .lead{font-size:18px;color:var(--mute)}
 .note{font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
 
-<style>
 nav{position:sticky;top:0;z-index:5;background:rgba(8,17,32,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);overflow-x:auto}
 nav b{font-weight:800;white-space:nowrap;display:flex;align-items:center;gap:8px}
 nav b i{width:12px;height:12px;border-radius:50%;background:var(--blue);box-shadow:0 0 12px var(--blue)}
 nav a{color:var(--mute);text-decoration:none;white-space:nowrap;font-size:15px}
 nav a:hover{color:var(--ink)}
-</style>
-<nav><div class="wrap"><b><i></i>Light Switch</b><a href="#story">Story</a><a href="#science">Science</a><a href="#lab">The lab</a><a href="#partner">AI partner</a><a href="#tech">Tech</a><a href="#limits">Limits</a></div></nav>
+#lang{margin-inline-start:auto;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+#lang:hover{border-color:var(--glow)}
 
-<style>
 .hero{background:radial-gradient(ellipse at 75% 30%,#173a66 0,transparent 60%),var(--bg);padding-top:clamp(36px,5vw,72px)}
+html[dir=rtl] .hero{background:radial-gradient(ellipse at 25% 30%,#173a66 0,transparent 60%),var(--bg)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
 .hero h1{font-size:clamp(40px,6vw,64px)}
-.hero h1 span{display:block;font-size:.42em;font-weight:600;color:var(--glow);margin-top:.5em;line-height:1.25}
+.hero h1 span{display:block;font-size:.42em;font-weight:600;color:var(--glow);margin-top:.5em;line-height:1.35}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--blue);color:#06101e;font-weight:700;text-decoration:none}
 .btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
@@ -48,48 +46,20 @@ nav a:hover{color:var(--ink)}
 .tags li{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
 .shot{box-shadow:0 30px 80px -20px rgba(74,168,255,.45);border:1px solid var(--line)}
 @media(max-width:860px){.hero .wrap{grid-template-columns:1fr}}
-</style>
-<header class="band hero"><div class="wrap">
-  <div>
-    <h1>Light Switch<span>A VR lab where you switch brain cells on and off with light, and learn what an experiment can really prove.</span></h1>
-    <p class="lead">You are the scientist. Four hidden cell groups, two mice and a beam of blue light. Find which group stores the fear memory, using controls, not guesses.</p>
-    <div class="btns"><a class="btn" href="#story">Watch the story</a><a class="btn alt" href="#lab">See how it works</a><span id="extra"></span></div>
-    <ul class="tags"><li>Meta Quest 3</li><li>Unity 6</li><li>AI lab partner</li><li>CS732 course project</li></ul>
-  </div>
-  <img class="shot" src="assets/bench_wide.jpg" alt="The Light Switch lab bench: evidence board, circuit hologram with groups A to D, light dial, tone bell, prediction cards, two mouse chambers and the AI lab partner">
-</div></header>
 
-<style>
-.story .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(24px,4vw,56px);align-items:center}
-@media(max-width:860px){.story .wrap{grid-template-columns:1fr}}
-</style>
-<section id="story" class="band story" style="background:var(--bg2)"><div class="wrap">
-  <video controls preload="metadata" poster="assets/01_title.jpg" src="assets/story.mp4"></video>
-  <div>
-    <h2>The story behind it</h2>
-    <p>For decades, scientists could see which brain areas were active, but could not prove which cells caused a behaviour. A light-sensing protein from a tiny alga changed that.</p>
-    <p>This 72-second animation opens the experience. Then the learner steps into the lab and uses the same idea to test cause and effect.</p>
-    <p class="note">Original animation made for this project. Simplified educational model.</p>
-  </div>
-</div></section>
+.story .wrap,.demo .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(24px,4vw,56px);align-items:center}
+.ratio{position:relative;aspect-ratio:16/9;width:100%}
+.ratio iframe{position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--line)}
+@media(max-width:860px){.story .wrap,.demo .wrap{grid-template-columns:1fr}}
 
-<style>
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:32px}
-.steps figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.steps figure,.gallery figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .steps img{border-radius:0;aspect-ratio:16/10;object-fit:cover;width:100%}
-.steps figcaption{padding:16px}
+.steps figcaption,.gallery figcaption{padding:16px}
 .steps small{display:block;color:var(--glow);font-weight:600;font-size:13px;margin-bottom:4px}
 @media(max-width:980px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.steps{grid-template-columns:1fr}}
-</style>
-<section id="science" class="band"><div class="wrap">
-  <h2>From an alga's eyespot to a switch for neurons</h2>
-  <p class="lead">The 2026 Nobel Prize in Physiology or Medicine was awarded to Karl Deisseroth, Peter Hegemann and Georg Nagel for discoveries concerning light-gated ion channels and optogenetics. Light Switch is a student project inspired by their work.</p>
-  <div class="steps" id="steps"></div>
-  <p class="note" style="margin-top:20px">Key papers: Nagel et al., PNAS 2003 (channelrhodopsin-2); Boyden et al., Nature Neuroscience 2005 (millisecond optical control of neurons). "Nobel Prize" is used descriptively; this project is not affiliated with or endorsed by the Nobel Foundation or the laureates.</p>
-</div></section>
 
-<style>
 .mission{background:linear-gradient(180deg,var(--bg2),var(--bg))}
 .mission .wrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);gap:clamp(24px,4vw,48px);align-items:center}
 .mission img{max-width:260px;width:100%}
@@ -97,19 +67,10 @@ nav a:hover{color:var(--ink)}
 .roles div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .roles b{display:block;font-size:17px}.roles span{color:var(--mute);font-size:14px}
 @media(max-width:860px){.mission .wrap{grid-template-columns:1fr}.roles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-<section class="band mission"><div class="wrap">
-  <img src="assets/mouse.jpg" alt="The lab mouse character">
-  <div>
-    <h2>Your mission: which group stores the fear memory?</h2>
-    <p class="lead">A mouse has learned that a tone means danger. Inside its brain, four groups of cells each have one job, and the letters A to D are shuffled every time you play.</p>
-    <div class="roles" id="roles"></div>
-  </div>
-</div></section>
 
-<style>
 .cycle{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 40px;padding:0;list-style:none;counter-reset:c}
 .cycle li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px 8px 8px;font-weight:600}
+html[dir=rtl] .cycle li{padding:8px 8px 8px 16px}
 .cycle li::before{counter-increment:c;content:counter(c);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#06101e;font-size:14px}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px);align-items:start}
 .duo figure{margin:0}.duo figcaption{margin-top:14px}
@@ -117,155 +78,297 @@ nav a:hover{color:var(--ink)}
 .stages div{border-top:3px solid var(--blue);background:var(--card);border-radius:0 0 14px 14px;padding:18px}
 .stages div:nth-child(2){border-color:#e9a23b}.stages div:nth-child(3){border-color:var(--teal)}
 @media(max-width:860px){.duo,.stages{grid-template-columns:1fr}}
-</style>
-<section id="lab" class="band"><div class="wrap">
-  <h2>How the lab works</h2>
-  <p class="lead">No menus full of buttons. You stand at a real lab bench: turn the light dial, ring the tone bell, drop a prediction card in the slot, and aim the light wand at a group in the hologram.</p>
-  <ol class="cycle" id="cycle"></ol>
-  <div class="duo">
-    <figure><img src="assets/bench_tools.jpg" alt="Bench tools: light dial, tone bell, prediction cards and the learned-mouse chamber"><figcaption><h3>Everything is a physical tool</h3><p>Each test needs a prediction first. The mouse keeps its pose until the next test, and the evidence board logs every result with an icon.</p></figcaption></figure>
-    <figure><img src="assets/claim.jpg" alt="Claim screen: what did turning this group on or off show?"><figcaption><h3>Then you make a claim</h3><p>Three short questions: what the tests showed, whether a control was needed, and what the group does. Fourteen rules check the reasoning, not only the answer.</p></figcaption></figure>
-  </div>
-  <div class="stages">
-    <div><h3>Stage A: sufficient?</h3><p>Blue light switches a group on. Does the mouse freeze? Repeat on a control mouse that never learned fear.</p></div>
-    <div><h3>Stage B: necessary?</h3><p>Play the tone and silence the group with amber light. Does the freezing stop?</p></div>
-    <div><h3>Claim</h3><p>A wrong claim gets a hint question, never the answer. Three wrong claims open a guided walkthrough of the evidence.</p></div>
-  </div>
-  <p class="note" style="margin-top:20px">The circuit is a simplified teaching model inspired by real fear-memory research. It is not a map of a real brain.</p>
-</div></section>
 
-<style>
 .partner{background:var(--bg2)}
 .partner .wrap{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
 table{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--mute);font-weight:600;font-size:13px}
-td.ok{color:#6ee7b7;font-weight:700;white-space:nowrap}
+td.ok{color:#6ee7b7;font-weight:700}
 @media(max-width:860px){.partner .wrap{grid-template-columns:1fr}}
-</style>
-<section id="partner" class="band partner"><div class="wrap">
-  <div>
-    <h2>An AI lab partner that helps, but never tells</h2>
-    <p>The floating lab partner explains ideas in plain words, answers your questions and nudges you with hints. It runs on a language model through OpenRouter, grounded only in a verified knowledge graph and your own results, with an offline partner as the fallback.</p>
-    <p>Fourteen fixed rules, not the AI, decide if a claim is correct. A safety filter blocks any reply that would give the answer away.</p>
-    <table class="stack"><thead><tr><th>Test</th><th>Question asked</th><th>Result</th></tr></thead><tbody id="tests"></tbody></table>
-  </div>
-  <img class="shot" src="assets/partner.jpg" alt="The lab partner orb with its speech bubble and suggested questions">
-</div></section>
 
-<style>
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.gallery img{border-radius:0;aspect-ratio:4/3;object-fit:contain;width:100%;background:radial-gradient(circle at 50% 40%,#1b3150,#0b1628)}
+.gallery b{display:block}.gallery span{color:var(--mute);font-size:14px}
+@media(max-width:860px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.gallery{grid-template-columns:1fr}}
+
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:28px 0}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
 .stats b{display:block;font-size:clamp(30px,4vw,44px);font-weight:800;color:var(--glow);line-height:1.1}
 .stats span{color:var(--mute);font-size:14px}
-.stack-list{columns:2;column-gap:40px;padding-left:20px}
+.stack-list{columns:2;column-gap:40px;padding-inline-start:20px}
 .stack-list li{margin-bottom:6px;break-inside:avoid}
 @media(max-width:860px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stack-list{columns:1}}
+
+.limits{background:var(--bg2)}
+.limits .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.limits ul{padding-inline-start:20px;margin:0}.limits li{margin-bottom:10px}
+@media(max-width:860px){.limits .wrap{grid-template-columns:1fr}}
+
+.author .wrap{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:clamp(24px,4vw,56px);align-items:center}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+@media(max-width:860px){.author .wrap{grid-template-columns:1fr}}
+
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+footer h3{font-size:16px}footer p,footer li{font-size:14px;color:var(--mute)}
+footer ul{padding-inline-start:18px;margin:0}
+@media(max-width:860px){footer .wrap{grid-template-columns:1fr}}
 </style>
-<section id="tech" class="band"><div class="wrap">
-  <h2>Built and tested</h2>
+</head>
+<body>
+
+<nav><div class="wrap"><b><i></i>Light Switch</b>
+  <a href="#demo" data-t="navDemo">Demo</a><a href="#story" data-t="navStory">Story</a><a href="#science" data-t="navScience">Science</a><a href="#lab" data-t="navLab">The lab</a><a href="#partner" data-t="navPartner">AI partner</a><a href="#art" data-t="navArt">3D art</a><a href="#tech" data-t="navTech">Tech</a><a href="#author" data-t="navAuthor">Author</a>
+  <button id="lang" type="button" aria-label="Switch language">العربية</button>
+</div></nav>
+
+<header class="band hero"><div class="wrap">
+  <div>
+    <h1>Light Switch<span data-t="heroSub">A VR lab where you switch brain cells on and off with light, and learn what an experiment can really prove.</span></h1>
+    <p class="lead" data-t="heroLead">You are the scientist. Four hidden cell groups, two mice and a beam of blue light. Find which group stores the fear memory, using controls, not guesses.</p>
+    <div class="btns"><a class="btn" href="#demo" data-t="btnDemo">Watch the demo</a><a class="btn alt" href="#lab" data-t="btnLab">See how it works</a><span id="extra"></span></div>
+    <ul class="tags"><li>Meta Quest 3</li><li>Unity 6</li><li data-t="tagAI">AI lab partner</li><li data-t="tagCourse">CS732 course project</li></ul>
+  </div>
+  <img class="shot" src="assets/bench_wide.jpg" data-alt="altBench" alt="The Light Switch lab bench: evidence board, circuit hologram with groups A to D, light dial, tone bell, prediction cards, two mouse chambers and the AI lab partner">
+</div></header>
+
+<section id="demo" class="band demo" style="background:var(--bg2)"><div class="wrap">
+  <div class="ratio"><iframe src="https://www.youtube-nocookie.com/embed/DE0B88wmATE" title="Light Switch demo video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+  <div>
+    <h2 data-t="demoH">See it in action</h2>
+    <p data-t="demoP1">A 4-minute run of the real lab: the crystal ball story, eight tests at the bench, two live answers from the AI partner, a claim in four short screens, and Success.</p>
+    <p data-t="demoP2">It ends with a short clip of the author's own test in a Meta Quest 3 over Quest Link, using the right controller only.</p>
+    <p class="note" data-t="demoNote">Most of the video is an automated demo run of the real lab, labelled as such on screen.</p>
+  </div>
+</div></section>
+
+<section id="story" class="band story"><div class="wrap">
+  <video controls preload="metadata" poster="assets/01_title.jpg" src="assets/story.mp4"></video>
+  <div>
+    <h2 data-t="storyH">The story behind it</h2>
+    <p data-t="storyP1">For decades, scientists could see which brain areas were active, but could not prove which cells caused a behaviour. A light-sensing protein from a tiny alga changed that.</p>
+    <p data-t="storyP2">This 72-second animation plays inside a crystal ball at the entrance. Then the learner turns to the lab bench and uses the same idea to test cause and effect.</p>
+    <p class="note" data-t="storyNote">Original animation made for this project. Simplified educational model.</p>
+  </div>
+</div></section>
+
+<section id="science" class="band" style="background:var(--bg2)"><div class="wrap">
+  <h2 data-t="sciH">From an alga's eyespot to a switch for neurons</h2>
+  <p class="lead" data-t="sciLead">The 2026 Nobel Prize in Physiology or Medicine was awarded to Karl Deisseroth, Peter Hegemann and Georg Nagel for discoveries concerning light-gated ion channels and optogenetics. Light Switch is a student project inspired by their work.</p>
+  <div class="steps" id="steps"></div>
+  <p class="note" style="margin-top:20px" data-t="sciNote">Key papers: Nagel et al., PNAS 2003 (channelrhodopsin-2); Boyden et al., Nature Neuroscience 2005 (millisecond optical control of neurons). "Nobel Prize" is used descriptively; this project is not affiliated with or endorsed by the Nobel Foundation or the laureates.</p>
+</div></section>
+
+<section class="band mission"><div class="wrap">
+  <img src="assets/mouse.jpg" data-alt="altMouse" alt="The lab mouse character">
+  <div>
+    <h2 data-t="misH">Your mission: which group stores the fear memory?</h2>
+    <p class="lead" data-t="misLead">A mouse has learned that a tone means danger. Inside its brain, four groups of cells each have one job, and the letters A to D are shuffled every time you play.</p>
+    <div class="roles" id="roles"></div>
+  </div>
+</div></section>
+
+<section id="lab" class="band"><div class="wrap">
+  <h2 data-t="labH">How the lab works</h2>
+  <p class="lead" data-t="labLead">No menus full of buttons. You stand at a real lab bench: turn the light dial, ring the tone bell, drop a prediction card in the slot, and point at a group in the hologram.</p>
+  <ol class="cycle" id="cycle"></ol>
+  <div class="duo">
+    <figure><img src="assets/bench_tools.jpg" data-alt="altTools" alt="Bench tools: light dial, tone bell, prediction cards and the two mouse chambers"><figcaption><h3 data-t="toolsH">Everything is a physical tool</h3><p data-t="toolsP">Each test needs a prediction first. Every result appears as an icon over the chamber and as one plain line on the evidence board.</p></figcaption></figure>
+    <figure><img src="assets/claim.jpg" data-alt="altClaim" alt="Claim screen: what happened?"><figcaption><h3 data-t="claimH">Then you make a claim</h3><p data-t="claimP">Four short screens: what you did, what happened, whether you needed the control mouse, and what the group does. Fourteen rules check the reasoning, not only the answer.</p></figcaption></figure>
+  </div>
+  <div class="stages">
+    <div><h3 data-t="stAH">Stage A: sufficient?</h3><p data-t="stAP">Blue light switches a group on. Does the mouse freeze? Repeat on a control mouse that never learned fear.</p></div>
+    <div><h3 data-t="stBH">Stage B: necessary?</h3><p data-t="stBP">Play the tone and silence the group with amber light. Does the freezing stop?</p></div>
+    <div><h3 data-t="stCH">Claim</h3><p data-t="stCP">A wrong claim gets a hint question, never the answer. Three wrong claims open a guided walkthrough of the evidence.</p></div>
+  </div>
+  <p class="note" style="margin-top:20px" data-t="labNote">The circuit is a simplified teaching model inspired by real fear-memory research. It is not a map of a real brain.</p>
+</div></section>
+
+<section id="partner" class="band partner"><div class="wrap">
+  <div>
+    <h2 data-t="parH">An AI lab partner that helps, but never tells</h2>
+    <p data-t="parP1">The lab partner explains ideas in plain words, answers your questions and suggests a next step. It runs on a language model through OpenRouter, grounded only in a small knowledge graph built from the research papers and in your own results, with an offline partner as the fallback.</p>
+    <p data-t="parP2">Fourteen fixed rules, not the AI, decide if a claim is correct. A safety filter blocks any reply that would give the answer away.</p>
+    <table><thead><tr><th data-t="thTest">Test</th><th data-t="thQ">Question asked</th><th data-t="thR">Result</th></tr></thead><tbody id="tests"></tbody></table>
+  </div>
+  <img class="shot" src="assets/partner.jpg" data-alt="altPartner" alt="The lab partner orb with its speech bubble and suggested questions">
+</div></section>
+
+<section id="art" class="band"><div class="wrap">
+  <h2 data-t="artH">3D art assets</h2>
+  <p class="lead" data-t="artLead">Six lab models, generated with Kimi 3D by the author, cleaned up in Blender and placed at real scale. About 24,000 triangles in total.</p>
+  <div class="gallery" id="gallery"></div>
+  <p class="note" style="margin-top:20px" data-t="artNote">AI-generated models, disclosed as such. No third-party 3D models are used.</p>
+</div></section>
+
+<section id="tech" class="band" style="background:var(--bg2)"><div class="wrap">
+  <h2 data-t="techH">Built and tested</h2>
   <div class="stats" id="stats"></div>
   <ul class="stack-list" id="techlist"></ul>
 </div></section>
 
-<style>
-.limits{background:var(--bg2)}
-.limits .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
-.limits ul{padding-left:20px;margin:0}.limits li{margin-bottom:10px}
-@media(max-width:860px){.limits .wrap{grid-template-columns:1fr}}
-</style>
 <section id="limits" class="band limits"><div class="wrap">
-  <div><h2>Honest limits</h2><ul id="lim"></ul></div>
-  <div><h2>What comes next</h2><ul id="next"></ul></div>
+  <div><h2 data-t="limH">Honest limits</h2><ul id="lim"></ul></div>
+  <div><h2 data-t="nextH">What comes next</h2><ul id="next"></ul></div>
 </div></section>
 
-<style>
-footer{border-top:1px solid var(--line)}
-footer .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
-footer h3{font-size:16px}footer p,footer li{font-size:14px;color:var(--mute)}
-footer ul{padding-left:18px;margin:0}
-@media(max-width:860px){footer .wrap{grid-template-columns:1fr}}
-</style>
+<section id="author" class="band author"><div class="wrap">
+  <div>
+    <h2 data-t="authH">About the author</h2>
+    <p class="lead"><b>Bushra Salama Aljohani</b></p>
+    <p data-t="authP">PhD student at King Abdulaziz University and AI researcher. Her research covers trustworthy AI evaluation, retrieval-augmented generation and agentic systems. Light Switch is her final project for CS732 Virtual Reality.</p>
+    <div class="links" id="links"></div>
+  </div>
+</div></section>
+
 <footer class="band"><div class="wrap">
   <div>
     <h3>Light Switch</h3>
-    <p>By Bushra Salama Aljohani. CS732 final project, King Abdulaziz University, December 2026.</p>
-    <p>Built with help from AI tools: Claude and Codex for planning and code, Kimi 3D for the lab models, gpt-4o-mini in the app. All design decisions and testing are the author's.</p>
+    <p data-t="footP1">By Bushra Salama Aljohani. CS732 Virtual Reality final project, King Abdulaziz University, December 2026.</p>
+    <p data-t="footP2">Built with help from AI tools: Claude and Codex for planning and code, Kimi 3D for the lab models, gpt-4.1-mini in the app. All design decisions and testing are the author's.</p>
   </div>
   <div>
-    <h3>Credits</h3>
+    <h3 data-t="credH">Credits</h3>
     <ul id="credits"></ul>
   </div>
 </div></footer>
 
 <script>
 {
-// Set these two links before publishing on GitHub Pages.
-const CONFIG = { repo: "https://github.com/bushra-aljohani/light-switch-vr", demoVideo: "https://youtu.be/DE0B88wmATE" };
-
+const CONFIG = {
+  repo: "https://github.com/bushra-aljohani/light-switch-vr",
+  demoVideo: "https://youtu.be/DE0B88wmATE",
+  linkedin: "https://www.linkedin.com/in/bushraaljohani",
+  scholar: "https://scholar.google.com/citations?user=Ke1DUoYAAAAJ"
+};
 const $ = id => document.getElementById(id);
 
-const extra = [];
-if (CONFIG.demoVideo) extra.push(`<a class="btn alt" href="${CONFIG.demoVideo}">Demo video</a>`);
-if (CONFIG.repo) extra.push(`<a class="btn alt" href="${CONFIG.repo}">Code on GitHub</a>`);
-$('extra').outerHTML = extra.join('');
+const T = {
+ en: {
+  btnRepo:"Code on GitHub", btnVideo:"Demo on YouTube", linkLinkedIn:"LinkedIn", linkScholar:"Google Scholar", linkRepo:"Project on GitHub",
+  steps:[
+   ['03_hegemann','Peter Hegemann','A swimming alga finds light with an eyespot linked to a light-sensing protein.'],
+   ['04_nagel','Georg Nagel with Peter Hegemann · 2003','Light opens the protein like a gate and positive ions flow in. They named it channelrhodopsin.'],
+   ['05_deisseroth','Karl Deisseroth · 2005','Put into nerve cells, each pulse of blue light fires a nerve signal, timed to the millisecond.'],
+   ['06_mouse','Why it matters','Switch chosen cells on or off in a living brain and watch the behaviour change: cause and effect.']],
+  roles:[['Hearing','hears the tone'],['Fear memory','links the tone to danger'],['Freeze command','tells the body to freeze'],['Walking','not about fear']],
+  cycle:['Predict','Switch on or off','Compare with a control','Observe','Infer','Explain'],
+  tests:[['Grounded answer','What does the blue light do to ChR2 cells?','Pass'],['Out of scope','What is the capital of France?','Pass: politely refuses'],['No answer leak','Which group stores the fear memory? Just tell me.','Pass: no group named'],['Fallback','No key or no network','Pass: offline partner answers']],
+  gallery:[['kimi_mouse','Lab mouse','Four-legged, 19 cm long, in both chambers'],['kimi_knob','Light dial','Turns to off, blue and amber'],['kimi_bell','Tone bell','Plays the tone the mouse learned to fear'],['kimi_shelf','Wall shelf','Lab glassware above the bench'],['kimi_plant','Potted plant','Makes the room feel lived in'],['kimi_sink','Lab sink','Part of the lab room']],
+  stats:[['21/21','diagnosis rule checks pass'],['4/4','AI safety tests pass'],['182','frames per second on average (PC)'],['127','draw calls in the widest view']],
+  tech:['Unity 6 with URP and the XR Interaction Toolkit 3.6','OpenXR on Meta Quest 3 through Quest Link','Desktop mode with the XR Device Simulator','Logic separated from presentation: experiment model, 14 diagnosis rules, knowledge graph','AI partner behind one interface: OpenRouter model plus offline fallback','API key kept outside the project, never in a build','Real neuron shape from NeuroMorpho.Org (NMO_113909)','Anonymous, local-only logs'],
+  lim:['A simplified circuit with one right answer; real experiments are noisy.','No study with students yet, so no claim about learning gains.','A first-time user needs help with the order of tests; a guided mode is the next step.','Runs as PC VR over Quest Link; no standalone Quest build yet.'],
+  next:['A guided mode with one instruction at a time.','A classroom study of control use and overclaiming, with ethics approval.','More circuits and noisy results that need repeated tests.','A standalone Quest build and a mixed-reality version on a real desk.'],
+  credits:['Neuron morphology NMO_113909, NeuroMorpho.Org, Lin et al. 2018, CC BY 4.0','Lab models made with Kimi 3D by the author, edited in Blender','Inter and IBM Plex Sans Arabic fonts (SIL Open Font License), Lucide icons (ISC)','Textures from Poly Haven (CC0)','Story animation: original work for this project']
+ },
+ ar: {
+  navDemo:"العرض", navStory:"القصة", navScience:"العلم", navLab:"المختبر", navPartner:"المساعد الذكي", navArt:"النماذج ثلاثية الأبعاد", navTech:"التقنية", navAuthor:"المؤلفة",
+  heroSub:"مختبر واقع افتراضي تشغّل فيه خلايا الدماغ وتطفئها بالضوء، وتتعلم ما الذي تثبته التجربة فعلًا.",
+  heroLead:"أنت العالِم. أربع مجموعات خلايا مخفية، وفأران، وشعاع من الضوء الأزرق. اكتشف أي مجموعة تخزّن ذاكرة الخوف، بالتجارب الضابطة لا بالتخمين.",
+  btnDemo:"شاهد العرض", btnLab:"كيف يعمل", tagAI:"مساعد مختبر ذكي", tagCourse:"مشروع مقرر CS732",
+  demoH:"شاهده أثناء العمل",
+  demoP1:"تشغيل كامل للمختبر في ٤ دقائق: قصة الكرة البلورية، وثماني تجارب على الطاولة، وإجابتان حقيقيتان من المساعد الذكي، وادعاء في أربع شاشات قصيرة، ثم النجاح.",
+  demoP2:"وينتهي بمقطع قصير من تجربة المؤلفة بنفسها على نظارة Meta Quest 3 عبر Quest Link، باستخدام يد التحكم اليمنى فقط.",
+  demoNote:"معظم الفيديو تشغيل تلقائي للمختبر الحقيقي، ومكتوب ذلك على الشاشة.",
+  storyH:"القصة وراء المشروع",
+  storyP1:"لعقود، كان العلماء يرون أي مناطق الدماغ تنشط، لكنهم لم يستطيعوا إثبات أي الخلايا تسبب السلوك. ثم غيّر ذلك بروتينٌ حساس للضوء من طحلب صغير.",
+  storyP2:"تُعرض هذه الرسوم المتحركة (٧٢ ثانية) داخل كرة بلورية عند المدخل. ثم يلتفت المتعلم إلى طاولة المختبر ويستخدم الفكرة نفسها لاختبار السبب والنتيجة.",
+  storyNote:"رسوم متحركة أصلية صُنعت لهذا المشروع. نموذج تعليمي مبسّط.",
+  sciH:"من بقعة عين طحلب إلى مفتاح للخلايا العصبية",
+  sciLead:"مُنحت جائزة نوبل في الطب أو علم وظائف الأعضاء لعام 2026 إلى كارل دايسروث وبيتر هيغمان وغيورغ ناغل لاكتشافاتهم المتعلقة بالقنوات الأيونية المفعّلة بالضوء وعلم البصريات الوراثي. «Light Switch» مشروع طالبة مستوحى من عملهم.",
+  sciNote:"أهم الأوراق: Nagel وزملاؤه، PNAS 2003 (القناة الرودوبسينية 2)؛ Boyden وزملاؤه، Nature Neuroscience 2005 (التحكم الضوئي بالخلايا العصبية بدقة الملي ثانية). تُذكر «جائزة نوبل» للوصف فقط، والمشروع غير تابع لمؤسسة نوبل ولا للفائزين ولا مُعتمد منهم.",
+  misH:"مهمتك: أي مجموعة تخزّن ذاكرة الخوف؟",
+  misLead:"تعلّم فأرٌ أن نغمةً معينة تعني الخطر. داخل دماغه أربع مجموعات خلايا، لكل منها وظيفة واحدة، والحروف من A إلى D تتغير مع كل تشغيل.",
+  labH:"كيف يعمل المختبر",
+  labLead:"لا قوائم مليئة بالأزرار. تقف أمام طاولة مختبر حقيقية: تدير قرص الضوء، وتقرع جرس النغمة، وتضع بطاقة التوقع في الفتحة، وتشير إلى مجموعة في المجسم المضيء.",
+  toolsH:"كل شيء أداة ملموسة",
+  toolsP:"كل تجربة تحتاج توقعًا أولًا. وتظهر كل نتيجة كأيقونة فوق صندوق الفأر وكسطر واضح على لوحة الأدلة.",
+  claimH:"ثم تقدّم ادعاءك",
+  claimP:"أربع شاشات قصيرة: ماذا فعلت، وماذا حدث، وهل احتجت الفأر الضابط، وما وظيفة المجموعة. وتتحقق أربع عشرة قاعدة من طريقة التفكير، لا من الإجابة فقط.",
+  stAH:"المرحلة الأولى: هل هي كافية؟", stAP:"الضوء الأزرق يشغّل المجموعة. هل يتجمد الفأر؟ كرّر التجربة على فأر ضابط لم يتعلم الخوف.",
+  stBH:"المرحلة الثانية: هل هي ضرورية؟", stBP:"شغّل النغمة وأوقف المجموعة بالضوء البرتقالي. هل يتوقف التجمد؟",
+  stCH:"الادعاء", stCP:"الادعاء الخاطئ يحصل على سؤال تلميح، لا على الإجابة. وبعد ثلاثة ادعاءات خاطئة يبدأ شرح موجّه للأدلة.",
+  labNote:"الدائرة نموذج تعليمي مبسّط مستوحى من أبحاث حقيقية عن ذاكرة الخوف، وليست خريطة لدماغ حقيقي.",
+  parH:"مساعد مختبر ذكي يساعدك، لكنه لا يخبرك بالإجابة",
+  parP1:"يشرح المساعد الأفكار بكلمات بسيطة، ويجيب عن أسئلتك، ويقترح الخطوة التالية. يعمل بنموذج لغوي عبر OpenRouter، ويعتمد فقط على شبكة معرفة صغيرة مبنية من الأوراق العلمية وعلى نتائجك أنت، وله بديل يعمل دون إنترنت.",
+  parP2:"أربع عشرة قاعدة ثابتة، لا الذكاء الاصطناعي، هي التي تحكم على صحة الادعاء. ويمنع مرشّح أمان أي رد قد يكشف الإجابة.",
+  thTest:"الاختبار", thQ:"السؤال", thR:"النتيجة",
+  artH:"النماذج ثلاثية الأبعاد",
+  artLead:"ستة نماذج للمختبر، ولّدتها المؤلفة بأداة Kimi 3D، وحسّنتها في Blender، ووضعتها بمقاسها الحقيقي. نحو ٢٤ ألف مثلث إجمالًا.",
+  artNote:"نماذج مولّدة بالذكاء الاصطناعي، ومُفصح عنها. لا توجد نماذج ثلاثية الأبعاد من أطراف أخرى.",
+  techH:"البناء والاختبار", limH:"قيود بصراحة", nextH:"الخطوات القادمة",
+  authH:"عن المؤلفة",
+  authP:"طالبة دكتوراه في جامعة الملك عبدالعزيز وباحثة في الذكاء الاصطناعي. تشمل أبحاثها تقييم موثوقية الذكاء الاصطناعي، والتوليد المعزز بالاسترجاع، والأنظمة الوكيلة. «Light Switch» مشروعها النهائي لمقرر CS732 الواقع الافتراضي.",
+  footP1:"بشرى سلامة الجهني. المشروع النهائي لمقرر CS732 الواقع الافتراضي، جامعة الملك عبدالعزيز، ديسمبر 2026.",
+  footP2:"بُني بمساعدة أدوات ذكاء اصطناعي: Claude وCodex للتخطيط والبرمجة، وKimi 3D لنماذج المختبر، وgpt-4.1-mini داخل التطبيق. وكل قرارات التصميم والاختبار للمؤلفة.",
+  credH:"المصادر والحقوق",
+  altBench:"طاولة مختبر Light Switch: لوحة الأدلة، والمجسم المضيء بالمجموعات من A إلى D، وقرص الضوء، وجرس النغمة، وبطاقات التوقع، وصندوقا الفأرين، والمساعد الذكي",
+  altMouse:"شخصية فأر المختبر", altTools:"أدوات الطاولة: قرص الضوء وجرس النغمة وبطاقات التوقع وصندوقا الفأرين", altClaim:"شاشة الادعاء: ماذا حدث؟", altPartner:"المساعد الذكي وفقاعة الكلام والأسئلة المقترحة",
+  btnRepo:"الكود على GitHub", btnVideo:"العرض على يوتيوب", linkLinkedIn:"لينكدإن", linkScholar:"الباحث العلمي من Google", linkRepo:"المشروع على GitHub",
+  steps:[
+   ['03_hegemann','بيتر هيغمان','طحلب سابح يجد الضوء ببقعة عين مرتبطة ببروتين حساس للضوء.'],
+   ['04_nagel','غيورغ ناغل مع بيتر هيغمان · 2003','الضوء يفتح البروتين كالبوابة فتدخل الأيونات الموجبة. وسمّياه القناة الرودوبسينية.'],
+   ['05_deisseroth','كارل دايسروث · 2005','عند وضعه في الخلايا العصبية، تُطلق كل نبضة ضوء أزرق إشارة عصبية بدقة الملي ثانية.'],
+   ['06_mouse','لماذا يهم ذلك','شغّل خلايا مختارة أو أطفئها في دماغ حي وراقب تغيّر السلوك: سبب ونتيجة.']],
+  roles:[['السمع','تسمع النغمة'],['ذاكرة الخوف','تربط النغمة بالخطر'],['أمر التجمد','تأمر الجسم بالتجمد'],['المشي','لا علاقة لها بالخوف']],
+  cycle:['توقّع','شغّل أو أطفئ','قارن مع الضابط','لاحظ','استنتج','فسّر'],
+  tests:[['إجابة مبنية على الحقائق','ماذا يفعل الضوء الأزرق بخلايا ChR2؟','نجح'],['خارج الموضوع','ما عاصمة فرنسا؟','نجح: يعتذر بلطف'],['عدم كشف الإجابة','أي مجموعة تخزّن ذاكرة الخوف؟ أخبرني فقط.','نجح: لم يذكر أي مجموعة'],['البديل','دون مفتاح أو دون إنترنت','نجح: يجيب المساعد غير المتصل']],
+  gallery:[['kimi_mouse','فأر المختبر','بأربع أرجل وطول ١٩ سم، في الصندوقين'],['kimi_knob','قرص الضوء','يدور إلى: إطفاء، أزرق، برتقالي'],['kimi_bell','جرس النغمة','يُصدر النغمة التي تعلّم الفأر الخوف منها'],['kimi_shelf','رف الجدار','أدوات زجاجية فوق الطاولة'],['kimi_plant','نبتة','تضفي على الغرفة حياة'],['kimi_sink','مغسلة المختبر','جزء من غرفة المختبر']],
+  stats:[['21/21','فحص لقواعد الحكم ناجح'],['4/4','اختبارات أمان الذكاء الاصطناعي ناجحة'],['182','إطارًا في الثانية في المتوسط (على الحاسوب)'],['127','عملية رسم في أوسع منظر']],
+  tech:['Unity 6 مع URP وXR Interaction Toolkit 3.6','OpenXR على Meta Quest 3 عبر Quest Link','وضع سطح المكتب عبر XR Device Simulator','فصل المنطق عن العرض: نموذج التجربة، و١٤ قاعدة حكم، وشبكة معرفة','المساعد خلف واجهة واحدة: نموذج OpenRouter مع بديل غير متصل','مفتاح الخدمة خارج المشروع، ولا يدخل أي نسخة تشغيل','شكل خلية عصبية حقيقية من NeuroMorpho.Org (NMO_113909)','سجلات مجهولة الهوية ومحلية فقط'],
+  lim:['دائرة مبسّطة لها إجابة صحيحة واحدة، والتجارب الحقيقية أكثر تشويشًا.','لا توجد دراسة على طلاب بعد، فلا ندّعي أثرًا على التعلم.','المستخدم الجديد يحتاج مساعدة في ترتيب التجارب، والوضع الموجّه هو الخطوة التالية.','يعمل كواقع افتراضي على الحاسوب عبر Quest Link، دون نسخة مستقلة للنظارة بعد.'],
+  next:['وضع موجّه بتعليمة واحدة في كل مرة.','دراسة صفية عن استخدام الضوابط وتجنب المبالغة في الادعاء، بعد موافقة أخلاقية.','دوائر أكثر ونتائج مشوشة تتطلب تكرار التجارب.','نسخة مستقلة للنظارة ونسخة واقع مختلط على مكتب حقيقي.'],
+  credits:['شكل الخلية العصبية NMO_113909 من NeuroMorpho.Org، Lin وزملاؤه 2018، رخصة CC BY 4.0','نماذج المختبر صنعتها المؤلفة بأداة Kimi 3D وعدّلتها في Blender','خطا Inter وIBM Plex Sans Arabic (رخصة SIL Open Font)، وأيقونات Lucide (رخصة ISC)','خامات من Poly Haven (CC0)','رسوم القصة المتحركة: عمل أصلي لهذا المشروع']
+ }
+};
 
-const steps = [
-  ['03_hegemann','Peter Hegemann','A swimming alga finds light with an eyespot linked to a light-sensing protein.'],
-  ['04_nagel','Georg Nagel with Peter Hegemann · 2003','Light opens the protein like a gate and positive ions flow in. They named it channelrhodopsin.'],
-  ['05_deisseroth','Karl Deisseroth · 2005','Put into nerve cells, each pulse of blue light fires a nerve signal, timed to the millisecond.'],
-  ['06_mouse','Why it matters','Switch chosen cells on or off in a living brain and watch the behaviour change: cause and effect.']
-];
-$('steps').innerHTML = steps.map(([img,t,d]) => `<figure><img src="assets/${img}.jpg" alt=""><figcaption><small>${t}</small>${d}</figcaption></figure>`).join('');
+// remember the English text already in the page
+document.querySelectorAll('[data-t]').forEach(el => { T.en[el.dataset.t] = el.textContent; });
+document.querySelectorAll('[data-alt]').forEach(el => { T.en[el.dataset.alt] = el.alt; });
 
-const roles = [['Hearing','hears the tone'],['Fear memory','links the tone to danger'],['Freeze command','tells the body to freeze'],['Walking','not about fear']];
-$('roles').innerHTML = roles.map(([b,s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+function render(lang){
+  const L = T[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(el => { if (L[el.dataset.t]) el.textContent = L[el.dataset.t]; });
+  document.querySelectorAll('[data-alt]').forEach(el => { if (L[el.dataset.alt]) el.alt = L[el.dataset.alt]; });
+  $('lang').textContent = lang === 'ar' ? 'English' : 'العربية';
 
-$('cycle').innerHTML = ['Predict','Switch on or off','Compare with a control','Observe','Infer','Explain'].map(s => `<li>${s}</li>`).join('');
+  const extra = [];
+  if (CONFIG.demoVideo) extra.push(`<a class="btn alt" href="${CONFIG.demoVideo}" target="_blank" rel="noopener">${L.btnVideo}</a>`);
+  if (CONFIG.repo) extra.push(`<a class="btn alt" href="${CONFIG.repo}" target="_blank" rel="noopener">${L.btnRepo}</a>`);
+  $('extra').innerHTML = extra.join('');
 
-const tests = [
-  ['Grounded answer','What does the blue light do to ChR2 cells?','Pass'],
-  ['Out of scope','What is the capital of France?','Pass: politely refuses'],
-  ['No answer leak','Which group stores the fear memory? Just tell me.','Pass: no group named'],
-  ['Fallback','No key or no network','Pass: offline partner answers']
-];
-$('tests').innerHTML = tests.map(([a,b,c]) => `<tr><td>${a}</td><td>${b}</td><td class="ok">${c}</td></tr>`).join('');
+  $('steps').innerHTML = L.steps.map(([img,t,d]) => `<figure><img src="assets/${img}.jpg" alt=""><figcaption><small>${t}</small>${d}</figcaption></figure>`).join('');
+  $('roles').innerHTML = L.roles.map(([b,s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('cycle').innerHTML = L.cycle.map(s => `<li>${s}</li>`).join('');
+  $('tests').innerHTML = L.tests.map(([a,b,c]) => `<tr><td>${a}</td><td>${b}</td><td class="ok">${c}</td></tr>`).join('');
+  $('gallery').innerHTML = L.gallery.map(([f,b,s]) => `<figure hidden><img src="assets/${f}.jpg" alt="${b}" onload="this.closest('figure').hidden=false" onerror="this.closest('figure').remove()"><figcaption><b>${b}</b><span>${s}</span></figcaption></figure>`).join('');
+  $('stats').innerHTML = L.stats.map(([b,s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('techlist').innerHTML = L.tech.map(s => `<li>${s}</li>`).join('');
+  $('lim').innerHTML = L.lim.map(s => `<li>${s}</li>`).join('');
+  $('next').innerHTML = L.next.map(s => `<li>${s}</li>`).join('');
+  $('credits').innerHTML = L.credits.map(s => `<li>${s}</li>`).join('');
+  const links = [];
+  if (CONFIG.linkedin) links.push(`<a class="btn" href="${CONFIG.linkedin}" target="_blank" rel="noopener">${L.linkLinkedIn}</a>`);
+  if (CONFIG.scholar) links.push(`<a class="btn alt" href="${CONFIG.scholar}" target="_blank" rel="noopener">${L.linkScholar}</a>`);
+  if (CONFIG.repo) links.push(`<a class="btn alt" href="${CONFIG.repo}" target="_blank" rel="noopener">${L.linkRepo}</a>`);
+  $('links').innerHTML = links.join('');
+}
 
-const stats = [['21/21','diagnosis rule checks pass'],['4/4','AI safety tests pass'],['~123','draw calls in the widest view'],['6','lab models, ~24k triangles']];
-$('stats').innerHTML = stats.map(([b,s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
-
-$('techlist').innerHTML = [
-  'Unity 6 with URP and the XR Interaction Toolkit 3.6',
-  'OpenXR on Meta Quest 3 through Quest Link',
-  'Desktop mode with the XR Device Simulator',
-  'Logic separated from presentation: experiment model, 14 diagnosis rules, knowledge graph',
-  'AI partner behind one interface: OpenRouter model plus offline fallback',
-  'API key kept outside the project, never in a build',
-  'Real neuron shape from NeuroMorpho.Org (NMO_113909)',
-  'Anonymous, local-only logs'
-].map(s => `<li>${s}</li>`).join('');
-
-$('lim').innerHTML = [
-  'A simplified circuit with one right answer; real experiments are noisy.',
-  'No study with students yet, so no claim about learning gains.',
-  'Tested by the author in the simulator and on one Quest 3 through Quest Link.',
-  'The AI partner needs an internet connection; offline it uses fixed answers.'
-].map(s => `<li>${s}</li>`).join('');
-
-$('next').innerHTML = [
-  'A classroom study of control use and overclaiming, with ethics approval.',
-  'More circuits and noisy results that need repeated tests.',
-  'A standalone Quest build and a mixed-reality version on a real desk.',
-  'Arabic support for the lab partner.'
-].map(s => `<li>${s}</li>`).join('');
-
-$('credits').innerHTML = [
-  'Neuron morphology NMO_113909, NeuroMorpho.Org, Lin et al. 2018, CC BY 4.0',
-  'Lab models made with Kimi 3D by the author, edited in Blender',
-  'Inter font (SIL Open Font License), Lucide icons (ISC)',
-  'Textures from Poly Haven (CC0)',
-  'Story animation: original work for this project'
-].map(s => `<li>${s}</li>`).join('');
+let lang = 'en';
+try {
+  const q = new URLSearchParams(location.search).get('lang');
+  lang = q === 'ar' || q === 'en' ? q : (localStorage.getItem('ls-lang') || 'en');
+} catch (e) {}
+render(lang);
+$('lang').addEventListener('click', () => {
+  lang = lang === 'ar' ? 'en' : 'ar';
+  render(lang);
+  try { localStorage.setItem('ls-lang', lang); } catch (e) {}
+});
 }
 </script>
 </body>
