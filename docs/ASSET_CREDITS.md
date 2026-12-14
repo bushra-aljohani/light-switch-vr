@@ -132,3 +132,8 @@ No new third-party assets or packages. Bell press reuses the project's procedura
 
 - Unity Recorder **com.unity.recorder 5.1.8**, official Unity Technologies package, explicitly approved by Bushra. Its installed LICENSE.md states Unity Companion License for source and Unity Package Distribution License otherwise. Package Manager also resolves the official OpenImageIO binding and Timeline dependencies. No third-party recording extension or asset was imported.
 - Corner label and automated camera/input script: project-generated Editor tooling by Codex. Story animation remains Bushra's supplied video; all existing Kimi/model/material/font credits continue to apply. No new artwork or music was introduced.
+
+
+## Course website - December 14
+
+Website HTML, story video and supplied artwork are from Bushra's Light Switch.zip. Original filenames retained under docs/site; the archive's story video is unchanged. Four site JPGs are mechanically resized versions of the existing automated-demo stills; claim.jpg uses the successful claim result. Three full-resolution original PNGs were copied to docs/screenshots for README. These are screenshots of existing credited project assets, not new generated artwork. Existing Kimi credit remains: AI-generated with Kimi 3D by Bushra, edited in Blender. No third-party Unity package or extension was added.

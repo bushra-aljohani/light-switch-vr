@@ -180,3 +180,8 @@ Bushra supplied the issue list and approved exact four-screen text after Codex e
 ## December 13 course recording
 
 Bushra specified the complete automated experiment/claim sequence, human pacing, live questions and capture format, and approved official Unity Recorder. Codex wrote Editor-only automation and recording instructions, installed Recorder through Unity Package Manager, rehearsed the genuine input sequence, reviewed camera framing and captured the movie/stills. The source lab, rules, graph, tutor architecture/prompts, logger and scenes are retained. Bushra supplied the story animation and existing models; automation is openly labelled in the video. A recording camera initially entered the crystal replay radius; only the recording route was corrected. Runtime headset performance is not inferred from a desktop recording.
+
+
+## December 14 submission packaging
+
+Bushra supplied the website archive, repository URL, exact solo-team name and submission requirements. Codex scanned repository/history without printing credentials, inventoried graph facts/provenance, prepared the static website and mechanically resized/copied recorded screenshots. Website/story authorship remains with Bushra. Build/performance/final publication results are documented after completion; the lab, scenes, model, R1-R14, graph and AI behaviour are not changed by this packaging work.
