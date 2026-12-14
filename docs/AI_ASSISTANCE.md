@@ -185,3 +185,8 @@ Bushra specified the complete automated experiment/claim sequence, human pacing,
 ## December 14 submission packaging
 
 Bushra supplied the website archive, repository URL, exact solo-team name and submission requirements. Codex scanned repository/history without printing credentials, inventoried graph facts/provenance, prepared the static website and mechanically resized/copied recorded screenshots. Website/story authorship remains with Bushra. Build/performance/final publication results are documented after completion; the lab, scenes, model, R1-R14, graph and AI behaviour are not changed by this packaging work.
+
+
+## December 14 final packaging
+
+Codex generated the KG fact inventory from the committed graph, used Bushra's supplied site archive/URLs and approved recording stills to prepare the website and README, measured performance in an isolated Editor test run, and built/launched the Windows player from a temporary project copy. The source project's scenes, causal model, R1-R14, graph, AI architecture/behavior and project settings were preserved. Credential scans reported locations/types only and did not print values. Quest Link acceptance remains a manual owner check.

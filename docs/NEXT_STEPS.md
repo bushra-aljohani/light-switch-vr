@@ -167,3 +167,8 @@ Play is off (Application.isPlaying=false), auto tick off and original Standalone
 Automated submission movie is complete: **4:43**, 1080p/30fps H.264 with audio, about 277 MB. Open `Recordings/Light_Switch_Submission_2026-12-13_201409/Light_Switch_Automated_Demo.mp4`; six stills are in `Stills/`. Full eight-test run and two live answers end on Success. See [RECORDING.md](RECORDING.md) to repeat it and [verification](recording_verification.json) for measured results.
 
 RuleCheck 21/21 and original autoplay Success/full completion passed. Lab runtime/scenes are unchanged; old CausalLab is preserved. Existing headset AI/claim usability acceptance remains open; no new feature work is planned. Watch the saved movie before course upload; Unity's native playback reports missing colour-primaries metadata but decoded samples passed visual review. Do not stage unrelated font/handoff changes. Play is off and XR startup is restored.
+
+
+## Final course submission
+
+The Windows desktop player, public website, recorded demo, three README stills, KG fact inventory and credential-pattern scans are packaged. See `SUBMISSION_CHECKS.md` and `BUILD_WINDOWS.md`. Before submission, Bushra should complete the manual Quest Link run from `QUEST_LINK.md` and note headset comfort/controller results; the Editor FPS sample is not a Quest measurement. The submitted Windows player uses Mono2x because the IL2CPP module was unavailable on this PC.

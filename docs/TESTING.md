@@ -503,3 +503,14 @@ Play is off (Application.isPlaying=false), auto tick off and original Standalone
 Video is `Recordings/Light_Switch_Submission_2026-12-13_201409/Light_Switch_Automated_Demo.mp4`, about 277 MB. Evidence: [recording_verification.json](recording_verification.json); instructions: [RECORDING.md](RECORDING.md). This is desktop automation, not human headset acceptance or a Quest fps measurement.
 
 A probe initially used an invalid Editor-component attachment; coroutine ownership now uses the existing simulator helper. An early Stage B ray click missed and the recording driver now uses the existing stage/claim shortcuts. A wide camera route entered the crystal replay zone and was corrected without changing the lab. Final take completed successfully. Native Windows video playback warns about unknown colour primaries and defaults them; decoded samples were visually checked. Eye-tracking and simulated-haptics warnings remain. No Console clear, file deletion, Git reset/clean/checkout/restore, ffmpeg install or runtime-rule change.
+
+
+## Final submission checks - 2026-12-14
+
+| ID | Check | Result |
+|---|---|---|
+| T-248 | Windows x86-64 build | PASS: CausalLabBench only, Mono2x, 182,805,398 bytes, Unity build summary 0 errors / 495 warnings. |
+| T-249 | Player startup | PASS for desktop rendering: launched executable and inspected its crystal-ball room. No headset was connected; OpenXR reported form factor unavailable. Quest Link startup remains open. |
+| T-250 | Performance sample | PASS measurement: 60.003 s / 10,916 frames; 181.92 average, 20.09 slowest-frame FPS, 128.56 minimum one-second window; steady widest view 127 draws / 46,496 triangles. Setup and capture-boundary peak are recorded in `SUBMISSION_CHECKS.md`. |
+| T-251 | Credential-pattern scans | PASS: no findings in tracked/untracked repository files or local Git objects; no findings in the separately scanned Windows build. Scope and limitations: `SECRET_SCAN.md`. |
+| T-252 | GitHub Pages | PASS: main/docs source and public `/site/` checked; supplied images and story media returned successful HTTP responses. |

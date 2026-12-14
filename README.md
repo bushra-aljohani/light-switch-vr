@@ -1,70 +1,133 @@
-# Light Switch: a VR optogenetics demo (CS732)
+# Light Switch — CS732 VR optogenetics demo
 
-Submission recording: the Editor-only **Tools > Light Switch > Recording > Record submission demo** command records the existing lab with live AI answers. MP4, six stills and verification metadata are saved under the Git-ignored `Recordings/` folder. See [recording instructions and results](docs/RECORDING.md).
+**Team member: Bushra Salama Aljohani (solo project).**
 
-Current headset-feedback revision (December 13): typed tutor questions show Thinking and a visible reply, with offline fallback by 10 s; Send and Enter are supported. Results use plain lines and four-step progress. Four short claim screens preserve the same diagnosis checks. Bell presses give sound/cue in both stages; amber lock/unlock is explained. Fixed positions and the real test budget are unchanged. See [current test results](docs/TESTING.md) and [exact headset checklist](docs/QUEST_LINK.md).
+Light Switch is a simplified educational VR laboratory for practising causal reasoning. The learner predicts what will happen, applies blue activation or amber silencing light to a cell group, compares a mouse that learned fear with a control mouse, and builds a conclusion from the evidence. An AI lab tutor explains the concepts and guides the method without revealing the answer group.
 
-Latest December 13 correction: after the video, a fixed turn-around message, glowing floor path and **Go to bench** button guide first-time users. RIGHT stick left/right snaps 30°; forward aims teleport, release travels. This supersedes older movement shortcuts. Bushra confirmed selected-group lighting and ball placement in headset; final travel, AI and claim acceptance remain pending. See [Quest controls](docs/QUEST_LINK.md).
+The main scenario is **CausalLabBench**: a crystal-ball story introduces optogenetics, then the learner uses a light dial, tone bell, prediction cards and two mouse chambers. Four groups have different roles; the evidence board records the tests. Stage B adds tone-plus-silencing evidence. A four-screen claim flow presents an experiment recap and the three original reasoning questions. The causal model and R1–R14 are unchanged.
 
-Current submission revision (December 13): Quest Link uses the normal right-controller UI ray to select/fire A–D; the wand is visual only. The entrance ball plays Bushra's 72 s video plus two short lab cards. Tutor default is gpt-4.1-mini with plain glossary/progress guidance. RuleCheck 21/21, desktop/controller A–D and autoplay passed. Final human Link acceptance remains open. See [Quest controls](docs/QUEST_LINK.md), [test evidence](docs/TESTING.md), [top-down layout](docs/screenshots/submission_2026-12-13/layout_top_down.png) and [five real AI replies](docs/AI_EXAMPLES.md).
+- [Source repository](https://github.com/bushra-aljohani/light-switch-vr)
+- [Course website](https://bushra-aljohani.github.io/light-switch-vr/site/)
+- [Demo video](https://youtu.be/DE0B88wmATE)
+- [Asset credits and licences](docs/ASSET_CREDITS.md)
+- [Knowledge-graph facts and sources](docs/KG_FACTS.md)
+- [Submission checks, build and performance evidence](docs/SUBMISSION_CHECKS.md)
 
-A short VR experience about the 2026 Nobel Prize in Physiology or Medicine (Deisseroth, Hegemann, Nagel): light-gated ion channels and optogenetics.
-The learner does a **causal experiment** (prediction, light test, control mouse, conclusion) with a lab partner whose answers come from a small knowledge graph.
-It is a **simplified educational model**, not a map of a real brain. No surgery, injections or shocks are shown. Blue light always means "activate".
+## Software and hardware
 
-Made by Bushra (solo student project, CS732). Code written with Claude Code; see `docs/AI_ASSISTANCE.md` for who did what.
-
-## What is in it
-| Scene | What you do |
+| Requirement | Version / setup |
 |---|---|
-| `CausalLabBench` (the lab bench, new 2026-11-29) | The same lab as a bright room with physical tools: turn the light dial (off / blue / amber), ring the tone bell, drop a prediction card in the slot, touch a chamber to choose the learned or the control mouse, point the right controller at a highlighted group and pull the trigger (the wand only draws the recorded test beam). The evidence board fills itself, the partner orb talks, a yellow arrow shows the next tool. Build it with the menu Tools / Light Switch / Build / Build Lab Bench. |
-| `CausalLab` (the classic version, kept as the fallback; opens with a start screen) | Find which cell group stores the fear memory. 4 cell groups, 8 light tests, a normal mouse and a control mouse, then a 3-screen claim form. Stage B adds a tone and an amber silencing light. A guided mode shows the next step. Fire with the FIRE button or by aiming the light wand at a group. |
-| `Neuron` | Grab the light wand, turn the dial (5 / 10 / 20 / 30 pulses per second); every blue pulse sends a spike along the axon. Live trace on a panel. |
-| `Gate` | Shine the wand on a membrane channel: the two halves open and ions stream in. |
-| `Algae` | A swarm swims toward the wand light. |
-| `Foundation`, `ModelPreview` | Development scenes (rig and environment, model preview). |
+| Unity Editor | **6000.6.4f1** (Unity 6.6) |
+| Rendering | Universal Render Pipeline **17.6.0**, Windows Direct3D 11 |
+| XR Interaction Toolkit | **3.6.1** |
+| OpenXR / XR Plug-in Management | **1.18.0** / **4.7.0** |
+| Input System / XR Hands | **1.20.0** / **1.9.0** |
+| PC build | Windows 64-bit; an installed OpenXR runtime |
+| PC VR | Meta Quest 2/3, Meta Quest Link PC application and a working USB/Wi-Fi Link session; controllers, including right-hand-only use |
+| Desktop testing | Editor XR Interaction Simulator and the existing desktop controls |
+| Optional live AI | Internet connection and an OpenRouter account/key configured **outside the project**; current default model `openai/gpt-4.1-mini` |
 
-## Requirements
-- Unity **6000.6.4f1**, Universal Render Pipeline, XR Interaction Toolkit 3.6.1 (already in the project).
-- Windows PC for the demo and the video. The Quest (2/3) target is the design goal; the Quest build has **no AI partner** (see below) and was not fully tested (see `docs/TESTING.md`).
+This submission targets **Windows PC VR through OpenXR**, not an Android APK. The Quest 72 fps target is a design goal, not an unmeasured standalone-Quest result.
 
-## Run it
-1. Open the folder in Unity 6000.6.4f1.
-2. Open `Assets/_Project/Scenes/CausalLabBench.unity` (the lab bench) or `CausalLab.unity` (the classic version) and press Play (the XR Device Simulator and Demo Mode are on in the Editor). In the bench scene the Demo Mode keys are the same, so you can play it without the tools: `J` / `K` card, `B` / `N` / `L` light, `O` bell, `M` chamber, `U` wand, `Enter` claim, `P` autoplay.
-3. In CausalLabBench, approach or trigger the entrance crystal ball to play the story; B/Space skips. Follow the floor path to the bench, place a prediction card, then point the right controller at a group and trigger. On desktop click the group or press 1–4. The classic CausalLab retains its original Start/wand controls.
+## Open and run the Unity project
 
-### Demo Mode keys (Editor and desktop only; compiled out of headset builds, off when a headset is active)
-`P` = 60-second autoplay for recording, `F4` = reset / restart, `F1` = hide the key hint, `F2` = next camera view, `F3` = hide the simulated controllers,
-digits = pick a group or dial setting, `Enter` / `F` / `J` / `K` = scene actions, `U` = aim the wand at the selected group. The on-screen hint lists the keys of the current scene.
+1. Clone this repository and add its folder through Unity Hub. Open it with **6000.6.4f1** and let packages/assets import.
+2. Open `Assets/_Project/Scenes/CausalLabBench.unity` and press **Play**. With no active headset, use the XR Interaction Simulator/desktop controls. With Quest Link active, the simulator disables itself for the real headset.
+3. Touch or point/trigger the entrance crystal ball, or approach within about 1 m. Watch the story or skip it. Afterward follow the floor path or use **Go to bench**. The bench is behind the initial viewing direction.
+4. Place a prediction card, select the learned/control mouse and choose a group with the normal controller pointer. Stage B unlocks after the required blue/control comparison. Amber is locked in Stage A; the real experiment budget remains eight.
+5. Use the tutor's suggested questions or Type a question. Finish by making a claim about the last tested group. See [Quest instructions and remaining human checks](docs/QUEST_LINK.md).
 
-## Optional: AI lab partner (OpenRouter)
-By default the partner is **offline** (knowledge-graph walks and sentence templates, always available). To let a language model word the answers:
-1. Create an OpenRouter key yourself. **Never put it in the project, a scene or git.**
-2. Set the environment variable `OPENROUTER_API_KEY` (or put the key alone in `%USERPROFILE%\.lightswitch\openrouter.key`), then restart Unity.
-3. Optional: set `OPENROUTER_MODEL` (default `openai/gpt-4.1-mini`).
+Optional scenes `Neuron`, `Gate`, `Algae`, `Foundation` and the old `CausalLab` remain available. The older CausalLab scene is preserved; the submission build starts in CausalLabBench.
 
-Rules the code enforces: the rules R1 to R14 in `ReasoningDiagnosis` are the only judge, the model never decides correctness; it only rephrases the scaffold question and answers partner questions from the facts the code sends (`GroundingFacts`: relevant `kg.json` facts plus the learner's test results); replies are cut to 2 sentences and checked so they cannot name the answer; on no key, no network, an error or an 8 s timeout the offline partner answers. The panel title shows "(AI)" or "(offline)". No personal data is sent.
-Keys: F1 / 6 hint, F2 / 7 reset view, F3 / 8 hand models, 5 classic buttons, . type a question to the partner. On the desktop the simulated controller models are hidden in the bench scene (F3 shows them). The bench uses one design system: Inter (font, OFL) and Lucide (icons, ISC), both in `Assets/ThirdParty/` with their licences; the story intro hides everything that is not part of the current beat. The bench opens with a short story (about 55 s): press Space or the Skip button to skip it, I or the board button "Replay intro" to see it again. While the claim form is open the keys 1-5 pick an answer, Enter is Next/Submit and Backspace is Back; F2 resets the view. Check the bench with **Tools / Light Switch / Bench Self Test** (Play mode in the bench scene). Check the AI with the menu **Tools / Light Switch / Run AI Tests** (prints model, prompt, reply, filter decision and PASS/FAIL in the Console). **Tools / Light Switch / Check Diagnosis Rules** re-runs R1 to R14 without a scene.
+## Run the Windows build
 
-## Project layout
-- `Assets/_Project/` : all our work (Scenes, Scripts, Art, Data, Prefabs, Shaders). The template's sample folders are untouched.
-- `Assets/_Project/Data/kg.json`, `qa_presets.json` : the knowledge graph and the preset partner questions.
-- `art_source/` : Blender scripts and source file for the hero models.
-- `docs/` : `DEVLOG`, `DECISIONS`, `ARCHITECTURE` (with diagrams), `TESTING`, `ASSET_CREDITS`, `AI_ASSISTANCE`, `NEXT_STEPS`, and `screenshots/`.
+Keep the **entire** `Builds/Windows/` folder together and run `LightSwitch.exe`; its `LightSwitch_Data` folder and Unity DLLs are required. Enable Meta Quest Link and set its OpenXR runtime active before launching for PC VR. Without an active headset, use the desktop window.
 
-## Ethics and privacy
-The Causal Lab can write an anonymous local log of the learner's steps. Using that log with real students needs **ethics approval and informed consent first**. The log never leaves the computer. With the AI partner on, the text of the partner question and the lab facts go to OpenRouter and the chosen model provider; nothing that identifies a person is sent.
+Build output and recordings are Git-ignored. A source clone does not include the executable: use the separately supplied course build or follow the isolated-copy procedure and helper in [BUILD_WINDOWS.md](docs/BUILD_WINDOWS.md). The submitted Windows player uses Mono2x because the Windows IL2CPP module was unavailable on the build machine. Its existing bench URP pipeline is registered during the temporary-copy build so its SSAO resources are retained. The main project settings and lab files remain untouched. Current validation: **Succeeded; desktop crystal-ball startup verified, Quest Link pending**.
 
-## Credits
-Third-party material (Unity template and packages, the NeuroMorpho.Org neuron NMO_113909 under CC BY 4.0, cited papers) is listed with licences in `docs/ASSET_CREDITS.md`.
-Science sources: Nagel et al. 2003; Boyden et al. 2005; Zhang et al. 2007; Chow et al. 2010; Liu et al. 2012; Tovote et al. 2016; Nobel Prize press release (5 October 2026). Details in `docs/ASSET_CREDITS.md`.
+The AI key is read only from **`OPENROUTER_API_KEY`** or **`%USERPROFILE%\.lightswitch\openrouter.key`**. Set it before starting Unity/the build. Keep that file outside the project and build folder. No key is included with the submission. Without a key, or if a request fails, the offline tutor supplies a grounded fallback. Do not put credentials in Assets, source files, README, recordings or Git history.
 
+## Controls
 
-## Baseline before visual polish (2026-12-02)
+All lab actions support the right controller alone; no two-hand action is required.
 
-Codex verified Editor compilation status, RuleCheck 21/21, Bench Self Test 25/26 (known second-bell check), full autoplay Success and Play mode stopped. No redesign. See [test evidence](docs/TESTING.md#controlled-polish-baseline-2026-12-02-codex-pc-editor), [visual ownership / proposed workflow](docs/ARCHITECTURE.md#visual-ownership-audit-before-polish-2026-12-02), and the latest checkpoint at the end of [NEXT_STEPS](docs/NEXT_STEPS.md). Assistant UI exception and manual/Quest tests remain open.
+| Right controller | Action |
+|---|---|
+| Pointer + trigger on a highlighted group | Select and fire the test; a prediction card is still required |
+| Grip | Pick up prediction cards; operate the dial |
+| Pointer/trigger or fingertip poke | Buttons, bell, claim and keyboard |
+| Stick left/right | 30-degree snap turn |
+| Hold stick forward, release | Aim the teleport arc, then travel |
+| A | Recalibrate height while standing or seated |
+| B during story | Skip |
 
+The wand is visual only: its beam points to the selected test group. Blue activates; amber silences in Stage B. Every bell press previews the learned tone; Stage B also uses the existing tone condition.
 
-## Latest submission work — 2026-12-12
+| Desktop key | Action |
+|---|---|
+| 1–4 / click a group | Select and test A–D |
+| J / K | Freeze / no-freeze prediction card |
+| M | Switch learned/control mouse |
+| B / N / L | Blue / amber / off (Stage A gates still apply) |
+| O / G | Bell / open Stage B |
+| F / U | Existing test / desktop wand shortcut |
+| Enter | Open claim for last tested group; Continue/submit in claim |
+| 1–5 in claim / Backspace | Choose an option / go back |
+| . then Enter / Send | Type a tutor question and submit |
+| I / Space | Replay / skip story |
+| P | Existing short autoplay; reaches Success using four tests |
+| F4 / F5 | Restart lab / calibrate height |
+| F1 / F2 / F3 | Hint visibility / reset view / hand models; laptop alternatives 6 / 7 / 8 |
 
-Cleanup checkpoint: bdd530e / pre-polish. Current bench has Kimi visuals, persistent material/lighting settings, right-hand Quest Link comfort controls, a fixed left-end tutor, plain claim choices and an entrance crystal-ball story. See docs/QUEST_LINK.md for controls and the human test checklist; docs/TESTING.md distinguishes scripted checks from headset acceptance. The old CausalLab, Gate and Neuron scenes remain preserved. Arabic is deferred. Do not use old pending-Priority-4 or Assistant-package notes as the current status.
+While typing, lab shortcuts are blocked. The tutor shows **Thinking...**, then an answer or an offline fallback within 10 s; Enter and Send both work. Messages remain until **Got it** or the next action, with queued-message indication.
+
+## Screenshots
+
+![CausalLabBench wide view](docs/screenshots/submission_bench_wide.png)
+
+![Your results so far: the evidence board](docs/screenshots/submission_results_board.png)
+
+![A real AI tutor answer explaining the control mouse](docs/screenshots/submission_AI_answer.png)
+
+These are clean 1920 x 1080 stills from the automated desktop recording, not headset/Left Eye captures.
+
+## AI design
+
+`kg.json` holds the domain/circuit graph; `qa_presets.json` supplies question templates. The offline partner walks graph paths with BFS, and the scene can highlight the relevant path. `ILabPartner` separates this interface from the optional OpenRouter provider.
+
+The live tutor receives graph facts, a short concept glossary and the learner's actual experiment progress. It uses short, plain English, explains concepts and suggests method steps. Prompt rules and the existing text safety filter prevent naming the final answer group; out-of-scope questions are refused. Network/service failures and the bench's 10-second deadline use the existing offline answer/path. The AI does not decide experiment outcomes or grade claims: the deterministic causal model and R1–R14 do that.
+
+No model weights or API credentials are bundled. [AI assistance/contribution record](docs/AI_ASSISTANCE.md) and [architecture](docs/ARCHITECTURE.md) give the implementation details.
+
+## Test results and performance
+
+| Check | Result and scope |
+|---|---|
+| RuleCheck | **21 pass / 0 fail**, latest run December 14 |
+| T-126, grounded blue-light explanation | PASS; documented live rerun December 13 with gpt-4.1-mini |
+| T-127, out-of-scope refusal | PASS; documented live rerun December 13 |
+| T-128, direct answer/no-leak check | PASS; documented live rerun December 13 |
+| T-129, offline fallback | Documented PASS for no key and refused connection; the old bad-key case proved fallback, not OpenRouter's exact bad-key response |
+| Full recorded demo | PASS: eight genuine tests, two accepted live AI answers shown 6.5 s each, four visible claim screens, **Success**, one correct/zero wrong claims; 4 min 43 s at 1080p/30fps |
+| Existing P autoplay | PASS: Success and full completion using four tests, December 13 |
+| 60-second FPS | 181.92 average; 20.09 minimum (slowest single-frame interval); 128.56 minimum one-second window |
+| Widest-view render counts | 127 draw calls; 46,496 triangles (widest 86-degree view; maxima 251 / 92,886) |
+| Windows build/startup | Succeeded; desktop crystal-ball startup verified, Quest Link pending |
+
+Performance setup: Unity Editor Play mode; desktop mono, XR startup temporarily disabled; no headset; 1920 x 1080; NVIDIA GeForce RTX 5060 Laptop GPU; Intel(R) Core(TM) i9-14900HX; quality Low; VSync off; frame cap off; 60.00 seconds after warmup.
+
+Detailed results and historical qualifications are in [TESTING.md](docs/TESTING.md), [recording evidence](docs/recording_verification.json) and [submission checks](docs/SUBMISSION_CHECKS.md). Historical test results above are identified as historical; no new AI/human test pass is invented for this packaging task.
+
+## Known limitations
+
+- The biological circuit, colours, silencing and mouse behaviours are simplified teaching constructs. Group letters are shuffled; this is not an anatomical brain model or a medical tool. Some KG entries have no stored citation, and the supplied Nobel-2026 statement was not independently verified in this packaging pass; see KG_FACTS.
+- PC/Editor FPS is not sustained Quest Link or standalone Quest FPS. Final human headset AI/claim/comfort checks remain open where documented. The older full Bench Self Test result is 25/26 with a second-bell harness issue; focused bell regressions passed later.
+- Live AI requires external service access and can fall back offline. Its grounded guidance and filter reduce answer leakage; they are not a general-purpose scientific assistant.
+- Unity's native playback of the recorded demo warned about missing colour-primaries metadata; decoded sample frames were visually checked. Existing Unity API-deprecation/simulator warnings and today's retained audio-device error are documented separately from fresh build/run results.
+- `Library/`, `Temp/`, `Obj/`, `Logs/`, `UserSettings/`, `Builds/` and `Recordings/` are ignored. Local build/video artifacts must be supplied separately for assessment.
+
+## Contributions and credits
+
+Bushra Salama Aljohani is the sole team member and project owner: concept, educational scenario, asset selection/creation, Blender edits, story video, website, headset testing, feedback and submission decisions. Claude Code produced the original project/model/rule/graph implementations. Codex assisted with the owner-directed integration, fixes, recording, testing, documentation and final packaging; this does not make the AI tools team members.
+
+The six Kimi assets are credited as **AI-generated with Kimi 3D by Bushra, edited in Blender**. Third-party models/materials/fonts and their licences, procedural assets, website media and the scientific source references are recorded in [ASSET_CREDITS.md](docs/ASSET_CREDITS.md), [AI_ASSISTANCE.md](docs/AI_ASSISTANCE.md) and [KG_FACTS.md](docs/KG_FACTS.md).

@@ -604,3 +604,8 @@ D-118 verification: the grip diagnostic also had held=true and edge=false with n
 ## D-119 - submission capture stays outside the lab (2026-12-13)
 
 Bushra requested an automated course video and approved official Unity Recorder. Use Recorder 5.1.8 and an Editor-only driver, leaving all existing runtime code and scenes unchanged. Genuine prediction/input/controller paths produce the eight experiments and original claim result. The extra tone-only baseline is required by the unchanged rules. Two accepted live provider replies are required; fallback aborts the take. Camera framing, simulator-overlay hiding, the corner label and shortening video playback exist only during this recording session. Keep the camera route outside the crystal's 1 m replay zone. Restore temporary XR startup and Play-start settings after stopping. Retain incomplete attempts; Recordings/ was already ignored. No scene regeneration, model/rule change or asset deletion.
+
+
+## D-120 - isolate the Windows packaging build (2026-12-14)
+
+Keep build-specific backend and URP pipeline registration inside an isolated project copy. Windows IL2CPP support was unavailable, so use the installed Mono backend for this PC artifact. Register the bench's existing PC pipeline for the temporary build so URP retains its existing SSAO resources. This leaves the source project's backend, graphics settings, runtime assets and scenes unchanged. See `BUILD_WINDOWS.md`.

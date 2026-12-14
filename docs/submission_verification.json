@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-14",
+  "windowsBuild": {
+    "result": "Succeeded",
+    "path": "Builds/Windows/LightSwitch.exe",
+    "bytes": 182805398,
+    "errors": 0,
+    "warnings": 495,
+    "backend": "Mono2x",
+    "desktopStartup": "Rendered crystal-ball room; no active OpenXR headset",
+    "openXrRuntime": "Oculus 1.208.0",
+    "openXrStatus": "XR_ERROR_FORM_FACTOR_UNAVAILABLE (no headset connected)"
+  },
+  "performance": {
+    "seconds": 60.003104500006884,
+    "frames": 10916,
+    "averageFps": 181.9239202864703,
+    "slowestFrameFps": 20.088509975390405,
+    "minimumOneSecondWindowFps": 128.564013715765,
+    "steadyDrawCalls": 127,
+    "steadyTriangles": 46496,
+    "captureBoundaryMaxDrawCalls": 251,
+    "captureBoundaryMaxTriangles": 92886,
+    "setup": {
+      "mode": "Unity Editor Play mode; desktop mono, XR startup temporarily disabled; no headset",
+      "scene": "CausalLabBench",
+      "seconds": 60,
+      "warmupSeconds": 5,
+      "resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "camera": {
+        "eyeHeightMetres": 1.6,
+        "verticalFov": 86,
+        "pitchDegrees": 12
+      },
+      "quality": "Low",
+      "vsync": 0,
+      "frameRateCap": -1,
+      "autoTickIntervalMs": 0,
+      "graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "graphicsAPI": "Direct3D11",
+      "cpu": "Intel(R) Core(TM) i9-14900HX",
+      "logicalProcessors": 32,
+      "ramMB": 16087,
+      "gpuMemoryMB": 7899,
+      "unity": "6000.6.4f1",
+      "renderPipeline": "BenchLinkURP",
+      "simulator": "Existing XR Interaction Simulator retained; camera pose and locomotion frozen only for this measurement",
+      "competingBuildProcess": false
+    }
+  },
+  "buildCredentialScan": {
+    "files": 236,
+    "bytes": 182805398,
+    "findings": 0,
+    "result": "no-findings"
+  },
+  "questLinkAcceptance": "Pending manual owner test"
+}
